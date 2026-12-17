@@ -1,0 +1,138 @@
+<article class="chapter" data-chapter="1" data-title="مقدمه" data-subtitle="Introduction">
+  <h1 class="chapter-title"><span class="chapter-num">۱</span> مقدمه</h1>
+
+  <h2 class="section-title"><span class="section-num">1.1</span> یادگیری ماشین چیست؟</h2>
+
+  <p>یادگیری ماشین زیرشاخه‌ای از علوم کامپیوتر است که به ساختن الگوریتم‌هایی می‌پردازد که برای مفید بودن، به مجموعه‌ای از نمونه‌های یک پدیده تکیه می‌کنند. این نمونه‌ها ممکن است از دل طبیعت بیایند، به دست انسان ساخته شده باشند یا توسط الگوریتم دیگری تولید شده باشند.</p>
+
+  <p>یادگیری ماشین را می‌توان به‌عنوان فرایند حل یک مسئله‌ی عملی هم تعریف کرد که در دو گام انجام می‌شود: ۱) جمع‌آوری یک دیتاست (<bdi dir="ltr" lang="en" class="en">dataset</bdi>)، و ۲) ساختنِ الگوریتمیِ یک مدل آماری بر اساس آن دیتاست. فرض این است که از آن مدل آماری به شکلی برای حل مسئله‌ی عملی استفاده شود.</p>
+
+  <p>برای اینکه کمتر تایپ کنم، از این به بعد اصطلاح‌های «یادگیری» و «یادگیری ماشین» را به‌جای هم به کار می‌برم.</p>
+
+  <h2 class="section-title"><span class="section-num">1.2</span> انواع یادگیری</h2>
+
+  <p>یادگیری می‌تواند با نظارت، نیمه‌نظارت‌شده، بدون نظارت یا تقویتی باشد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">1.2.1</span> یادگیری با نظارت</h3>
+
+  <p>در <strong>یادگیری با نظارت</strong> (<bdi dir="ltr" lang="en" class="en">supervised learning</bdi>)<sup class="fn-ref" data-fn="ch1-1">۱</sup>، <strong>دیتاست</strong> مجموعه‌ای از <strong>نمونه‌های برچسب‌دار</strong> <span class="math-inline" dir="ltr">\(\{(\mathbf{x}_i, y_i)\}_{i=1}^{N}\)</span> است. هر عضو <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> از میان این <span class="math-inline" dir="ltr">\(N\)</span> نمونه، یک <strong>بردار ویژگی</strong> (<bdi dir="ltr" lang="en" class="en">feature vector</bdi>) نامیده می‌شود. بردار ویژگی، برداری است که در هر بُعد آن (<span class="math-inline" dir="ltr">\(j = 1, \ldots, D\)</span>) مقداری قرار دارد که به شکلی آن نمونه را توصیف می‌کند. به این مقدار <strong>ویژگی</strong> (<bdi dir="ltr" lang="en" class="en">feature</bdi>) می‌گویند و آن را با <span class="math-inline" dir="ltr">\(x^{(j)}\)</span> نشان می‌دهند. برای مثال، اگر هر نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> در مجموعه‌ی ما معرف یک فرد باشد، ویژگی اول (<span class="math-inline" dir="ltr">\(x^{(1)}\)</span>) می‌تواند قد بر حسب سانتی‌متر باشد، ویژگی دوم (<span class="math-inline" dir="ltr">\(x^{(2)}\)</span>) وزن بر حسب کیلوگرم، <span class="math-inline" dir="ltr">\(x^{(3)}\)</span> جنسیت و همین‌طور الی آخر. در تمام نمونه‌های یک دیتاست، ویژگی قرارگرفته در جایگاه <span class="math-inline" dir="ltr">\(j\)</span> بردار ویژگی همیشه حاوی یک نوع اطلاعات است؛ یعنی اگر در یک نمونه‌ی مشخص <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span>، مقدار <span class="math-inline" dir="ltr">\(x_i^{(2)}\)</span> وزن بر حسب کیلوگرم باشد، در همه‌ی نمونه‌های دیگر <span class="math-inline" dir="ltr">\(\mathbf{x}_k\)</span> (برای <span class="math-inline" dir="ltr">\(k = 1, \ldots, N\)</span>) نیز <span class="math-inline" dir="ltr">\(x_k^{(2)}\)</span> وزن بر حسب کیلوگرم خواهد بود. <strong>برچسب</strong> (<bdi dir="ltr" lang="en" class="en">label</bdi>) <span class="math-inline" dir="ltr">\(y_i\)</span> می‌تواند عضوی از یک مجموعه‌ی متناهی از <strong>کلاس‌ها</strong> (<bdi dir="ltr" lang="en" class="en">classes</bdi>) به‌صورت <span class="math-inline" dir="ltr">\(\{1, 2, \ldots, C\}\)</span>، یا یک عدد حقیقی، یا ساختاری پیچیده‌تر مثل بردار، ماتریس، درخت یا گراف باشد. در این کتاب، مگر اینکه خلافش تصریح شود، <span class="math-inline" dir="ltr">\(y_i\)</span> یا عضوی از یک مجموعه‌ی متناهی از کلاس‌هاست یا یک عدد حقیقی. کلاس را می‌توانید مثل یک دسته‌بندی ببینید که هر نمونه به آن تعلق دارد. مثلاً اگر نمونه‌هایتان ایمیل‌ها باشند و مسئله‌ی شما تشخیص هرزنامه باشد، دو کلاس دارید: <span class="math-inline" dir="ltr">\(\{\text{spam}, \text{not\_spam}\}\)</span>.</p>
+  <aside class="footnote" id="ch1-1" data-fn-label="۱">در این کتاب، هر اصطلاحی که به‌صورت <strong>پررنگ</strong> آمده، به این معناست که می‌توان آن را در نمایه‌ی (<bdi dir="ltr" lang="en" class="en">index</bdi>) پایان کتاب پیدا کرد.</aside>
+
+  <p>هدف یک <strong>الگوریتم یادگیری با نظارت</strong> این است که از دیتاست استفاده کند و یک <strong>مدل</strong> بسازد که بردار ویژگی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را به‌عنوان ورودی بگیرد و اطلاعاتی را خروجی دهد که با کمک آن بتوان برچسب آن بردار ویژگی را استنتاج کرد. مثلاً مدلی که از روی دیتاست افراد ساخته می‌شود، می‌تواند بردار ویژگی توصیف‌کننده‌ی یک فرد را به‌عنوان ورودی بگیرد و احتمال مبتلا بودن او به سرطان را برگرداند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">1.2.2</span> یادگیری بدون نظارت</h3>
+
+  <p>در <strong>یادگیری بدون نظارت</strong> (<bdi dir="ltr" lang="en" class="en">unsupervised learning</bdi>)، دیتاست مجموعه‌ای از <strong>نمونه‌های بدون برچسب</strong> <span class="math-inline" dir="ltr">\(\{\mathbf{x}_i\}_{i=1}^{N}\)</span> است. اینجا هم <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> یک بردار ویژگی است و هدف یک <strong>الگوریتم یادگیری بدون نظارت</strong> این است که <strong>مدل</strong>ی بسازد که بردار ویژگی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را به‌عنوان ورودی بگیرد و آن را یا به بردار دیگری تبدیل کند یا به مقداری که بتوان از آن برای حل یک مسئله‌ی عملی استفاده کرد. برای نمونه، در <strong>خوشه‌بندی</strong> (<bdi dir="ltr" lang="en" class="en">clustering</bdi>)، مدل شناسه‌ی خوشه را برای هر بردار ویژگی داخل دیتاست برمی‌گرداند. در <strong>کاهش بُعد</strong> (<bdi dir="ltr" lang="en" class="en">dimensionality reduction</bdi>)، خروجی مدل یک بردار ویژگی است که تعداد ویژگی‌هایش از ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> کمتر است؛ و در <strong>تشخیص داده‌ی پرت</strong> (<bdi dir="ltr" lang="en" class="en">outlier detection</bdi>)، خروجی یک عدد حقیقی است که نشان می‌دهد <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> چقدر با یک نمونه‌ی «معمولی» (<bdi dir="ltr" lang="en" class="en">typical</bdi>) در دیتاست فرق دارد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">1.2.3</span> یادگیری نیمه‌نظارت‌شده</h3>
+
+  <p>در <strong>یادگیری نیمه‌نظارت‌شده</strong> (<bdi dir="ltr" lang="en" class="en">semi-supervised learning</bdi>)، دیتاست هم نمونه‌های برچسب‌دار دارد و هم نمونه‌های بدون برچسب. معمولاً تعداد نمونه‌های بدون برچسب خیلی بیشتر از تعداد نمونه‌های برچسب‌دار است. هدف یک <strong>الگوریتم یادگیری نیمه‌نظارت‌شده</strong> همان هدف الگوریتم یادگیری با نظارت است. امید ما اینجاست که استفاده از تعداد زیاد نمونه‌های بدون برچسب بتواند به الگوریتم کمک کند مدل بهتری پیدا کند (می‌توانیم بگوییم «تولید کند» یا «محاسبه کند»)<sup class="fn-ref" data-fn="ch1-2">۲</sup>.</p>
+  <aside class="footnote" id="ch1-2" data-fn-label="۲">ممکن است در نگاه اول خلاف شهود به نظر برسد که یادگیری از اضافه کردن نمونه‌های بدون برچسب سود ببرد؛ انگار داریم عدم قطعیت بیشتری به مسئله تزریق می‌کنیم. اما وقتی نمونه‌های بدون برچسب اضافه می‌کنید، در واقع اطلاعات بیشتری درباره‌ی مسئله‌تان در اختیار می‌گذارید: یک نمونه‌ی بزرگ‌تر، توزیع احتمالی را که داده‌های برچسب‌دارمان از آن آمده‌اند بهتر بازتاب می‌دهد. از نظر تئوری، یک الگوریتم یادگیری باید بتواند از این اطلاعات اضافی بهره ببرد.</aside>
+
+  <h3 class="subsection-title"><span class="section-num">1.2.4</span> یادگیری تقویتی</h3>
+
+  <p>یادگیری تقویتی (<bdi dir="ltr" lang="en" class="en">reinforcement learning</bdi>) زیرشاخه‌ای از یادگیری ماشین است که در آن ماشین در یک محیط «زندگی می‌کند» و می‌تواند <strong>وضعیت</strong> (<bdi dir="ltr" lang="en" class="en">state</bdi>) آن محیط را به‌صورت یک بردار ویژگی درک کند. ماشین در هر وضعیت می‌تواند <strong>کنش‌هایی</strong> (<bdi dir="ltr" lang="en" class="en">actions</bdi>) را اجرا کند. کنش‌های مختلف <strong>پاداش‌های</strong> (<bdi dir="ltr" lang="en" class="en">rewards</bdi>) متفاوتی به همراه دارند و ممکن است ماشین را به وضعیت دیگری از محیط هم ببرند. هدف یک الگوریتم یادگیری تقویتی این است که یک <strong>سیاست</strong> (<bdi dir="ltr" lang="en" class="en">policy</bdi>) یاد بگیرد. سیاست تابعی مانند <span class="math-inline" dir="ltr">\(f\)</span> است (شبیه به مدل در یادگیری با نظارت) که بردار ویژگی یک وضعیت را به‌عنوان ورودی می‌گیرد و کنش بهینه برای اجرا در آن وضعیت را خروجی می‌دهد. یک کنش زمانی بهینه است که <strong>میانگین پاداش مورد انتظار</strong> (<bdi dir="ltr" lang="en" class="en">expected average reward</bdi>) را بیشینه کند.</p>
+
+  <p>یادگیری تقویتی نوع خاصی از مسائل را حل می‌کند که در آن‌ها تصمیم‌گیری به‌صورت ترتیبی (<bdi dir="ltr" lang="en" class="en">sequential</bdi>) انجام می‌شود و هدف بلندمدت است؛ مثل بازی کردن، رباتیک، مدیریت منابع یا لجستیک. در این کتاب، تمرکز من روی تصمیم‌گیری‌های تک‌مرحله‌ای (<bdi dir="ltr" lang="en" class="en">one-shot</bdi>) است؛ یعنی جایی که نمونه‌های ورودی از یکدیگر و از پیش‌بینی‌های قبلی مستقل هستند. بنابراین یادگیری تقویتی را خارج از دامنه‌ی این کتاب می‌گذارم.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch01-p008.png" alt="کد QR صفحه‌ی یادگیری تقویتی در ویکی همراه کتاب" />
+    <p class="qr-caption">برای مطالعه‌ی بیشتر درباره‌ی یادگیری تقویتی در ویکی همراه کتاب (<bdi dir="ltr" lang="en" class="en">theMLbook.com</bdi>)، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">1.3</span> یادگیری با نظارت چطور کار می‌کند؟</h2>
+
+  <p>در این بخش، به‌اختصار توضیح می‌دهم که یادگیری با نظارت چطور کار می‌کند تا پیش از آنکه وارد جزئیات شویم، تصویر کلی کل فرایند را داشته باشید. برای همین مثال، سراغ یادگیری با نظارت رفتم چون پرکاربردترین نوع یادگیری ماشین در عمل است.</p>
+
+  <p>فرایند یادگیری با نظارت با جمع‌آوری داده شروع می‌شود. داده‌ی یادگیری با نظارت مجموعه‌ای از زوج‌های (ورودی، خروجی) است. ورودی می‌تواند هر چیزی باشد؛ مثلاً ایمیل‌ها، تصاویر یا اندازه‌گیری‌های سنسورها. خروجی‌ها معمولاً عدد حقیقی یا برچسب هستند (مثلاً «<bdi dir="ltr" lang="en" class="en">spam</bdi>»، «<bdi dir="ltr" lang="en" class="en">not_spam</bdi>»، «<bdi dir="ltr" lang="en" class="en">cat</bdi>»، «<bdi dir="ltr" lang="en" class="en">dog</bdi>»، «<bdi dir="ltr" lang="en" class="en">mouse</bdi>» و غیره). در بعضی موارد، خروجی‌ها بردار هستند (مثلاً چهار مختصات مستطیلِ دور یک فرد در عکس)، یا دنباله (<bdi dir="ltr" lang="en" class="en">sequence</bdi>) هستند (مثلاً <bdi dir="ltr" lang="en" class="en">["adjective", "adjective", "noun"]</bdi> برای ورودی «<bdi dir="ltr" lang="en" class="en">big beautiful car</bdi>»)، یا ساختار دیگری دارند.</p>
+
+  <p>فرض کنید مسئله‌ای که می‌خواهید با یادگیری با نظارت حل کنید، تشخیص هرزنامه است. داده را جمع‌آوری می‌کنید؛ مثلاً ۱۰٬۰۰۰ ایمیل که هرکدام برچسب «<bdi dir="ltr" lang="en" class="en">spam</bdi>» یا «<bdi dir="ltr" lang="en" class="en">not_spam</bdi>» دارند (می‌توانید این برچسب‌ها را دستی اضافه کنید یا به کسی پول بدهید تا برایتان این کار را بکند). حالا باید هر ایمیل را به یک بردار ویژگی تبدیل کنید.</p>
+
+  <p>تحلیلگر داده بر اساس تجربه‌ی خودش تصمیم می‌گیرد چطور یک موجودیت دنیای واقعی، مثل یک ایمیل، را به بردار ویژگی تبدیل کند. یکی از روش‌های رایج برای تبدیل متن به بردار ویژگی که به آن <strong>کیسه‌ی کلمات</strong> (<bdi dir="ltr" lang="en" class="en">bag of words</bdi>) می‌گویند، این است که یک فرهنگ لغت از واژه‌های انگلیسی برداریم (فرض کنید ۲۰٬۰۰۰ کلمه دارد که به ترتیب الفبا مرتب شده‌اند) و قرار بگذاریم در بردار ویژگی ما:</p>
+
+  <ul class="book-list">
+    <li>ویژگی اول برابر با ۱ باشد اگر ایمیل شامل کلمه‌ی «<bdi dir="ltr" lang="en" class="en">a</bdi>» باشد؛ در غیر این صورت، این ویژگی ۰ است؛</li>
+    <li>ویژگی دوم برابر با ۱ باشد اگر ایمیل شامل کلمه‌ی «<bdi dir="ltr" lang="en" class="en">aaron</bdi>» باشد؛ در غیر این صورت، این ویژگی برابر ۰ است؛</li>
+    <li>بقیه‌ی ویژگی‌ها به همین ترتیب ادامه پیدا می‌کنند (<span class="math-inline" dir="ltr">\(\ldots\)</span>)؛</li>
+    <li>ویژگی جایگاه ۲۰٬۰۰۰ برابر با ۱ باشد اگر ایمیل شامل کلمه‌ی «<bdi dir="ltr" lang="en" class="en">zulu</bdi>» باشد؛ در غیر این صورت، این ویژگی برابر ۰ است.</li>
+  </ul>
+
+  <p>همین روال را برای تک‌تک ایمیل‌های مجموعه‌مان تکرار می‌کنید. نتیجه می‌شود ۱۰٬۰۰۰ بردار ویژگی (که هر بردار ۲۰٬۰۰۰ بُعد دارد) به همراه یک برچسب («<bdi dir="ltr" lang="en" class="en">spam</bdi>» یا «<bdi dir="ltr" lang="en" class="en">not_spam</bdi>»).</p>
+
+  <p>حالا داده‌ی ورودی ماشین‌خوان (<bdi dir="ltr" lang="en" class="en">machine-readable</bdi>) دارید، اما برچسب‌های خروجی هنوز به‌شکل متن انسان‌خوان هستند. بعضی الگوریتم‌های یادگیری نیاز دارند که برچسب‌ها به عدد تبدیل شوند. مثلاً بعضی‌ها عددهایی مثل <span class="math-inline" dir="ltr">\(0\)</span> (برای نمایش برچسب «<bdi dir="ltr" lang="en" class="en">not_spam</bdi>») و <span class="math-inline" dir="ltr">\(1\)</span> (برای نمایش برچسب «<bdi dir="ltr" lang="en" class="en">spam</bdi>») را می‌خواهند. الگوریتمی که من برای نمایش نحوه‌ی کارکرد یادگیری با نظارت انتخاب کرده‌ام، <strong>ماشین بردار پشتیبان</strong> (<bdi dir="ltr" lang="en" class="en">Support Vector Machine</bdi> یا به اختصار <bdi dir="ltr" lang="en" class="en">SVM</bdi>) نام دارد. این الگوریتم لازم دارد که برچسب مثبت (در مثال ما «<bdi dir="ltr" lang="en" class="en">spam</bdi>») مقدار عددی <span class="math-inline" dir="ltr">\(+1\)</span> (مثبت یک) و برچسب منفی («<bdi dir="ltr" lang="en" class="en">not_spam</bdi>») مقدار <span class="math-inline" dir="ltr">\(-1\)</span> (منفی یک) داشته باشد.</p>
+
+  <p>در این مرحله، هم یک <strong>دیتاست</strong> دارید و هم یک <strong>الگوریتم یادگیری</strong>؛ پس آماده‌اید الگوریتم یادگیری را روی دیتاست اجرا کنید تا به <strong>مدل</strong> برسید.</p>
+
+  <p>الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> هر بردار ویژگی را مثل یک نقطه در فضایی با ابعاد بالا می‌بیند (در مثال ما، یک فضای ۲۰٬۰۰۰ بعدی). این الگوریتم همه‌ی بردارهای ویژگی را روی یک نمودار فرضیِ ۲۰٬۰۰۰ بعدی می‌چیند و یک خط فرضیِ ۲۰٬۰۰۰ بعدی (یک <em>ابرصفحه</em> یا <bdi dir="ltr" lang="en" class="en"><em>hyperplane</em></bdi>) می‌کشد که نمونه‌های دارای برچسب مثبت را از نمونه‌های دارای برچسب منفی جدا کند. در یادگیری ماشین، به مرزی که نمونه‌های کلاس‌های مختلف را از هم جدا می‌کند، <strong>مرز تصمیم</strong> (<bdi dir="ltr" lang="en" class="en">decision boundary</bdi>) می‌گویند.</p>
+
+  <p>معادله‌ی ابرصفحه با دو <strong>پارامتر</strong> مشخص می‌شود؛ یک بردار حقیقی <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> هم‌اندازه (هم‌بُعد) با بردار ویژگی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، و یک عدد حقیقی <span class="math-inline" dir="ltr">\(b\)</span>، به این صورت:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{w}\mathbf{x} - b = 0, \]</div>
+  </div>
+
+  <p>که در آن، عبارت <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}\)</span> یعنی <span class="math-inline" dir="ltr">\(w^{(1)}x^{(1)} + w^{(2)}x^{(2)} + \ldots + w^{(D)}x^{(D)}\)</span>، و <span class="math-inline" dir="ltr">\(D\)</span> تعداد ابعاد بردار ویژگی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> است.</p>
+
+  <p>(اگر بعضی معادله‌ها همین الان برایتان روشن نیست، در فصل ۲ مفاهیم ریاضی و آماری مورد نیاز برای فهم آن‌ها را مرور می‌کنیم. فعلاً سعی کنید فقط شهود کلی ماجرا را بگیرید. بعد از خواندن فصل بعدی، همه‌چیز شفاف‌تر می‌شود.)</p>
+
+  <p>حالا برچسب پیش‌بینی‌شده برای یک بردار ویژگی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> به این صورت به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ y = \operatorname{sign}(\mathbf{w}\mathbf{x} - b), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\operatorname{sign}\)</span> یک عملگر ریاضی است که هر مقداری را به‌عنوان ورودی می‌گیرد و اگر ورودی مثبت باشد <span class="math-inline" dir="ltr">\(+1\)</span> و اگر منفی باشد <span class="math-inline" dir="ltr">\(-1\)</span> برمی‌گرداند.</p>
+
+  <p>هدف الگوریتم یادگیری — که در این مثال <bdi dir="ltr" lang="en" class="en">SVM</bdi> است — این است که با تکیه بر دیتاست، مقادیر بهینه‌ی <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> را برای پارامترهای <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> پیدا کند. وقتی الگوریتم این مقادیر بهینه را یافت، <strong>مدل</strong> <span class="math-inline" dir="ltr">\(f(\mathbf{x})\)</span> به شکل زیر تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f(\mathbf{x}) = \operatorname{sign}(\mathbf{w}^*\mathbf{x} - b^*) \]</div>
+  </div>
+
+  <p>بنابراین، برای اینکه با یک مدل <bdi dir="ltr" lang="en" class="en">SVM</bdi> پیش‌بینی کنید یک ایمیل هرزنامه است یا نه، باید متن ایمیل را بردارید، آن را به یک بردار ویژگی تبدیل کنید، در <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> ضرب کنید، <span class="math-inline" dir="ltr">\(b^*\)</span> را از آن کم کنید و علامت (<bdi dir="ltr" lang="en" class="en">sign</bdi>) نتیجه را بگیرید. این عدد پیش‌بینی ماست (<span class="math-inline" dir="ltr">\(+1\)</span> یعنی «<bdi dir="ltr" lang="en" class="en">spam</bdi>» و <span class="math-inline" dir="ltr">\(-1\)</span> یعنی «<bdi dir="ltr" lang="en" class="en">not_spam</bdi>»).</p>
+
+  <p>حالا ماشین چطور <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> را پیدا می‌کند؟ با حل کردن یک مسئله‌ی بهینه‌سازی. ماشین‌ها در بهینه‌سازی توابع تحت قید (<bdi dir="ltr" lang="en" class="en">constraints</bdi>) واقعاً کاردرستند.</p>
+
+  <p>پس چه قیدهایی را می‌خواهیم اینجا برقرار کنیم؟ اول از همه، می‌خواهیم مدل برچسب هر ۱۰٬۰۰۰ نمونه‌مان را درست پیش‌بینی کند. به یاد بیاورید که هر نمونه‌ی <span class="math-inline" dir="ltr">\(i = 1, \ldots, 10000\)</span> به‌صورت زوج <span class="math-inline" dir="ltr">\((\mathbf{x}_i, y_i)\)</span> داده شده، که در آن <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> بردار ویژگی نمونه‌ی <span class="math-inline" dir="ltr">\(i\)</span> و <span class="math-inline" dir="ltr">\(y_i\)</span> برچسب آن است که مقدار <span class="math-inline" dir="ltr">\(-1\)</span> یا <span class="math-inline" dir="ltr">\(+1\)</span> می‌گیرد. پس قیدها به‌طور طبیعی این‌ها هستند:</p>
+
+  <ul class="book-list">
+    <li>قید <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i - b \geq 1\)</span> اگر <span class="math-inline" dir="ltr">\(y_i = +1\)</span> باشد، و</li>
+    <li>قید <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i - b \leq -1\)</span> اگر <span class="math-inline" dir="ltr">\(y_i = -1\)</span> باشد.</li>
+  </ul>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch01-01-p011.png" alt="نمونه‌ای از مدل SVM برای بردارهای ویژگی دوبعدی که مرز تصمیم، دو ابرصفحه‌ی موازی حاشیه و نمونه‌های دو کلاس مثبت و منفی را نشان می‌دهد" />
+    <figcaption><span class="fig-label">شکل ۱:</span> نمونه‌ای از یک مدل <bdi dir="ltr" lang="en" class="en">SVM</bdi> برای بردارهای ویژگی دوبعدی.</figcaption>
+  </figure>
+
+  <p>همچنین ترجیح می‌دهیم ابرصفحه، نمونه‌های مثبت را با بزرگ‌ترین <strong>حاشیه</strong> (<bdi dir="ltr" lang="en" class="en">margin</bdi>) ممکن از نمونه‌های منفی جدا کند. حاشیه، فاصله‌ی بین نزدیک‌ترین نمونه‌های دو کلاس است؛ آن‌طور که مرز تصمیم مشخص می‌کند. حاشیه‌ی بزرگ‌تر به <strong>تعمیم‌پذیری</strong> (<bdi dir="ltr" lang="en" class="en">generalization</bdi>) بهتر کمک می‌کند؛ یعنی اینکه مدل در آینده چقدر خوب نمونه‌های جدید را طبقه‌بندی می‌کند. برای رسیدن به این هدف، باید نُرمِ اقلیدسی (<bdi dir="ltr" lang="en" class="en">Euclidean norm</bdi>) بردار <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> را کمینه کنیم؛ این مقدار با <span class="math-inline" dir="ltr">\(\|\mathbf{w}\|\)</span> نشان داده می‌شود و برابر است با <span class="math-inline" dir="ltr">\(\sqrt{\sum_{j=1}^{D}(w^{(j)})^2}\)</span>.</p>
+
+  <p>پس مسئله‌ی بهینه‌سازی‌ای که می‌خواهیم ماشین حل کند به این شکل است: <em>کمینه کنید</em> <span class="math-inline" dir="ltr">\(\|\mathbf{w}\|\)</span> <em>به شرط آنکه</em> <span class="math-inline" dir="ltr">\(y_i(\mathbf{w}\mathbf{x}_i - b) \geq 1\)</span> <em>برای</em> <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span>. عبارت <span class="math-inline" dir="ltr">\(y_i(\mathbf{w}\mathbf{x}_i - b) \geq 1\)</span> فقط یک روش فشرده برای نوشتن همان دو قید بالاست.</p>
+
+  <p>راه‌حل این مسئله‌ی بهینه‌سازی، که با <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> داده می‌شود، <strong>مدل آماری</strong> یا به‌سادگی <strong>مدل</strong> نامیده می‌شود. به فرایند ساختن مدل هم <strong>آموزش</strong> (<bdi dir="ltr" lang="en" class="en">training</bdi>) می‌گویند.</p>
+
+  <p>برای بردارهای ویژگی دوبعدی، می‌توان مسئله و راه‌حل آن را مثل شکل ۱ تصویر کرد. دایره‌های آبی و نارنجی به‌ترتیب نشان‌دهنده‌ی نمونه‌های مثبت و منفی هستند، و خط <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x} - b = 0\)</span> همان مرز تصمیم است.</p>
+
+  <p>چرا با کمینه کردن نُرم <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> به بزرگ‌ترین حاشیه بین دو کلاس می‌رسیم؟ از نظر هندسی، معادله‌های <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x} - b = 1\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x} - b = -1\)</span> دو ابرصفحه‌ی موازی را تعریف می‌کنند، همان‌طور که در شکل ۱ می‌بینید. فاصله‌ی بین این دو ابرصفحه برابر است با <span class="math-inline" dir="ltr">\(\frac{2}{\|\mathbf{w}\|}\)</span>؛ پس هرچه نُرم <span class="math-inline" dir="ltr">\(\|\mathbf{w}\|\)</span> کوچک‌تر باشد، فاصله‌ی بین این دو ابرصفحه بیشتر می‌شود.</p>
+
+  <p>ماشین‌های بردار پشتیبان این‌طوری کار می‌کنند. این نسخه‌ی خاص از الگوریتم، چیزی را می‌سازد که به آن <em>مدل خطی</em> (<bdi dir="ltr" lang="en" class="en"><em>linear model</em></bdi>) می‌گویند. دلیلش این است که مرز تصمیم یک خط راست (یا یک صفحه یا ابرصفحه) است. الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> می‌تواند از <strong>کرنل‌ها</strong> (<bdi dir="ltr" lang="en" class="en">kernels</bdi>) هم استفاده کند تا مرز تصمیم به هر شکل غیرخطیِ دلخواهی دربیاید. در بعضی موارد، به دلیل نویز موجود در داده، خطا در برچسب‌گذاری یا وجود <strong>داده‌های پرت</strong> (<bdi dir="ltr" lang="en" class="en">outliers</bdi>؛ یعنی نمونه‌هایی که خیلی با یک نمونه‌ی «معمولی» در دیتاست فرق دارند)، ممکن است جدا کردنِ بی‌نقص دو گروه نقطه اصلاً ممکن نباشد. نسخه‌ی دیگری از <bdi dir="ltr" lang="en" class="en">SVM</bdi> می‌تواند یک ابَرپارامتر (<bdi dir="ltr" lang="en" class="en">hyperparameter</bdi>) جریمه برای طبقه‌بندیِ اشتباه نمونه‌های آموزشیِ کلاس‌های خاص هم در نظر بگیرد. الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> را در فصل ۳ با جزئیات بیشتری بررسی می‌کنیم.</p>
+
+  <p>تا اینجا باید این نکته را به خاطر بسپارید: هر الگوریتم یادگیری طبقه‌بندی که مدلی می‌سازد، به‌صورت ضمنی یا صریح یک مرز تصمیم ایجاد می‌کند. مرز تصمیم می‌تواند راست، منحنی، دارای شکلی پیچیده یا برهم‌نهی (<bdi dir="ltr" lang="en" class="en">superposition</bdi>) چند شکل هندسی باشد. شکل مرز تصمیم، <strong>دقت</strong> (<bdi dir="ltr" lang="en" class="en">accuracy</bdi>) مدل را تعیین می‌کند (یعنی نسبتی از نمونه‌ها که برچسبشان درست پیش‌بینی می‌شود). همین شکل مرز تصمیم و نحوه‌ی محاسبه‌ی الگوریتمی یا ریاضی آن بر پایه‌ی داده‌های آموزشی است که یک الگوریتم یادگیری را از الگوریتم دیگر متمایز می‌کند.</p>
+
+  <p>در عمل، دو تفاوت اساسی دیگر هم در انتخاب الگوریتم‌های یادگیری وجود دارد که باید در نظر بگیرید: سرعت ساخت مدل و زمان پردازش برای پیش‌بینی. در خیلی از موارد عملی، یک الگوریتم یادگیری را ترجیح می‌دهید که مدلی با دقت کمتر را سریع می‌سازد. به‌علاوه، ممکن است مدلی با دقت کمتر را ترجیح دهید که در پیش‌بینی کردن خیلی سریع‌تر عمل می‌کند.</p>
+
+  <h2 class="section-title"><span class="section-num">1.4</span> چرا مدل روی داده‌های جدید جواب می‌دهد؟</h2>
+
+  <p>چرا مدلی که با یادگیری ماشین ساخته شده، می‌تواند برچسب نمونه‌های جدید و قبلاً دیده‌نشده را درست پیش‌بینی کند؟ برای فهمیدنش، به نمودار شکل ۱ نگاه کنید. اگر دو کلاس با یک مرز تصمیم از هم جداشدنی باشند، بدیهی است که نمونه‌های متعلق به هر کلاس در دو زیرفضای متفاوت قرار می‌گیرند که همان مرز تصمیم ایجاد کرده است.</p>
+
+  <p>اگر نمونه‌های استفاده‌شده برای آموزش به‌صورت تصادفی، مستقل از یکدیگر و طبق یک روال یکسان انتخاب شده باشند، آن‌وقت از نظر آماری <em>احتمال بیشتری دارد</em> که نمونه‌ی منفی جدید روی نمودار جایی نه خیلی دور از بقیه‌ی نمونه‌های منفی قرار بگیرد. همین موضوع درباره‌ی نمونه‌ی مثبت جدید هم صدق می‌کند: <em>به احتمال زیاد</em> از حوالی دیگر نمونه‌های مثبت می‌آید. در چنین حالتی، مرز تصمیم ما همچنان <em>با احتمال بالا</em> نمونه‌های مثبت و منفی جدید را به‌خوبی از هم جدا می‌کند. در سایر <em>شرایط کم‌احتمال‌تر</em>، مدل ما خطا خواهد کرد، اما چون رخ دادن چنین شرایطی احتمال کمتری دارد، احتمالاً تعداد خطاها از تعداد پیش‌بینی‌های درست کمتر خواهد بود.</p>
+
+  <p>به‌طور شهودی، هرچه مجموعه‌ی نمونه‌های آموزشی بزرگ‌تر باشد، کمتر احتمال دارد که نمونه‌های جدید با نمونه‌های استفاده‌شده در آموزش تفاوت زیادی داشته باشند (و روی نمودار دور از آن‌ها بیفتند). الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> برای کمینه کردن احتمال خطا روی نمونه‌های جدید، با جست‌وجوی بزرگ‌ترین حاشیه، صریحاً سعی می‌کند مرز تصمیم را طوری بکشد که تا جای ممکن از نمونه‌های هر دو کلاس فاصله داشته باشد.</p>
+
+  <p>اگر علاقه‌مندید درباره‌ی <em>یادگیری‌پذیری</em> (<bdi dir="ltr" lang="en" class="en"><em>learnability</em></bdi>) بیشتر بدانید و رابطه‌ی تنگاتنگ میان خطای مدل، اندازه‌ی مجموعه آموزش، شکل معادله‌ی ریاضی تعریف‌کننده‌ی مدل و زمان لازم برای ساخت مدل را بهتر بفهمید، پیشنهاد می‌کنم درباره‌ی <em>یادگیری</em> <bdi dir="ltr" lang="en" class="en"><em>PAC</em></bdi> (<bdi dir="ltr" lang="en" class="en"><em>PAC learning</em></bdi>) مطالعه کنید. نظریه‌ی یادگیری <bdi dir="ltr" lang="en" class="en">PAC</bdi> (مخفف «<bdi dir="ltr" lang="en" class="en">probably approximately correct</bdi>»، یعنی «احتمالاً تقریباً درست») کمک می‌کند تحلیل کنیم آیا و تحت چه شرایطی یک الگوریتم یادگیری احتمالاً یک طبقه‌بندِ تقریباً درست تولید می‌کند.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch01-p013.png" alt="کد QR صفحه‌ی یادگیری PAC در ویکی همراه کتاب" />
+    <p class="qr-caption">برای مطالعه‌ی بیشتر درباره‌ی یادگیری <bdi dir="ltr" lang="en" class="en">PAC</bdi> در ویکی همراه کتاب (<bdi dir="ltr" lang="en" class="en">theMLbook.com</bdi>)، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+</article>
