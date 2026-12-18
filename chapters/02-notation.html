@@ -1,0 +1,298 @@
+<article class="chapter" data-chapter="2" data-title="نمادگذاری و تعاریف" data-subtitle="Notation and Definitions">
+  <h1 class="chapter-title"><span class="chapter-num">۲</span> نمادگذاری و تعاریف</h1>
+
+  <h2 class="section-title"><span class="section-num">2.1</span> نمادگذاری</h2>
+
+  <p>بیایید کار را با مرور نمادگذاری‌های ریاضی شروع کنیم؛ همان‌هایی که همه‌مان در مدرسه یاد گرفتیم، اما احتمالاً خیلی‌هایمان درست بعد از جشن فارغ‌التحصیلی فراموششان کردیم!</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.1</span> اسکالرها، بردارها و مجموعه‌ها</h3>
+
+  <p>یک <em>اسکالر</em> (<bdi dir="ltr" class="en">scalar</bdi>) مقدار عددی ساده‌ای است، مثل <span class="math-inline" dir="ltr">\(15\)</span> یا <span class="math-inline" dir="ltr">\(-3.25\)</span>. متغیرها یا ثابت‌هایی را که مقدار اسکالر می‌گیرند با حروف کج انگلیسی نشان می‌دهیم، مثل <span class="math-inline" dir="ltr">\(x\)</span> یا <span class="math-inline" dir="ltr">\(a\)</span>.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch02-01-p016.png" alt="نمایش سه بردار به‌صورت جهت و به‌صورت نقطه در صفحه‌ی دوبعدی" />
+    <figcaption><span class="fig-label">شکل ۱:</span> سه بردار که هم به‌صورت جهت (پیکان) و هم به‌صورت نقطه تصویرسازی شده‌اند.</figcaption>
+  </figure>
+
+  <p>یک <em>بردار</em> (<bdi dir="ltr" class="en">vector</bdi>) فهرست مرتبی از مقادیر اسکالر است که به آن‌ها <em>مؤلفه</em> یا <em>ویژگی</em> (<bdi dir="ltr" class="en">attribute</bdi>) می‌گوییم. بردارها را با حروف پررنگ نشان می‌دهیم؛ مثلاً <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> یا <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span>. بردارها را هم می‌توان به‌شکل پیکان‌هایی تصور کرد که به سمتی در فضا اشاره می‌کنند، و هم به‌شکل نقاطی در یک فضای چندبعدی. در شکل ۱، سه بردار دوبعدی <span class="math-inline" dir="ltr">\(\mathbf{a} = [2, 3]\)</span>، <span class="math-inline" dir="ltr">\(\mathbf{b} = [-2, 5]\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{c} = [1, 0]\)</span> نمایش داده شده‌اند. هر ویژگی یک بردار را با یک حرف کجِ اندیس‌دار نشان می‌دهیم، این‌طوری: <span class="math-inline" dir="ltr">\(w^{(j)}\)</span> یا <span class="math-inline" dir="ltr">\(x^{(j)}\)</span>. اندیس <span class="math-inline" dir="ltr">\(j\)</span> یک <em>بُعد</em> (<bdi dir="ltr" class="en">dimension</bdi>) مشخص از بردار، یعنی جایگاه آن ویژگی در فهرست را نشان می‌دهد. برای مثال، در بردار قرمزِ <span class="math-inline" dir="ltr">\(\mathbf{a}\)</span> در شکل ۱، داریم <span class="math-inline" dir="ltr">\(a^{(1)} = 2\)</span> و <span class="math-inline" dir="ltr">\(a^{(2)} = 3\)</span>.</p>
+
+  <p>نماد <span class="math-inline" dir="ltr">\(x^{(j)}\)</span> را نباید با عملگر توان اشتباه گرفت، مثل <span class="math-inline" dir="ltr">\(x^2\)</span> (مجذور) یا <span class="math-inline" dir="ltr">\(x^3\)</span> (مکعب). اگر بخواهیم عملگر توان — مثلاً مربع کردن — را روی یک ویژگی اندیس‌دار از بردار اعمال کنیم، آن را به‌شکل <span class="math-inline" dir="ltr">\((x^{(j)})^2\)</span> می‌نویسیم.</p>
+
+  <p>یک متغیر می‌تواند دو یا چند اندیس هم داشته باشد، مثل <span class="math-inline" dir="ltr">\(x_i^{(j)}\)</span> یا <span class="math-inline" dir="ltr">\(x_{i,j}^{(k)}\)</span>. به‌عنوان نمونه، در شبکه‌های عصبی، ویژگی ورودیِ <span class="math-inline" dir="ltr">\(j\)</span> مربوط به واحد <span class="math-inline" dir="ltr">\(u\)</span> در لایه‌ی <span class="math-inline" dir="ltr">\(l\)</span> را با <span class="math-inline" dir="ltr">\(x_{l,u}^{(j)}\)</span> نشان می‌دهیم.</p>
+
+  <p>یک <em>مجموعه</em> (<bdi dir="ltr" class="en">set</bdi>) گردآوری نامرتبی از عناصر یکتاست. مجموعه‌ها را با حروف بزرگ خوش‌نویسی‌شده نشان می‌دهیم، مثل <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span>. مجموعه‌ای از اعداد می‌تواند <em>متناهی</em> باشد (یعنی تعداد ثابتی مقدار داشته باشد). در این حالت آن را داخل آکولاد می‌نویسیم، مثلاً <span class="math-inline" dir="ltr">\(\{1, 3, 18, 23, 235\}\)</span> یا <span class="math-inline" dir="ltr">\(\{x_1, x_2, x_3, x_4, \ldots, x_n\}\)</span>. یک مجموعه همچنین می‌تواند <em>نامتناهی</em> باشد و تمام مقادیر یک بازه را در بر بگیرد. اگر مجموعه شامل تمام مقادیر بین <span class="math-inline" dir="ltr">\(a\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> باشد و خود <span class="math-inline" dir="ltr">\(a\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را هم شامل شود، آن را با کروشه به‌صورت <span class="math-inline" dir="ltr">\([a, b]\)</span> می‌نویسیم. اگر شامل خود <span class="math-inline" dir="ltr">\(a\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> نباشد، با پرانتز به‌صورت <span class="math-inline" dir="ltr">\((a, b)\)</span> نشانش می‌دهیم. مثلاً مجموعه‌ی <span class="math-inline" dir="ltr">\([0, 1]\)</span> اعدادی مثل <span class="math-inline" dir="ltr">\(0\)</span>، <span class="math-inline" dir="ltr">\(0.0001\)</span>، <span class="math-inline" dir="ltr">\(0.25\)</span>، <span class="math-inline" dir="ltr">\(0.784\)</span>، <span class="math-inline" dir="ltr">\(0.9995\)</span> و <span class="math-inline" dir="ltr">\(1.0\)</span> را در بر می‌گیرد. مجموعه‌ی خاص <span class="math-inline" dir="ltr">\(\mathbb{R}\)</span> هم شامل تمام اعداد از منفی بی‌نهایت تا مثبت بی‌نهایت است.</p>
+
+  <p>وقتی عنصر <span class="math-inline" dir="ltr">\(x\)</span> عضو مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> باشد، می‌نویسیم <span class="math-inline" dir="ltr">\(x \in \mathcal{S}\)</span>. می‌توانیم مجموعه‌ی جدیدی مثل <span class="math-inline" dir="ltr">\(\mathcal{S}_3\)</span> را به‌عنوان <em>اشتراک</em> (<bdi dir="ltr" class="en">intersection</bdi>) دو مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}_1\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_2\)</span> به دست آوریم؛ در این حالت می‌نویسیم <span class="math-inline" dir="ltr">\(\mathcal{S}_3 \leftarrow \mathcal{S}_1 \cap \mathcal{S}_2\)</span>. برای مثال، <span class="math-inline" dir="ltr">\(\{1, 3, 5, 8\} \cap \{1, 8, 4\}\)</span> مجموعه‌ی جدید <span class="math-inline" dir="ltr">\(\{1, 8\}\)</span> را می‌دهد.</p>
+
+  <p>همچنین می‌توانیم مجموعه‌ی جدید <span class="math-inline" dir="ltr">\(\mathcal{S}_3\)</span> را به‌عنوان <em>اجتماع</em> (<bdi dir="ltr" class="en">union</bdi>) دو مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}_1\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_2\)</span> بسازیم؛ در این حالت می‌نویسیم <span class="math-inline" dir="ltr">\(\mathcal{S}_3 \leftarrow \mathcal{S}_1 \cup \mathcal{S}_2\)</span>. برای مثال، <span class="math-inline" dir="ltr">\(\{1, 3, 5, 8\} \cup \{1, 8, 4\}\)</span> مجموعه‌ی جدید <span class="math-inline" dir="ltr">\(\{1, 3, 4, 5, 8\}\)</span> را می‌دهد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.2</span> نمادگذاری سیگمای بزرگ</h3>
+
+  <p>جمع بستن روی اعضای یک مجموعه مثل <span class="math-inline" dir="ltr">\(X = \{x_1, x_2, \ldots, x_{n-1}, x_n\}\)</span> یا روی ویژگی‌های یک بردار مثل <span class="math-inline" dir="ltr">\(\mathbf{x} = [x^{(1)}, x^{(2)}, \ldots, x^{(m-1)}, x^{(m)}]\)</span> به این صورت نشان داده می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \sum_{i=1}^{n} x_i \stackrel{\text{def}}{=} x_1 + x_2 + \ldots + x_{n-1} + x_n, \]</div>
+  </div>
+
+  <p>یا به شکل دیگر:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \sum_{j=1}^{m} x^{(j)} \stackrel{\text{def}}{=} x^{(1)} + x^{(2)} + \ldots + x^{(m-1)} + x^{(m)}. \]</div>
+  </div>
+
+  <p>نماد <span class="math-inline" dir="ltr">\(\stackrel{\text{def}}{=}\)</span> یعنی «به این صورت تعریف می‌شود».</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.3</span> نمادگذاری پای بزرگ</h3>
+
+  <p>نمادی هم‌خانواده با سیگمای بزرگ، <em>نمادگذاری پای بزرگ</em> (<bdi dir="ltr" class="en">capital pi notation</bdi>) است که حاصل‌ضرب اعضای یک مجموعه یا ویژگی‌های یک بردار را نشان می‌دهد:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \prod_{i=1}^{n} x_i \stackrel{\text{def}}{=} x_1 \cdot x_2 \cdot \ldots \cdot x_{n-1} \cdot x_n, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(a \cdot b\)</span> یعنی <span class="math-inline" dir="ltr">\(a\)</span> ضربدر <span class="math-inline" dir="ltr">\(b\)</span>. هرجا ممکن باشد برای سادگی نماد <span class="math-inline" dir="ltr">\(\cdot\)</span> را حذف می‌کنیم؛ پس <span class="math-inline" dir="ltr">\(ab\)</span> هم همان معنی <span class="math-inline" dir="ltr">\(a\)</span> ضربدر <span class="math-inline" dir="ltr">\(b\)</span> را دارد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.4</span> عملیات روی مجموعه‌ها</h3>
+
+  <p>عملگر ساخت یک مجموعه‌ی مشتق‌شده شبیه این است: <span class="math-inline" dir="ltr">\(\mathcal{S}' \leftarrow \{x^2 \mid x \in \mathcal{S}, x > 3\}\)</span>. این نمادگذاری یعنی مجموعه‌ی جدیدی به نام <span class="math-inline" dir="ltr">\(\mathcal{S}'\)</span> می‌سازیم و مربع همه‌ی مقادیر <span class="math-inline" dir="ltr">\(x\)</span> را در آن قرار می‌دهیم، به‌طوری که <span class="math-inline" dir="ltr">\(x\)</span> عضو <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> و بزرگ‌تر از <span class="math-inline" dir="ltr">\(3\)</span> باشد.</p>
+
+  <p>عملگر تعداد اعضا (کاردینالیتی) یعنی <span class="math-inline" dir="ltr">\(|\mathcal{S}|\)</span> شمار عناصر موجود در مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> را برمی‌گرداند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.5</span> عملیات روی بردارها</h3>
+
+  <p>حاصل جمع دو بردار <span class="math-inline" dir="ltr">\(\mathbf{x} + \mathbf{z}\)</span> به‌صورت بردار <span class="math-inline" dir="ltr">\([x^{(1)} + z^{(1)}, x^{(2)} + z^{(2)}, \ldots, x^{(m)} + z^{(m)}]\)</span> تعریف می‌شود.</p>
+
+  <p>تفاضل دو بردار <span class="math-inline" dir="ltr">\(\mathbf{x} - \mathbf{z}\)</span> به‌صورت بردار <span class="math-inline" dir="ltr">\([x^{(1)} - z^{(1)}, x^{(2)} - z^{(2)}, \ldots, x^{(m)} - z^{(m)}]\)</span> تعریف می‌شود.</p>
+
+  <p>حاصل‌ضرب یک بردار در یک اسکالر باز هم یک بردار است. برای مثال، حاصل آن برابر با <span class="math-inline" dir="ltr">\(\mathbf{x}c \stackrel{\text{def}}{=} [cx^{(1)}, cx^{(2)}, \ldots, cx^{(m)}]\)</span> است.</p>
+
+  <p>حاصل <em>ضرب داخلی</em> (<bdi dir="ltr" class="en">dot-product</bdi>) دو بردار یک اسکالر است. برای مثال، به‌صورت <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x} \stackrel{\text{def}}{=} \sum_{i=1}^{m} w^{(i)}x^{(i)}\)</span> تعریف می‌شود. در بعضی کتاب‌ها ضرب داخلی را با <span class="math-inline" dir="ltr">\(\mathbf{w} \cdot \mathbf{x}\)</span> نشان می‌دهند. دو بردار حتماً باید هم‌بُعد باشند؛ در غیر این صورت ضرب داخلی تعریف‌نشده است.</p>
+
+  <p>ضرب یک ماتریس <span class="math-inline" dir="ltr">\(\mathbf{W}\)</span> در یک بردار <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> بردار دیگری به‌عنوان خروجی تولید می‌کند. فرض کنید ماتریس ما این باشد:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{W} = \begin{bmatrix} w^{(1,1)} & w^{(1,2)} & w^{(1,3)} \\ w^{(2,1)} & w^{(2,2)} & w^{(2,3)} \end{bmatrix}. \]</div>
+  </div>
+
+  <p>وقتی بردارها در عملیات ماتریسی شرکت می‌کنند، به‌طور پیش‌فرض به‌شکل یک ماتریس تک‌ستونی در نظر گرفته می‌شوند. وقتی بردار در سمت راست ماتریس قرار می‌گیرد، همان بردار ستونی باقی می‌ماند. تنها زمانی می‌توانیم یک ماتریس را در یک بردار ضرب کنیم که تعداد سطرهای بردار برابر با تعداد ستون‌های ماتریس باشد. فرض کنید بردار ما <span class="math-inline" dir="ltr">\(\mathbf{x} \stackrel{\text{def}}{=} [x^{(1)}, x^{(2)}, x^{(3)}]\)</span> باشد؛ آنگاه <span class="math-inline" dir="ltr">\(\mathbf{W}\mathbf{x}\)</span> یک بردار دوبعدی است که این‌طور تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} \mathbf{W}\mathbf{x} &= \begin{bmatrix} w^{(1,1)} & w^{(1,2)} & w^{(1,3)} \\ w^{(2,1)} & w^{(2,2)} & w^{(2,3)} \end{bmatrix} \begin{bmatrix} x^{(1)} \\ x^{(2)} \\ x^{(3)} \end{bmatrix} \\ &\stackrel{\text{def}}{=} \begin{bmatrix} w^{(1,1)}x^{(1)} + w^{(1,2)}x^{(2)} + w^{(1,3)}x^{(3)} \\ w^{(2,1)}x^{(1)} + w^{(2,2)}x^{(2)} + w^{(2,3)}x^{(3)} \end{bmatrix} \\ &= \begin{bmatrix} \mathbf{w}^{(1)}\mathbf{x} \\ \mathbf{w}^{(2)}\mathbf{x} \end{bmatrix} \end{aligned} \]</div>
+  </div>
+
+  <p>اگر ماتریس ما مثلاً پنج سطر داشت، حاصل این ضرب یک بردار پنج‌بعدی می‌شد.</p>
+
+  <p>وقتی بردار در سمت چپ ماتریس قرار می‌گیرد، قبل از ضرب کردن در ماتریس باید <em>ترانهاده</em> (<bdi dir="ltr" class="en">transposed</bdi>) شود. ترانهاده‌ی بردار <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> که با <span class="math-inline" dir="ltr">\(\mathbf{x}^\top\)</span> نشان داده می‌شود، یک بردار ستونی را به یک بردار سطری تبدیل می‌کند. مثلاً اگر داشته باشیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{x} = \begin{bmatrix} x^{(1)} \\ x^{(2)} \end{bmatrix}, \]</div>
+  </div>
+
+  <p>آنگاه داریم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{x}^\top \stackrel{\text{def}}{=} \begin{bmatrix} x^{(1)}, x^{(2)} \end{bmatrix}. \]</div>
+  </div>
+
+  <p>حاصل‌ضرب بردار <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> در ماتریس <span class="math-inline" dir="ltr">\(\mathbf{W}\)</span> با <span class="math-inline" dir="ltr">\(\mathbf{x}^\top \mathbf{W}\)</span> به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} \mathbf{x}^\top \mathbf{W} &= \begin{bmatrix} x^{(1)}, x^{(2)} \end{bmatrix} \begin{bmatrix} w^{(1,1)} & w^{(1,2)} & w^{(1,3)} \\ w^{(2,1)} & w^{(2,2)} & w^{(2,3)} \end{bmatrix} \\ &\stackrel{\text{def}}{=} \begin{bmatrix} w^{(1,1)}x^{(1)} + w^{(2,1)}x^{(2)},\; w^{(1,2)}x^{(1)} + w^{(2,2)}x^{(2)},\; w^{(1,3)}x^{(1)} + w^{(2,3)}x^{(2)} \end{bmatrix} \end{aligned} \]</div>
+  </div>
+
+  <p>همان‌طور که می‌بینید، تنها وقتی می‌توانیم یک بردار را از سمت چپ در یک ماتریس ضرب کنیم که تعداد بُعدهای بردار با تعداد سطرهای ماتریس برابر باشد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.6</span> توابع</h3>
+
+  <p>یک تابع رابطه‌ای است که هر عنصر <span class="math-inline" dir="ltr">\(x\)</span> از مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{X}\)</span> (<em>دامنه‌ی</em> تابع یا <bdi dir="ltr" class="en">domain</bdi>) را به دقیقاً یک عنصر <span class="math-inline" dir="ltr">\(y\)</span> از مجموعه‌ی دیگر <span class="math-inline" dir="ltr">\(\mathcal{Y}\)</span> (<em>هم‌دامنه‌ی</em> تابع یا <bdi dir="ltr" class="en">codomain</bdi>) نسبت می‌دهد. یک تابع معمولاً نامی دارد. اگر نامش <span class="math-inline" dir="ltr">\(f\)</span> باشد، این رابطه را به‌صورت <span class="math-inline" dir="ltr">\(y = f(x)\)</span> می‌نویسیم (و می‌خوانیم: <span class="math-inline" dir="ltr">\(f\)</span> از <span class="math-inline" dir="ltr">\(x\)</span>)؛ عنصر <span class="math-inline" dir="ltr">\(x\)</span> آرگومان یا ورودی تابع است و <span class="math-inline" dir="ltr">\(y\)</span> مقدار یا خروجی تابع. نمادی هم که برای نمایش ورودی استفاده می‌شود، متغیر تابع است (اغلب می‌گوییم <span class="math-inline" dir="ltr">\(f\)</span> تابعی از متغیر <span class="math-inline" dir="ltr">\(x\)</span> است).</p>
+
+  <p>می‌گوییم <span class="math-inline" dir="ltr">\(f(x)\)</span> در نقطه‌ی <span class="math-inline" dir="ltr">\(x = c\)</span> یک <em>کمینه‌ی محلی</em> (<bdi dir="ltr" class="en">local minimum</bdi>) دارد اگر برای هر <span class="math-inline" dir="ltr">\(x\)</span> در یک بازه‌ی باز حول <span class="math-inline" dir="ltr">\(x = c\)</span> داشته باشیم <span class="math-inline" dir="ltr">\(f(x) \ge f(c)\)</span>. یک <em>بازه</em> (<bdi dir="ltr" class="en">interval</bdi>) مجموعه‌ای از اعداد حقیقی است با این ویژگی که هر عددی که بین دو عددِ داخل مجموعه قرار بگیرد، خودش هم عضو مجموعه است. یک <em>بازه‌ی باز</em> (<bdi dir="ltr" class="en">open interval</bdi>) دو نقطه‌ی انتهایی خودش را شامل نمی‌شود و با پرانتز نمایش داده می‌شود؛ مثلاً <span class="math-inline" dir="ltr">\((0, 1)\)</span> یعنی اعداد بزرگ‌تر از <span class="math-inline" dir="ltr">\(0\)</span> و کوچک‌تر از <span class="math-inline" dir="ltr">\(1\)</span>. کوچک‌ترین مقدار در میان همه‌ی کمینه‌های محلی را <em>کمینه‌ی سراسری</em> (<bdi dir="ltr" class="en">global minimum</bdi>) می‌نامند. شکل ۲ تصویر این مفهوم را نشان می‌دهد.</p>
+
+  <p>یک تابع برداری که با <span class="math-inline" dir="ltr">\(\mathbf{y} = \mathbf{f}(x)\)</span> نشان داده می‌شود، تابعی است که خروجی‌اش یک بردار <span class="math-inline" dir="ltr">\(\mathbf{y}\)</span> است. ورودی این تابع می‌تواند یک بردار یا یک اسکالر باشد.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch02-02-p020.png" alt="نمودار یک تابع که کمینه‌ی محلی و کمینه‌ی سراسری روی آن مشخص شده‌اند" />
+    <figcaption><span class="fig-label">شکل ۲:</span> کمینه‌ی محلی و کمینه‌ی سراسری یک تابع.</figcaption>
+  </figure>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.7</span> بیشینه و آرگومان بیشینه (<bdi dir="ltr" class="en">max</bdi> و <bdi dir="ltr" class="en">arg max</bdi>)</h3>
+
+  <p>با داشتن مجموعه‌ای از مقادیر مثل <span class="math-inline" dir="ltr">\(\mathcal{A} = \{a_1, a_2, \ldots, a_n\}\)</span>، عملگر زیر:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \max_{a \in \mathcal{A}} f(a) \]</div>
+  </div>
+
+  <p>بیشترین مقدار <span class="math-inline" dir="ltr">\(f(a)\)</span> را در میان همه‌ی عناصر مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{A}\)</span> برمی‌گرداند. در مقابل، عملگر زیر:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \operatorname*{arg\,max}_{a \in \mathcal{A}} f(a) \]</div>
+  </div>
+
+  <p>عنصری از مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{A}\)</span> را برمی‌گرداند که مقدار <span class="math-inline" dir="ltr">\(f(a)\)</span> را بیشینه می‌کند.</p>
+
+  <p>گاهی وقتی مجموعه به‌صورت ضمنی مشخص شده یا نامتناهی است، آن را ساده‌تر به‌شکل <span class="math-inline" dir="ltr">\(\max_a f(a)\)</span> یا <span class="math-inline" dir="ltr">\(\operatorname*{arg\,max}_a f(a)\)</span> می‌نویسیم.</p>
+
+  <p>عملگرهای <span class="math-inline" dir="ltr">\(\min\)</span> و <span class="math-inline" dir="ltr">\(\arg\min\)</span> هم دقیقاً به همین شکل عمل می‌کنند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.8</span> عملگر انتساب</h3>
+
+  <p>عبارت <span class="math-inline" dir="ltr">\(a \leftarrow f(x)\)</span> یعنی متغیر <span class="math-inline" dir="ltr">\(a\)</span> مقدار جدیدی می‌گیرد که همان حاصل <span class="math-inline" dir="ltr">\(f(x)\)</span> است. اصطلاحاً می‌گوییم مقدار جدیدی به متغیر <span class="math-inline" dir="ltr">\(a\)</span> منتسب شده است. به همین ترتیب، <span class="math-inline" dir="ltr">\(\mathbf{a} \leftarrow [a_1, a_2]\)</span> یعنی بردار دوبعدی <span class="math-inline" dir="ltr">\(\mathbf{a}\)</span> مقدار <span class="math-inline" dir="ltr">\([a_1, a_2]\)</span> را می‌گیرد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">2.1.9</span> مشتق و گرادیان</h3>
+
+  <p><em>مشتق</em> (<bdi dir="ltr" class="en">derivative</bdi>) <span class="math-inline" dir="ltr">\(f'\)</span> از تابع <span class="math-inline" dir="ltr">\(f\)</span>، خودش یک تابع یا یک مقدار است که نشان می‌دهد <span class="math-inline" dir="ltr">\(f\)</span> با چه سرعتی رشد (یا افت) می‌کند. اگر مشتق یک عدد ثابت باشد — مثل <span class="math-inline" dir="ltr">\(5\)</span> یا <span class="math-inline" dir="ltr">\(-3\)</span> — یعنی تابع در تمام نقاط <span class="math-inline" dir="ltr">\(x\)</span> از دامنه‌اش با سرعت ثابتی افزایش (یا کاهش) می‌یابد. اگر <span class="math-inline" dir="ltr">\(f'\)</span> یک تابع باشد، یعنی <span class="math-inline" dir="ltr">\(f\)</span> می‌تواند در نواحی مختلف دامنه‌اش با سرعت‌های متفاوتی تغییر کند. اگر مشتق <span class="math-inline" dir="ltr">\(f'\)</span> در نقطه‌ی <span class="math-inline" dir="ltr">\(x\)</span> مثبت باشد، تابع <span class="math-inline" dir="ltr">\(f\)</span> در آن نقطه رو به افزایش است؛ اگر منفی باشد، رو به کاهش است؛ و اگر برابر صفر باشد، یعنی شیب تابع در آن نقطه افقی است.</p>
+
+  <p>به فرآیند پیدا کردن مشتق، <em>مشتق‌گیری</em> (<bdi dir="ltr" class="en">differentiation</bdi>) می‌گویند.</p>
+
+  <p>مشتق توابع پایه مشخص است. برای مثال، اگر <span class="math-inline" dir="ltr">\(f(x) = x^2\)</span> باشد، آنگاه <span class="math-inline" dir="ltr">\(f'(x) = 2x\)</span>؛ اگر <span class="math-inline" dir="ltr">\(f(x) = 2x\)</span> باشد، آنگاه <span class="math-inline" dir="ltr">\(f'(x) = 2\)</span>؛ و اگر <span class="math-inline" dir="ltr">\(f(x) = 2\)</span> باشد، آنگاه <span class="math-inline" dir="ltr">\(f'(x) = 0\)</span> (مشتق هر تابع ثابت <span class="math-inline" dir="ltr">\(f(x) = c\)</span> برابر صفر است).</p>
+
+  <p>اگر تابعی که می‌خواهیم از آن مشتق بگیریم پایه‌ای نباشد، می‌توانیم از <em>قاعده‌ی زنجیره‌ای</em> (<bdi dir="ltr" class="en">chain rule</bdi>) کمک بگیریم. برای مثال، اگر <span class="math-inline" dir="ltr">\(F(x) = f(g(x))\)</span> باشد که در آن <span class="math-inline" dir="ltr">\(f\)</span> و <span class="math-inline" dir="ltr">\(g\)</span> دو تابع هستند، آنگاه <span class="math-inline" dir="ltr">\(F'(x) = f'(g(x))g'(x)\)</span>. به‌عنوان نمونه، اگر <span class="math-inline" dir="ltr">\(F(x) = (5x + 1)^2\)</span> باشد، داریم <span class="math-inline" dir="ltr">\(g(x) = 5x + 1\)</span> و <span class="math-inline" dir="ltr">\(f(g(x)) = (g(x))^2\)</span>. با اعمال قاعده‌ی زنجیره‌ای به دست می‌آوریم: <span class="math-inline" dir="ltr">\(F'(x) = 2(5x + 1)g'(x) = 2(5x + 1)5 = 50x + 10\)</span>.</p>
+
+  <p><em>گرادیان</em> (<bdi dir="ltr" class="en">gradient</bdi>) تعمیم مفهوم مشتق برای توابعی است که چند ورودی می‌گیرند (یا یک ورودی به‌شکل بردار یا ساختار پیچیده‌تری دارند). گرادیان یک تابع در واقع برداری از <em>مشتقات جزئی</em> (<bdi dir="ltr" class="en">partial derivatives</bdi>) است. گرفتن مشتق جزئی را این‌طور تصور کنید که روی یکی از ورودی‌های تابع تمرکز می‌کنید و همه‌ی ورودی‌های دیگر را ثابت در نظر می‌گیرید.</p>
+
+  <p>برای مثال، اگر تابع ما به‌صورت <span class="math-inline" dir="ltr">\(f([x^{(1)}, x^{(2)}]) = ax^{(1)} + bx^{(2)} + c\)</span> تعریف شده باشد، مشتق جزئی <span class="math-inline" dir="ltr">\(f\)</span> <em>نسبت به</em> <span class="math-inline" dir="ltr">\(x^{(1)}\)</span> که با <span class="math-inline" dir="ltr">\(\frac{\partial f}{\partial x^{(1)}}\)</span> نشان داده می‌شود، برابر است با:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \frac{\partial f}{\partial x^{(1)}} = a + 0 + 0 = a, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(a\)</span> مشتق جمله‌ی <span class="math-inline" dir="ltr">\(ax^{(1)}\)</span> است و دو صفر دیگر به‌ترتیب مشتق‌های <span class="math-inline" dir="ltr">\(bx^{(2)}\)</span> و <span class="math-inline" dir="ltr">\(c\)</span> هستند؛ چون وقتی نسبت به <span class="math-inline" dir="ltr">\(x^{(1)}\)</span> مشتق می‌گیریم، <span class="math-inline" dir="ltr">\(x^{(2)}\)</span> ثابت فرض می‌شود و مشتق هر عدد ثابت هم صفر است.</p>
+
+  <p>به همین ترتیب، مشتق جزئی تابع <span class="math-inline" dir="ltr">\(f\)</span> نسبت به <span class="math-inline" dir="ltr">\(x^{(2)}\)</span> یعنی <span class="math-inline" dir="ltr">\(\frac{\partial f}{\partial x^{(2)}}\)</span> برابر است با:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \frac{\partial f}{\partial x^{(2)}} = 0 + b + 0 = b. \]</div>
+  </div>
+
+  <p>گرادیان تابع <span class="math-inline" dir="ltr">\(f\)</span> را با <span class="math-inline" dir="ltr">\(\nabla f\)</span> نشان می‌دهیم و برابر است با بردار <span class="math-inline" dir="ltr">\(\left[\frac{\partial f}{\partial x^{(1)}}, \frac{\partial f}{\partial x^{(2)}}\right]\)</span>.</p>
+
+  <p>قاعده‌ی زنجیره‌ای برای مشتقات جزئی هم برقرار است؛ همان‌طور که در فصل ۴ با یک مثال نشان خواهم داد.</p>
+
+  <h2 class="section-title"><span class="section-num">2.2</span> متغیر تصادفی</h2>
+
+  <p>یک <em>متغیر تصادفی</em> (<bdi dir="ltr" class="en">random variable</bdi>) که معمولاً با یک حرف بزرگ کج انگلیسی مثل <span class="math-inline" dir="ltr">\(X\)</span> نوشته می‌شود، متغیری است که مقادیر ممکنش نتایج عددیِ یک پدیده‌ی تصادفی هستند. دو نوع متغیر تصادفی داریم: <em>گسسته</em> (<bdi dir="ltr" class="en">discrete</bdi>) و <em>پیوسته</em> (<bdi dir="ltr" class="en">continuous</bdi>).</p>
+
+  <p>یک <em>متغیر تصادفی گسسته</em> فقط می‌تواند تعداد شمارش‌پذیری از مقادیر متمایز را بگیرد؛ مثل <em>قرمز</em>، <em>زرد</em>، <em>آبی</em> یا <span class="math-inline" dir="ltr">\(1, 2, 3, \ldots\)</span>.</p>
+
+  <p><em>توزیع احتمال</em> (<bdi dir="ltr" class="en">probability distribution</bdi>) یک متغیر تصادفی گسسته با فهرستی از احتمال‌های متناظر با هرکدام از مقادیر ممکن آن توصیف می‌شود. به این فهرست احتمال‌ها، <em>تابع جرم احتمال</em> (<bdi dir="ltr" class="en">PMF</bdi>) می‌گویند. برای مثال، می‌توان داشت: <span class="math-inline" dir="ltr">\(\Pr(X = \textit{red}) = 0.3\)</span>، <span class="math-inline" dir="ltr">\(\Pr(X = \textit{yellow}) = 0.45\)</span> و <span class="math-inline" dir="ltr">\(\Pr(X = \textit{blue}) = 0.25\)</span> که هر کدام یک مقدار معتبرند. هر احتمال در تابع جرم احتمال مقداری بزرگ‌تر یا مساوی <span class="math-inline" dir="ltr">\(0\)</span> دارد و مجموع همه‌ی احتمال‌ها برابر <span class="math-inline" dir="ltr">\(1\)</span> است (بخش <bdi dir="ltr" class="en">a</bdi> شکل ۳).</p>
+
+  <p>یک <em>متغیر تصادفی پیوسته</em> می‌تواند بی‌نهایت مقدار ممکن را در یک بازه بگیرد؛ مثل قد، وزن و زمان. از آنجا که تعداد مقادیر ممکن یک متغیر تصادفی پیوسته‌ی <span class="math-inline" dir="ltr">\(X\)</span> بی‌نهایت است، احتمال <span class="math-inline" dir="ltr">\(\Pr(X = c)\)</span> برای هر <span class="math-inline" dir="ltr">\(c\)</span> برابر <span class="math-inline" dir="ltr">\(0\)</span> است. به همین دلیل، به‌جای فهرستی از احتمال‌ها، توزیع احتمال یک متغیر تصادفی پیوسته (یک توزیع احتمال پیوسته) را با <em>تابع چگالی احتمال</em> (<bdi dir="ltr" class="en">PDF</bdi>) توصیف می‌کنیم. تابع <bdi dir="ltr" class="en">PDF</bdi> تابعی است که هم‌دامنه‌اش نامنفی است و مساحت زیر منحنی آن برابر <span class="math-inline" dir="ltr">\(1\)</span> می‌شود (بخش <bdi dir="ltr" class="en">b</bdi> شکل ۳).</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch02-03-p022.png" alt="مقایسه‌ی نمودار تابع جرم احتمال گسسته و تابع چگالی احتمال پیوسته" />
+    <figcaption><span class="fig-label">شکل ۳:</span> (<bdi dir="ltr" class="en">a</bdi>) یک تابع جرم احتمال (<bdi dir="ltr" class="en">PMF</bdi>) و (<bdi dir="ltr" class="en">b</bdi>) یک تابع چگالی احتمال (<bdi dir="ltr" class="en">PDF</bdi>).</figcaption>
+  </figure>
+
+  <p>فرض کنید متغیر تصادفی گسسته‌ی <span class="math-inline" dir="ltr">\(X\)</span> دارای <span class="math-inline" dir="ltr">\(k\)</span> مقدار ممکن <span class="math-inline" dir="ltr">\(\{x_i\}_{i=1}^{k}\)</span> باشد. <em>امید ریاضی</em> (<bdi dir="ltr" class="en">expectation</bdi>) متغیر <span class="math-inline" dir="ltr">\(X\)</span> که با <span class="math-inline" dir="ltr">\(\mathbb{E}[X]\)</span> نشان داده می‌شود، به‌صورت زیر تعریف می‌شود:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \mathbb{E}[X] \stackrel{\text{def}}{=} \sum_{i=1}^{k} x_i \Pr(X = x_i) = x_1 \Pr(X = x_1) + x_2 \Pr(X = x_2) + \cdots + x_k \Pr(X = x_k), \]</div>
+    <div class="eq-num">(1)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\Pr(X = x_i)\)</span> احتمالِ این است که <span class="math-inline" dir="ltr">\(X\)</span> بر اساس <bdi dir="ltr" class="en">PMF</bdi> مقدار <span class="math-inline" dir="ltr">\(x_i\)</span> را بگیرد. به امید ریاضی یک متغیر تصادفی، <em>میانگین</em> یا <em>مقدار مورد انتظار</em> هم می‌گویند و معمولاً آن را با حرف <span class="math-inline" dir="ltr">\(\mu\)</span> نشان می‌دهند. امید ریاضی یکی از مهم‌ترین <em>آماره‌های</em> (<bdi dir="ltr" class="en">statistics</bdi>) یک متغیر تصادفی است. آماره‌ی مهم دیگر، <em>انحراف معیار</em> (<bdi dir="ltr" class="en">standard deviation</bdi>) است. برای یک متغیر تصادفی گسسته، انحراف معیار که معمولاً با <span class="math-inline" dir="ltr">\(\sigma\)</span> نشان داده می‌شود، به‌صورت زیر به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} \sigma &\stackrel{\text{def}}{=} \sqrt{\mathbb{E}[(X - \mu)^2]} \\ &= \sqrt{\Pr(X = x_1)(x_1 - \mu)^2 + \Pr(X = x_2)(x_2 - \mu)^2 + \cdots + \Pr(X = x_k)(x_k - \mu)^2}, \end{aligned} \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\mu = \mathbb{E}[X]\)</span> است.</p>
+
+  <p>امید ریاضی یک متغیر تصادفی پیوسته‌ی <span class="math-inline" dir="ltr">\(X\)</span> هم از رابطه‌ی زیر به دست می‌آید:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \mathbb{E}[X] \stackrel{\text{def}}{=} \int_{\mathbb{R}} x f_X(x)\,dx, \]</div>
+    <div class="eq-num">(2)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f_X\)</span> همان تابع چگالی احتمال (<bdi dir="ltr" class="en">PDF</bdi>) متغیر <span class="math-inline" dir="ltr">\(X\)</span> و <span class="math-inline" dir="ltr">\(\int_{\mathbb{R}}\)</span> <em>انتگرال</em> تابع <span class="math-inline" dir="ltr">\(xf_X\)</span> است.</p>
+
+  <p>انتگرال در دامنه‌های پیوسته معادل همان جمع بستن روی تمام مقادیر تابع است و مقدارش برابر با مساحت زیر منحنی تابع می‌شود. این ویژگی تابع چگالی احتمال که مساحت زیر منحنی آن برابر <span class="math-inline" dir="ltr">\(1\)</span> است، به زبان ریاضی یعنی <span class="math-inline" dir="ltr">\(\int_{\mathbb{R}} f_X(x)\,dx = 1\)</span>.</p>
+
+  <p>بیشترِ وقت‌ها ما <span class="math-inline" dir="ltr">\(f_X\)</span> را نمی‌دانیم، اما می‌توانیم تعدادی از مقادیر <span class="math-inline" dir="ltr">\(X\)</span> را مشاهده کنیم. در یادگیری ماشین به این مقادیر <strong>نمونه‌ها</strong> (<bdi dir="ltr" class="en">examples</bdi>) می‌گوییم و گردآوریِ این نمونه‌ها را یک <strong>نمونه آماری</strong> (<bdi dir="ltr" class="en">sample</bdi>) یا یک <strong>دیتاست</strong> (<bdi dir="ltr" class="en">dataset</bdi>) می‌نامیم.</p>
+
+  <h2 class="section-title"><span class="section-num">2.3</span> برآوردگرهای نااریب</h2>
+
+  <p>از آنجا که معمولاً <span class="math-inline" dir="ltr">\(f_X\)</span> را نمی‌شناسیم و فقط یک نمونه‌ی آماری مثل <span class="math-inline" dir="ltr">\(S_X = \{x_i\}_{i=1}^{N}\)</span> در دست داریم، اغلب به‌جای مقادیر واقعی آماره‌های توزیع احتمال (مثل امید ریاضی)، به <em>برآوردگرهای نااریب</em> (<bdi dir="ltr" class="en">unbiased estimators</bdi>) آن‌ها قناعت می‌کنیم.</p>
+
+  <p>می‌گوییم <span class="math-inline" dir="ltr">\(\hat{\theta}(S_X)\)</span> یک برآوردگر نااریب برای آماره‌ای مثل <span class="math-inline" dir="ltr">\(\theta\)</span> است — که با استفاده از نمونه‌ی <span class="math-inline" dir="ltr">\(S_X\)</span> برگرفته از یک توزیع احتمال ناشناخته محاسبه شده — اگر ویژگی زیر را داشته باشد:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbb{E}\left[\hat{\theta}(S_X)\right] = \theta, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\hat{\theta}\)</span> یک <em>آماره‌ی نمونه</em> (<bdi dir="ltr" class="en">sample statistic</bdi>) است که از نمونه‌ی <span class="math-inline" dir="ltr">\(S_X\)</span> به دست آمده (نه آماره‌ی واقعیِ <span class="math-inline" dir="ltr">\(\theta\)</span> که فقط با دانستن کل <span class="math-inline" dir="ltr">\(X\)</span> به دست می‌آید)، و امید ریاضی روی همه‌ی نمونه‌های ممکنِ برداشته‌شده از <span class="math-inline" dir="ltr">\(X\)</span> گرفته می‌شود. به‌بیان شهودی، این یعنی اگر بی‌نهایت نمونه‌ی آماری شبیه <span class="math-inline" dir="ltr">\(S_X\)</span> داشته باشید و برای هرکدام یک برآوردگر نااریب — مثلاً <span class="math-inline" dir="ltr">\(\hat{\mu}\)</span> — حساب کنید، میانگینِ همه‌ی این <span class="math-inline" dir="ltr">\(\hat{\mu}\)</span>ها دقیقاً برابر با آماره‌ی واقعی <span class="math-inline" dir="ltr">\(\mu\)</span> خواهد بود که از محاسبه روی کل <span class="math-inline" dir="ltr">\(X\)</span> به دست می‌آید.</p>
+
+  <p>می‌توان نشان داد که یک برآوردگر نااریب برای امید ریاضی ناشناخته‌ی <span class="math-inline" dir="ltr">\(\mathbb{E}[X]\)</span> (چه از معادله‌ی <bdi dir="ltr" class="en">(1)</bdi> و چه از معادله‌ی <bdi dir="ltr" class="en">(2)</bdi>) عبارت <span class="math-inline" dir="ltr">\(\frac{1}{N} \sum_{i=1}^{N} x_i\)</span> است (که در آمار به آن <em>میانگین نمونه</em> یا <bdi dir="ltr" class="en">sample mean</bdi> می‌گویند).</p>
+
+  <h2 class="section-title"><span class="section-num">2.4</span> قانون بیز</h2>
+
+  <p>احتمال شرطی <span class="math-inline" dir="ltr">\(\Pr(X = x \mid Y = y)\)</span> یعنی احتمال اینکه متغیر تصادفی <span class="math-inline" dir="ltr">\(X\)</span> مقدار مشخص <span class="math-inline" dir="ltr">\(x\)</span> را بگیرد، به شرط آنکه متغیر تصادفی دیگری به نام <span class="math-inline" dir="ltr">\(Y\)</span> مقدار مشخص <span class="math-inline" dir="ltr">\(y\)</span> داشته باشد. <strong>قانون بیز</strong> (که به آن <strong>قضیه‌ی بیز</strong> هم می‌گویند) بیان می‌کند که:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \Pr(X = x \mid Y = y) = \frac{\Pr(Y = y \mid X = x)\Pr(X = x)}{\Pr(Y = y)}. \]</div>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">2.5</span> برآورد پارامتر</h2>
+
+  <p>قانون بیز وقتی به کارمان می‌آید که مدلی برای توزیع <span class="math-inline" dir="ltr">\(X\)</span> داشته باشیم و این مدل، یعنی <span class="math-inline" dir="ltr">\(f_\theta\)</span>، تابعی باشد با تعدادی پارامتر در قالب یک بردار <span class="math-inline" dir="ltr">\(\theta\)</span>. یک نمونه‌ی معروف از چنین تابعی، تابع گاوسی است که دو پارامتر <span class="math-inline" dir="ltr">\(\mu\)</span> و <span class="math-inline" dir="ltr">\(\sigma\)</span> دارد و به این صورت تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f_\theta(x) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-\frac{(x - \mu)^2}{2\sigma^2}}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\theta \stackrel{\text{def}}{=} [\mu, \sigma]\)</span> است.</p>
+
+  <p>این تابع تمام ویژگی‌های یک <bdi dir="ltr" class="en">PDF</bdi> را دارد؛ بنابراین می‌توانیم از آن به‌عنوان مدلی برای توزیع ناشناخته‌ی <span class="math-inline" dir="ltr">\(X\)</span> استفاده کنیم. می‌توانیم مقادیر پارامترهای داخل بردار <span class="math-inline" dir="ltr">\(\theta\)</span> را بر اساس داده و با کمک قانون بیز به‌روزرسانی کنیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \Pr(\theta = \hat{\theta} \mid X = x) \leftarrow \frac{\Pr(X = x \mid \theta = \hat{\theta})\Pr(\theta = \hat{\theta})}{\Pr(X = x)} = \frac{\Pr(X = x \mid \theta = \hat{\theta})\Pr(\theta = \hat{\theta})}{\sum_{\tilde{\theta}} \Pr(X = x \mid \theta = \tilde{\theta})}. \]</div>
+    <div class="eq-num">(3)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\Pr(X = x \mid \theta = \hat{\theta}) \stackrel{\text{def}}{=} f_{\hat{\theta}}\)</span> است.</p>
+
+  <p>اگر نمونه‌ای مثل <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> از <span class="math-inline" dir="ltr">\(X\)</span> در اختیار داشته باشیم و مجموعه‌ی مقادیر ممکن برای <span class="math-inline" dir="ltr">\(\theta\)</span> متناهی باشد، می‌توانیم <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta})\)</span> را به‌سادگی با اعمال تکرارشونده‌ی قانون بیز — هربار روی یک نمونه‌ی <span class="math-inline" dir="ltr">\(x \in \mathcal{S}\)</span> — تخمین بزنیم. مقدار اولیه‌ی <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta})\)</span> را می‌توان طوری حدس زد که <span class="math-inline" dir="ltr">\(\sum_{\hat{\theta}} \Pr(\theta = \hat{\theta}) = 1\)</span> باشد. به این حدس اولیه درباره‌ی احتمالِ مقادیر مختلف <span class="math-inline" dir="ltr">\(\hat{\theta}\)</span>، <em>احتمال پیشین</em> (<bdi dir="ltr" class="en">prior</bdi>) می‌گویند.</p>
+
+  <p>در گام اول، <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta} \mid X = x_1)\)</span> را برای تمام مقادیر ممکن <span class="math-inline" dir="ltr">\(\hat{\theta}\)</span> محاسبه می‌کنیم. سپس، پیش از آنکه دوباره <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta} \mid X = x)\)</span> را این بار برای <span class="math-inline" dir="ltr">\(x = x_2 \in \mathcal{S}\)</span> با معادله‌ی <bdi dir="ltr" class="en">(3)</bdi> به‌روزرسانی کنیم، مقدار پیشین <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta})\)</span> را در معادله‌ی <bdi dir="ltr" class="en">(3)</bdi> با برآورد جدید جایگزین می‌کنیم: <span class="math-inline" dir="ltr">\(\Pr(\theta = \hat{\theta}) \leftarrow \frac{1}{N} \sum_{x \in \mathcal{S}} \Pr(\theta = \hat{\theta} \mid X = x)\)</span>.</p>
+
+  <p>بهترین مقدار پارامترهای <span class="math-inline" dir="ltr">\(\theta^*\)</span> با توجه به نمونه‌ها، از اصل <strong>بیشینه‌ی درست‌نمایی</strong> (<bdi dir="ltr" class="en">maximum-likelihood</bdi>) به دست می‌آید:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \theta^* = \operatorname*{arg\,max}_{\theta} \prod_{i=1}^{N} \Pr(\theta = \hat{\theta} \mid X = x_i). \]</div>
+    <div class="eq-num">(4)</div>
+  </div>
+
+  <p>اگر مجموعه‌ی مقادیر ممکن برای <span class="math-inline" dir="ltr">\(\theta\)</span> متناهی نباشد، لازم است معادله‌ی <bdi dir="ltr" class="en">(4)</bdi> را مستقیماً با یک روش بهینه‌سازی عددی — مثل گرادیان کاهشی (<bdi dir="ltr" class="en">gradient descent</bdi>) که در فصل ۴ بررسی می‌کنیم — بهینه‌سازی کنیم. معمولاً به‌جای خودِ عبارت سمت راست در معادله‌ی <bdi dir="ltr" class="en">(4)</bdi>، لگاریتم طبیعی آن را بهینه می‌کنیم؛ چون لگاریتم یک حاصل‌ضرب تبدیل به جمعِ لگاریتم‌ها می‌شود و کار کردن با جمع برای ماشین بسیار ساده‌تر از حاصل‌ضرب است.<sup class="fn-ref" data-fn="ch2-1">۱</sup></p>
+  <aside class="footnote" id="ch2-1" data-fn-label="۱">ضربِ تعداد زیادی عدد در هم می‌تواند به حاصل بسیار کوچک یا بسیار بزرگی بینجامد. این موضوع اغلب باعث بروز مشکل سرریز عددی (<bdi dir="ltr" class="en">numerical overflow</bdi>) می‌شود؛ زمانی که ماشین دیگر نمی‌تواند چنین اعداد بیش‌ازحد کوچک یا بزرگی را در حافظه ذخیره کند.</aside>
+
+  <h2 class="section-title"><span class="section-num">2.6</span> طبقه‌بندی در برابر رگرسیون</h2>
+
+  <p><strong>طبقه‌بندی</strong> (<bdi dir="ltr" class="en">classification</bdi>) مسئله‌ی نسبت دادن خودکار یک <strong>برچسب</strong> (<bdi dir="ltr" class="en">label</bdi>) به یک <strong>نمونه‌ی بدون برچسب</strong> است. تشخیص هرزنامه یکی از مشهورترین مثال‌های طبقه‌بندی است.</p>
+
+  <p>در یادگیری ماشین، مسئله‌ی طبقه‌بندی را با یک الگوریتم یادگیری طبقه‌بندی حل می‌کنیم؛ الگوریتمی که مجموعه‌ای از <strong>نمونه‌های برچسب‌دار</strong> را به‌عنوان ورودی می‌گیرد و یک <strong>مدل</strong> می‌سازد. این مدل می‌تواند یک نمونه‌ی بدون برچسب را دریافت کند و یا مستقیم برچسب آن را در خروجی بدهد، یا عددی تولید کند که تحلیلگر داده بتواند به‌راحتی برچسب را از رویش استنتاج کند (مثلاً یک مقدار احتمال).</p>
+
+  <p>در یک مسئله‌ی طبقه‌بندی، هر برچسب عضوی از یک مجموعه‌ی متناهی از <strong>کلاس‌ها</strong> (<bdi dir="ltr" class="en">classes</bdi>) است. اگر تعداد کلاس‌ها فقط دو تا باشد (مثل «بیمار»/«سالم» یا «<bdi dir="ltr" class="en">spam</bdi>»/«<bdi dir="ltr" class="en">not_spam</bdi>»)، به آن <strong>طبقه‌بندی دودویی</strong> (<bdi dir="ltr" class="en">binary classification</bdi>) می‌گوییم (که در بعضی کتاب‌ها <strong>دوجمله‌ای</strong> یا <bdi dir="ltr" class="en">binomial</bdi> هم نامیده می‌شود).</p>
+
+  <p><strong>طبقه‌بندی چندکلاسه</strong> (<bdi dir="ltr" class="en">multiclass classification</bdi>، که به آن <strong>چندجمله‌ای</strong> یا <bdi dir="ltr" class="en">multinomial</bdi> هم می‌گویند) مسئله‌ی طبقه‌بندی با سه کلاس یا بیشتر است.<sup class="fn-ref" data-fn="ch2-2">۲</sup></p>
+  <aside class="footnote" id="ch2-2" data-fn-label="۲">البته همچنان برای هر نمونه فقط یک برچسب وجود دارد.</aside>
+
+  <p>در حالی که بعضی الگوریتم‌های یادگیری به‌طور طبیعی با بیش از دو کلاس کار می‌کنند، برخی دیگر ذاتاً الگوریتم‌های طبقه‌بندی دودویی هستند. راهکارهایی وجود دارد که کمک می‌کند یک الگوریتم دودویی را به یک الگوریتم چندکلاسه تبدیل کنیم؛ یکی از این راهکارها را در فصل ۷ معرفی می‌کنم.</p>
+
+  <p><strong>رگرسیون</strong> (<bdi dir="ltr" class="en">regression</bdi>) مسئله‌ی پیش‌بینی یک برچسب حقیقی‌مقدار (که اغلب به آن <em>هدف</em> یا <bdi dir="ltr" class="en">target</bdi> می‌گویند) برای یک نمونه‌ی بدون برچسب است. تخمین قیمت یک خانه بر اساس ویژگی‌هایی مثل متراژ، تعداد اتاق‌خواب، موقعیت مکانی و نظایر آن، یکی از مثال‌های معروف رگرسیون است.</p>
+
+  <p>مسئله‌ی رگرسیون با یک الگوریتم یادگیری رگرسیون حل می‌شود که مجموعه‌ای از نمونه‌های برچسب‌دار را به‌عنوان ورودی می‌گیرد و مدلی تولید می‌کند که می‌تواند برای هر نمونه‌ی بدون برچسب، یک مقدار هدف در خروجی بدهد.</p>
+
+  <h2 class="section-title"><span class="section-num">2.7</span> یادگیری مدل‌محور در برابر یادگیری نمونه‌محور</h2>
+
+  <p>بیشتر الگوریتم‌های یادگیری با نظارت، <em>مدل‌محور</em> (<bdi dir="ltr" class="en">model-based</bdi>) هستند. یکی از آن‌ها را قبلاً دیدیم: <bdi dir="ltr" class="en">SVM</bdi>. الگوریتم‌های یادگیری مدل‌محور از داده‌های آموزشی استفاده می‌کنند تا یک <strong>مدل</strong> بسازند که <strong>پارامترهایی</strong> آموخته‌شده از همان داده‌ها دارد. در <bdi dir="ltr" class="en">SVM</bdi>، دو پارامتری که دیدیم <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> بودند. بعد از اینکه مدل ساخته شد، داده‌های آموزشی را می‌توان دور ریخت.</p>
+
+  <p>در مقابل، الگوریتم‌های یادگیری <em>نمونه‌محور</em> (<bdi dir="ltr" class="en">instance-based</bdi>) از کل دیتاست به‌عنوان مدل استفاده می‌کنند. یکی از الگوریتم‌های نمونه‌محور پرکاربرد در عمل، <strong><bdi dir="ltr" class="en">k</bdi> نزدیک‌ترین همسایه</strong> (<bdi dir="ltr" class="en">k-Nearest Neighbors</bdi> یا <bdi dir="ltr" class="en">kNN</bdi>) است. در طبقه‌بندی، الگوریتم <bdi dir="ltr" class="en">kNN</bdi> برای پیش‌بینی برچسب یک نمونه‌ی ورودی به همسایگی نزدیکِ آن نمونه در فضای بردارهای ویژگی نگاه می‌کند و برچسبی را که بیشترین تکرار را در آن همسایگی داشته است در خروجی می‌دهد.</p>
+
+  <h2 class="section-title"><span class="section-num">2.8</span> یادگیری کم‌عمق در برابر یادگیری عمیق</h2>
+
+  <p>یک الگوریتم یادگیری کم‌عمق (<bdi dir="ltr" class="en">shallow learning</bdi>) پارامترهای مدل را مستقیماً از روی ویژگی‌های نمونه‌های آموزشی یاد می‌گیرد. بیشتر الگوریتم‌های یادگیری با نظارت، کم‌عمق هستند. استثناهای مشهورِ این قاعده، الگوریتم‌های یادگیری <strong>شبکه‌ی عصبی</strong> (<bdi dir="ltr" class="en">neural network</bdi>) هستند؛ به‌ویژه آن‌هایی که شبکه‌های عصبیِ دارای بیش از یک <strong>لایه</strong> بین ورودی و خروجی می‌سازند. به چنین شبکه‌هایی <strong>شبکه‌های عصبی عمیق</strong> (<bdi dir="ltr" class="en">deep neural networks</bdi>) می‌گویند. در یادگیری با شبکه‌های عصبی عمیق (یا به‌اختصار <em>یادگیری عمیق</em> / <bdi dir="ltr" class="en">deep learning</bdi>)، برخلاف یادگیری کم‌عمق، بیشتر پارامترهای مدل نه مستقیماً از ویژگی‌های نمونه‌های آموزشی، بلکه از خروجیِ لایه‌های قبلی یاد گرفته می‌شوند.</p>
+
+  <p>اگر همین الان دقیقاً متوجه نمی‌شوید این جمله یعنی چه، اصلاً نگران نباشید؛ در فصل ۶ شبکه‌های عصبی را خیلی دقیق‌تر بررسی می‌کنیم.</p>
+</article>
