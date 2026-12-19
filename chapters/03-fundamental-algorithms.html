@@ -1,0 +1,334 @@
+<article class="chapter" data-chapter="3" data-title="الگوریتم‌های بنیادین" data-subtitle="Fundamental Algorithms">
+  <h1 class="chapter-title"><span class="chapter-num">۳</span> الگوریتم‌های بنیادین</h1>
+
+  <p>در این فصل، پنج الگوریتم را بررسی می‌کنیم که نه‌تنها شناخته‌شده‌ترین الگوریتم‌های یادگیری ماشین هستند، بلکه یا به‌تنهایی بسیار کارآمدند یا به‌عنوان آجرهای اصلی برای ساختن قدرتمندترین الگوریتم‌های یادگیری امروز به کار می‌روند.</p>
+
+  <h2 class="section-title"><span class="section-num">3.1</span> رگرسیون خطی</h2>
+
+  <p>الگوریتم <strong>رگرسیون خطی</strong> (<bdi dir="ltr" lang="en" class="en">linear regression</bdi>) یکی از محبوب‌ترین الگوریتم‌های یادگیری برای مسائل رگرسیون است که مدلی را به‌صورت ترکیب خطیِ ویژگی‌های نمونه‌ی ورودی یاد می‌گیرد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.1.1</span> بیان مسئله</h3>
+
+  <p>فرض کنید مجموعه‌ای از نمونه‌های برچسب‌دار به شکل <span class="math-inline" dir="ltr">\(\{(\mathbf{x}_i, y_i)\}_{i=1}^{N}\)</span> داریم که در آن <span class="math-inline" dir="ltr">\(N\)</span> اندازه‌ی مجموعه، <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> بردار ویژگی <span class="math-inline" dir="ltr">\(D\)</span>-بعدی نمونه‌ی <span class="math-inline" dir="ltr">\(i = 1, \dots, N\)</span>، مقدار هدف <span class="math-inline" dir="ltr">\(y_i\)</span> یک عدد حقیقی<sup class="fn-ref" data-fn="ch3-1">۱</sup> و هر ویژگی <span class="math-inline" dir="ltr">\(x_i^{(j)}\)</span> برای <span class="math-inline" dir="ltr">\(j = 1, \dots, D\)</span> نیز یک عدد حقیقی است.</p>
+  <aside class="footnote" id="ch3-1" data-fn-label="۱">برای بیان اینکه <span class="math-inline" dir="ltr">\(y_i\)</span> یک عدد حقیقی است، می‌نویسیم <span class="math-inline" dir="ltr">\(y_i \in \mathbb{R}\)</span>، که در آن <span class="math-inline" dir="ltr">\(\mathbb{R}\)</span> نشان‌دهنده‌ی مجموعه‌ی تمام اعداد حقیقی است؛ یعنی مجموعه‌ای بی‌نهایت از منفی بی‌نهایت تا مثبت بی‌نهایت.</aside>
+
+  <p>می‌خواهیم مدلی مانند <span class="math-inline" dir="ltr">\(f_{\mathbf{w},b}(\mathbf{x})\)</span> بسازیم که ترکیب خطیِ ویژگی‌های نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> باشد:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ f_{\mathbf{w},b}(\mathbf{x}) = \mathbf{w}\mathbf{x} + b, \]</div>
+    <div class="eq-num">(1)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> بردار <span class="math-inline" dir="ltr">\(D\)</span>-بعدی پارامترها و <span class="math-inline" dir="ltr">\(b\)</span> یک عدد حقیقی است. نمادگذاری <span class="math-inline" dir="ltr">\(f_{\mathbf{w},b}\)</span> یعنی مدل <span class="math-inline" dir="ltr">\(f\)</span> با دو پارامتر <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> مشخص می‌شود.</p>
+
+  <p>برای پیش‌بینی مقدار نامعلوم <span class="math-inline" dir="ltr">\(y\)</span> برای یک ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> از این مدل به این شکل استفاده می‌کنیم: <span class="math-inline" dir="ltr">\(y \leftarrow f_{\mathbf{w},b}(\mathbf{x})\)</span>. روشن است که دو مدل با دو جفت پارامتر متفاوت <span class="math-inline" dir="ltr">\((\mathbf{w}, b)\)</span> روی یک نمونه‌ی یکسان احتمالاً دو پیش‌بینی متفاوت تولید می‌کنند. هدف ما یافتن مقادیر بهینه‌ی <span class="math-inline" dir="ltr">\((\mathbf{w}^*, b^*)\)</span> است؛ بدیهی است که این مقادیر بهینه مدلی را تعریف می‌کنند که دقیق‌ترین پیش‌بینی‌ها را ارائه می‌دهد.</p>
+
+  <p>شاید متوجه شده باشید که شکل مدل خطی ما در معادله‌ی ۱ شباهت زیادی به شکل مدل <bdi dir="ltr" lang="en" class="en">SVM</bdi> دارد؛ تنها تفاوتشان نبود عملگر علامت (<bdi dir="ltr" lang="en" class="en">sign</bdi>) است. این دو مدل واقعاً شبیه هم هستند، اما ابرصفحه (<bdi dir="ltr" lang="en" class="en">hyperplane</bdi>) در <bdi dir="ltr" lang="en" class="en">SVM</bdi> نقش مرز تصمیم را بازی می‌کند؛ یعنی وظیفه‌اش جدا کردن دو گروه از نمونه‌ها از یکدیگر است و به همین دلیل باید تا جای ممکن از هر دو گروه دور باشد.</p>
+
+  <p>در مقابل، ابرصفحه در رگرسیون خطی طوری انتخاب می‌شود که تا جای ممکن به <em>همه‌ی</em> نمونه‌های آموزشی نزدیک باشد.</p>
+
+  <p>با نگاهی به تصویر شکل ۱ می‌بینید که چرا این شرط دوم تا این حد حیاتی است. این شکل خط رگرسیون (به رنگ آبی روشن) را برای نمونه‌های یک‌بعدی (نقاط آبی تیره) نشان می‌دهد. ما می‌توانیم از این خط برای پیش‌بینی مقدار هدف <span class="math-inline" dir="ltr">\(y_{new}\)</span> برای یک نمونه‌ی ورودی بدون برچسب جدید <span class="math-inline" dir="ltr">\(x_{new}\)</span> استفاده کنیم. اگر نمونه‌های ما بردارهای ویژگی <span class="math-inline" dir="ltr">\(D\)</span>-بعدی باشند (برای <span class="math-inline" dir="ltr">\(D &gt; 1\)</span>)، تنها تفاوتش با حالت یک‌بعدی این است که مدل رگرسیون دیگر یک خط نیست، بلکه یک صفحه (در فضای دوبعدی) یا یک ابرصفحه (برای <span class="math-inline" dir="ltr">\(D &gt; 2\)</span>) است.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch03-01-p030.png" alt="نمودار رگرسیون خطی برای نمونه‌های یک‌بعدی همراه با نقاط آموزشی و پیش‌بینی یک نقطه‌ی جدید" />
+    <figcaption><span class="fig-label">شکل ۱:</span> رگرسیون خطی برای نمونه‌های یک‌بعدی.</figcaption>
+  </figure>
+
+  <p>حالا به‌خوبی می‌بینید چرا نزدیک بودنِ ابرصفحه‌ی رگرسیون به نمونه‌های آموزشی این‌قدر مهم است: اگر خط آبی در شکل ۱ از نقاط آبی دور بود، شانس درستیِ پیش‌بینی <span class="math-inline" dir="ltr">\(y_{new}\)</span> خیلی کمتر می‌شد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.1.2</span> راه‌حل</h3>
+
+  <p>برای برآورده کردن این شرط، فرایند بهینه‌سازی که برای یافتن مقادیر بهینه‌ی <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> به کار می‌بریم، سعی می‌کند عبارت زیر را کمینه کند:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \frac{1}{N} \sum_{i=1\dots N} \left(f_{\mathbf{w},b}(\mathbf{x}_i) - y_i\right)^2. \]</div>
+    <div class="eq-num">(2)</div>
+  </div>
+
+  <p>در ریاضیات به عبارتی که آن را کمینه یا بیشینه می‌کنیم <strong>تابع هدف</strong> (<bdi dir="ltr" lang="en" class="en">objective function</bdi>) یا به‌سادگی «هدف» می‌گوییم. عبارت <span class="math-inline" dir="ltr">\((f(\mathbf{x}_i) - y_i)^2\)</span> در تابع هدف بالا <strong>تابع خطا</strong> (<bdi dir="ltr" lang="en" class="en">loss function</bdi>) نام دارد و میزان جریمه‌ای را اندازه می‌گیرد که مدل بابت پیش‌بینی اشتباهِ نمونه‌ی <span class="math-inline" dir="ltr">\(i\)</span> می‌پردازد. این انتخاب مشخص برای تابع خطا، <strong>خطای مربع</strong> (<bdi dir="ltr" lang="en" class="en">squared error loss</bdi>) نامیده می‌شود. همه‌ی الگوریتم‌های یادگیری مبتنی بر مدل یک تابع خطا دارند و کاری که برای یافتن بهترین مدل انجام می‌دهیم، کمینه کردنِ تابعی هدف است که به آن <strong>تابع هزینه</strong> (<bdi dir="ltr" lang="en" class="en">cost function</bdi>) می‌گوییم. در رگرسیون خطی، تابع هزینه همان میانگین خطاهاست که به آن <strong>ریسک تجربی</strong> (<bdi dir="ltr" lang="en" class="en">empirical risk</bdi>) هم می‌گویند. به‌بیان ساده، میانگین خطا یا ریسک تجربیِ یک مدل برابر است با میانگین تمام جریمه‌هایی که از اعمال مدل بر داده‌های آموزشی به دست می‌آید.</p>
+
+  <p>ممکن است بپرسید چرا خطا در رگرسیون خطی یک تابع درجه‌دوم است؟ چرا به‌جای مربع تفاضل، قدر مطلق اختلاف بین مقدار واقعی <span class="math-inline" dir="ltr">\(y_i\)</span> و مقدار پیش‌بینی‌شده <span class="math-inline" dir="ltr">\(f(\mathbf{x}_i)\)</span> را به‌عنوان جریمه به کار نبریم؟ خب، می‌توانستیم؛ حتی می‌توانستیم به‌جای توان دو از توان سه هم استفاده کنیم.</p>
+
+  <p>احتمالاً حالا کم‌کم متوجه می‌شوید که هنگام طراحی یک الگوریتم یادگیری ماشین چه تعداد تصمیمِ به‌ظاهر دلخواه گرفته می‌شود: ما تصمیم گرفتیم از ترکیب خطی ویژگی‌ها برای پیش‌بینی مقدار هدف استفاده کنیم، درحالی‌که می‌توانستیم ویژگی‌ها را با درجه‌ی دو یا هر چندجمله‌ای دیگری ترکیب کنیم. همچنین می‌توانستیم هر تابع خطای منطقی دیگری برگزینیم: قدر مطلق اختلاف بین <span class="math-inline" dir="ltr">\(f(\mathbf{x}_i)\)</span> و <span class="math-inline" dir="ltr">\(y_i\)</span> منطقی است، مکعب اختلاف هم همین‌طور؛ حتی <strong>خطای دودویی</strong> (<bdi dir="ltr" lang="en" class="en">binary loss</bdi>) — که وقتی <span class="math-inline" dir="ltr">\(f(\mathbf{x}_i)\)</span> و <span class="math-inline" dir="ltr">\(y_i\)</span> متفاوت باشند مقدار ۱ و وقتی برابر باشند مقدار ۰ می‌گیرد — هم منطقی به نظر می‌رسد، نه؟</p>
+
+  <p>اگر درباره‌ی شکل مدل، شکل تابع خطا و انتخاب الگوریتمی که میانگین خطا را برای یافتن بهترین پارامترها کمینه می‌کند تصمیم‌های دیگری بگیریم، در عمل یک الگوریتم یادگیری ماشین جدید ابداع کرده‌ایم. ساده به نظر می‌رسد، درست است؟ با این حال، برای ابداع یک الگوریتم یادگیری جدید عجله نکنید! صرفاً متفاوت بودنِ یک الگوریتم به این معنی نیست که در عمل بهتر کار می‌کند.</p>
+
+  <p>پژوهشگران معمولاً به یکی از این دو دلیل اصلی سراغ ابداع الگوریتم‌های یادگیری جدید می‌روند:</p>
+
+  <ol class="book-list">
+    <li>الگوریتم جدید یک مسئله‌ی عملیِ مشخص را بهتر از الگوریتم‌های موجود حل می‌کند.</li>
+    <li>الگوریتم جدید تضمین‌های نظریِ بهتری درباره‌ی کیفیت مدلی که می‌سازد ارائه می‌دهد.</li>
+  </ol>
+
+  <p>یک توجیه عملی برای انتخاب شکل خطی برای مدل، سادگی آن است؛ وقتی می‌شود از یک مدل ساده استفاده کرد، چرا باید سراغ مدل پیچیده رفت؟ نکته‌ی مهم دیگر این است که مدل‌های خطی به‌ندرت دچار <strong>بیش‌برازش</strong> (<bdi dir="ltr" lang="en" class="en">overfitting</bdi>) می‌شوند. بیش‌برازش یعنی ویژگی مدلی که برچسب نمونه‌های دیده‌شده در حین آموزش را خیلی خوب پیش‌بینی می‌کند، اما وقتی با نمونه‌های جدیدی روبه‌رو می‌شود که در طول آموزش ندیده است، مرتب خطا می‌دهد.</p>
+
+  <p>نمونه‌ای از بیش‌برازش در رگرسیون را در شکل ۲ می‌بینید. داده‌هایی که برای رسم منحنی قرمز به کار رفته‌اند دقیقاً همان داده‌های شکل ۱ هستند؛ تفاوت فقط اینجاست که این بار از رگرسیون چندجمله‌ایِ درجه‌ی ۱۰ استفاده شده است. این منحنی مقدار هدف تقریباً تمام نمونه‌های آموزشی را بی‌نقص پیش‌بینی می‌کند، اما روی داده‌های جدید — همان‌طور که در شکل ۲ برای <span class="math-inline" dir="ltr">\(x_{new}\)</span> می‌بینید — احتمالاً خطای بزرگی مرتکب می‌شود. در فصل ۵ مفصل‌تر درباره‌ی بیش‌برازش و راه‌های جلوگیری از آن صحبت می‌کنیم.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch03-02-p032.png" alt="نمودار رگرسیون چندجمله‌ای درجه‌ی ۱۰ که دچار بیش‌برازش شده است" />
+    <figcaption><span class="fig-label">شکل ۲:</span> بیش‌برازش (<bdi dir="ltr" lang="en" class="en">overfitting</bdi>).</figcaption>
+  </figure>
+
+  <p>حالا می‌دانید چرا رگرسیون خطی کاربردی است: چون خیلی کم دچار بیش‌برازش می‌شود. اما خطای مربع چطور؟ چرا تصمیم گرفتیم خطا به توان دو برسد؟ در سال ۱۷۰۵، ریاضی‌دان فرانسوی، آدرین-ماری لژاندر (<bdi dir="ltr" lang="en" class="en">Adrien-Marie Legendre</bdi>)، که نخستین بار روش مجموع مربعات را برای سنجش کیفیت مدل منتشر کرد، توضیح داد که به توان دو رساندن خطا قبل از جمع زدن، <em>خوش‌دست و راحت</em> است. چرا چنین چیزی گفت؟ قدر مطلق راحت نیست، چون مشتق پیوسته ندارد و این باعث می‌شود تابع هموار نباشد. توابع غیرهموار هنگام استفاده از جبر خطی برای یافتن راه‌حل‌های فرم بسته (<bdi dir="ltr" lang="en" class="en">closed form solutions</bdi>) در مسائل بهینه‌سازی دردسرهای بی‌موردی ایجاد می‌کنند. راه‌حل‌های فرم بسته برای یافتن نقطه‌ی بهینه‌ی یک تابع، عبارت‌های جبری ساده‌ای هستند و اغلب به روش‌های پیچیده‌ی بهینه‌سازی عددی — مانند <strong>گرادیان کاهشی</strong> (<bdi dir="ltr" lang="en" class="en">gradient descent</bdi>) که از جمله برای آموزش شبکه‌های عصبی به کار می‌رود — ترجیح داده می‌شوند.</p>
+
+  <p>از نظر شهودی هم جریمه‌ی مربع مزیت دارد، چون اختلاف میان مقدار واقعی و مقدار پیش‌بینی‌شده را متناسب با اندازه‌ی همان اختلاف بزرگ‌نمایی می‌کند. البته می‌توانستیم از توان‌های ۳ یا ۴ هم استفاده کنیم، اما کار کردن با مشتق آن‌ها پیچیده‌تر است.</p>
+
+  <p>و در نهایت، اصلاً چرا مشتقِ میانگین خطا تا این حد برایمان مهم است؟ از جبر به یاد بیاورید که اگر بتوانیم گرادیان تابع معادله‌ی ۲ را حساب کنیم، کافی است این گرادیان را برابر صفر قرار دهیم<sup class="fn-ref" data-fn="ch3-2">۲</sup> و دستگاه معادلات به دست آمده را حل کنیم تا به مقادیر بهینه‌ی <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> برسیم. می‌توانید چند دقیقه وقت بگذارید و خودتان این کار را امتحان کنید.</p>
+  <aside class="footnote" id="ch3-2" data-fn-label="۲">برای یافتن کمینه یا بیشینه‌ی یک تابع، گرادیان را برابر صفر می‌گذاریم؛ چون مقدار گرادیان در نقاط اکسترممِ یک تابع همیشه صفر است. در فضای دوبعدی، گرادیان در نقطه‌ی اکسترمم یک خط افقی است.</aside>
+
+  <h2 class="section-title"><span class="section-num">3.2</span> رگرسیون لجستیک</h2>
+
+  <p>نخستین نکته‌ای که باید گفت این است که رگرسیون لجستیک اصلاً یک الگوریتم رگرسیون نیست، بلکه یک الگوریتم یادگیری برای <em>طبقه‌بندی</em> است! این نام از علم آمار می‌آید، به این دلیل که فرمول‌بندی ریاضی رگرسیون لجستیک شبیه رگرسیون خطی است.</p>
+
+  <p>من رگرسیون لجستیک را برای حالت طبقه‌بندی دودویی توضیح می‌دهم، اما به‌شکل طبیعی می‌توان آن را به طبقه‌بندی چندکلاسه هم تعمیم داد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.2.1</span> بیان مسئله</h3>
+
+  <p>در رگرسیون لجستیک همچنان می‌خواهیم <span class="math-inline" dir="ltr">\(y_i\)</span> را به‌عنوان تابعی خطی از <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> مدل کنیم، اما وقتی <span class="math-inline" dir="ltr">\(y_i\)</span> دودویی است، این کار چندان سرراست نیست. ترکیب خطی ویژگی‌ها یعنی <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i + b\)</span> مقداری در بازه‌ی منفی بی‌نهایت تا مثبت بی‌نهایت تولید می‌کند، درحالی‌که <span class="math-inline" dir="ltr">\(y_i\)</span> فقط دو مقدار ممکن دارد.</p>
+
+  <p>در زمانی که کامپیوتری وجود نداشت و دانشمندان ناچار بودند همه‌ی محاسبات را دستی انجام دهند، به‌شدت دنبال یک مدل خطی برای طبقه‌بندی می‌گشتند. آن‌ها متوجه شدند اگر برچسب منفی را ۰ و برچسب مثبت را ۱ تعریف کنیم، فقط به یک تابع پیوسته‌ی ساده نیاز داریم که هم‌دامنه‌اش بازه‌ی <span class="math-inline" dir="ltr">\((0, 1)\)</span> باشد. در این صورت، اگر مقدار برگشتی مدل برای ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> به ۰ نزدیک‌تر باشد برچسب منفی و در غیر این صورت برچسب مثبت را به <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> نسبت می‌دهیم. یکی از توابعی که چنین ویژگی‌ای دارد، <strong>تابع لجستیک استاندارد</strong> (که به آن تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> هم می‌گویند) است:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f(x) = \frac{1}{1 + e^{-x}}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(e\)</span> پایه‌ی لگاریتم طبیعی است (که عدد اویلر هم نامیده می‌شود؛ مقدار <span class="math-inline" dir="ltr">\(e^x\)</span> در <bdi dir="ltr" lang="en" class="en">Excel</bdi> و بسیاری از زبان‌های برنامه‌نویسی با تابع <code dir="ltr">exp(x)</code> شناخته می‌شود). نمودار این تابع در شکل ۳ رسم شده است.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch03-03-p033.png" alt="نمودار تابع لجستیک استاندارد یا سیگموید بین صفر و یک" />
+    <figcaption><span class="fig-label">شکل ۳:</span> تابع لجستیک استاندارد (<bdi dir="ltr" lang="en" class="en">sigmoid</bdi>).</figcaption>
+  </figure>
+
+  <p>با نگاهی به نمودار تابع لجستیک استاندارد به‌خوبی می‌بینیم چقدر برای طبقه‌بندی مناسب است: اگر مقادیر <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را درست بهینه‌سازی کنیم، می‌توانیم خروجی <span class="math-inline" dir="ltr">\(f(\mathbf{x})\)</span> را به‌عنوان احتمال مثبت بودن <span class="math-inline" dir="ltr">\(y_i\)</span> تفسیر کنیم. برای مثال، اگر این خروجی بزرگ‌تر یا مساوی آستانه‌ی ۰.۵ باشد می‌گوییم کلاس <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> مثبت است؛ در غیر این صورت آن را منفی در نظر می‌گیریم. در عمل، مقدار آستانه‌ی تصمیم بسته به مسئله می‌تواند متفاوت باشد؛ در فصل ۵ و هنگام بحث درباره‌ی ارزیابی عملکرد مدل دوباره به این موضوع برمی‌گردیم.</p>
+
+  <p>بنابراین، مدل رگرسیون لجستیک ما این‌گونه خواهد بود:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ f_{\mathbf{w},b}(\mathbf{x}) \stackrel{\mathrm{def}}{=} \frac{1}{1 + e^{-(\mathbf{w}\mathbf{x}+b)}}. \]</div>
+    <div class="eq-num">(3)</div>
+  </div>
+
+  <p>اینجا همان عبارت آشنای <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x} + b\)</span> از رگرسیون خطی را می‌بینیم. حال چطور بهترین مقادیر <span class="math-inline" dir="ltr">\(\mathbf{w}^*\)</span> و <span class="math-inline" dir="ltr">\(b^*\)</span> را برای مدل پیدا کنیم؟ در رگرسیون خطی، ریسک تجربی را کمینه کردیم که به‌صورت میانگین خطای مربع یا همان <strong>میانگین مربعات خطا</strong> (<bdi dir="ltr" lang="en" class="en">MSE</bdi>) تعریف می‌شد.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.2.2</span> راه‌حل</h3>
+
+  <p>در رگرسیون لجستیک، به‌جای استفاده از خطای مربع و تلاش برای کمینه کردن ریسک تجربی، <em>درست‌نمایی</em> (<bdi dir="ltr" lang="en" class="en">likelihood</bdi>) مجموعه‌ی آموزشی را بر اساس مدل بیشینه می‌کنیم. در آمار، تابع درست‌نمایی مشخص می‌کند که یک مشاهده (یک نمونه) بر پایه‌ی مدل ما چقدر محتمل است.</p>
+
+  <p>برای مثال، فرض کنید نمونه‌ی برچسب‌دار <span class="math-inline" dir="ltr">\((\mathbf{x}_i, y_i)\)</span> را در داده‌های آموزشی داریم و مقادیر مشخصی مثل <span class="math-inline" dir="ltr">\(\hat{\mathbf{w}}\)</span> و <span class="math-inline" dir="ltr">\(\hat{b}\)</span> را برای پارامترها پیدا کرده‌ایم (یا حدس زده‌ایم). اگر حالا مدل <span class="math-inline" dir="ltr">\(f_{\hat{\mathbf{w}},\hat{b}}\)</span> را با استفاده از معادله‌ی ۳ روی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> اعمال کنیم، عددی مانند <span class="math-inline" dir="ltr">\(0 &lt; p &lt; 1\)</span> به دست می‌آید. اگر <span class="math-inline" dir="ltr">\(y_i\)</span> متعلق به کلاس مثبت باشد، درست‌نمایی مثبت بودن <span class="math-inline" dir="ltr">\(y_i\)</span> طبق مدل ما برابر <span class="math-inline" dir="ltr">\(p\)</span> است؛ و به‌طور مشابه، اگر <span class="math-inline" dir="ltr">\(y_i\)</span> متعلق به کلاس منفی باشد، درست‌نمایی منفی بودن آن برابر <span class="math-inline" dir="ltr">\(1 - p\)</span> خواهد بود.</p>
+
+  <p>معیار بهینه‌سازی در رگرسیون لجستیک <strong>بیشینه‌ی درست‌نمایی</strong> (<bdi dir="ltr" lang="en" class="en">maximum likelihood</bdi>) نام دارد. پس به‌جای کمینه کردن میانگین خطا مثل رگرسیون خطی، این بار درست‌نمایی داده‌های آموزشی را بر اساس مدل بیشینه می‌کنیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ L_{\mathbf{w},b} \stackrel{\mathrm{def}}{=} \prod_{i=1\dots N} f_{\mathbf{w},b}(\mathbf{x}_i)^{y_i} \left(1 - f_{\mathbf{w},b}(\mathbf{x}_i)\right)^{(1 - y_i)}. \]</div>
+    <div class="eq-num">(4)</div>
+  </div>
+
+  <p>عبارت <span class="math-inline" dir="ltr">\(f_{\mathbf{w},b}(\mathbf{x})^{y_i}\left(1 - f_{\mathbf{w},b}(\mathbf{x})\right)^{(1-y_i)}\)</span> ممکن است در نگاه اول ترسناک به نظر برسد، اما فقط یک شیوه‌ی شیک ریاضی است برای گفتن اینکه: «اگر <span class="math-inline" dir="ltr">\(y_i = 1\)</span> بود مقدار <span class="math-inline" dir="ltr">\(f_{\mathbf{w},b}(\mathbf{x})\)</span> و در غیر این صورت <span class="math-inline" dir="ltr">\((1 - f_{\mathbf{w},b}(\mathbf{x}))\)</span> را بردار». واقعاً هم همین است: اگر <span class="math-inline" dir="ltr">\(y_i = 1\)</span> باشد، چون <span class="math-inline" dir="ltr">\((1 - y_i) = 0\)</span> است و هر عددی به توان ۰ برابر ۱ می‌شود، عامل <span class="math-inline" dir="ltr">\((1 - f_{\mathbf{w},b}(\mathbf{x}))^{(1-y_i)}\)</span> برابر ۱ خواهد شد؛ و برعکس، اگر <span class="math-inline" dir="ltr">\(y_i = 0\)</span> باشد، به همان دلیل <span class="math-inline" dir="ltr">\(f_{\mathbf{w},b}(\mathbf{x})^{y_i}\)</span> برابر ۱ می‌شود.</p>
+
+  <p>شاید متوجه شده باشید که در تابع هدف به‌جای عملگر جمع <span class="math-inline" dir="ltr">\(\sum\)</span> که در رگرسیون خطی استفاده کردیم، از عملگر ضرب <span class="math-inline" dir="ltr">\(\prod\)</span> استفاده شده است. علتش این است که درست‌نماییِ مشاهده‌ی <span class="math-inline" dir="ltr">\(N\)</span> برچسب برای <span class="math-inline" dir="ltr">\(N\)</span> نمونه، برابر حاصل‌ضرب درست‌نماییِ تک‌تک مشاهدات است (با این فرض که تمام مشاهدات از یکدیگر مستقل‌اند؛ فرضی که اینجا برقرار است). می‌توانید این موضوع را با ضرب کردن احتمال رخدادها در یک سری آزمایش مستقل در نظریه‌ی احتمال مقایسه کنید.</p>
+
+  <p>به‌خاطر وجود تابع نمایی (<code dir="ltr">exp</code>) در مدل، در عمل راحت‌تر است که به‌جای خود درست‌نمایی، <em>لگاریتم درست‌نمایی</em> (<bdi dir="ltr" lang="en" class="en">log-likelihood</bdi>) را بیشینه کنیم. لگاریتم درست‌نمایی این‌گونه تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{Log}L_{\mathbf{w},b} \stackrel{\mathrm{def}}{=} \ln\left(L_{\mathbf{w},b}\right) = \sum_{i=1}^{N} \left[ y_i \ln f_{\mathbf{w},b}(\mathbf{x}_i) + (1 - y_i) \ln\left(1 - f_{\mathbf{w},b}(\mathbf{x}_i)\right) \right]. \]</div>
+  </div>
+
+  <p>از آنجایی که <span class="math-inline" dir="ltr">\(\ln\)</span> یک <em>تابع اکیداً صعودی</em> است، بیشینه کردن آن دقیقاً معادل بیشینه کردن آرگومان داخل آن است و جواب مسئله‌ی بهینه‌سازی جدید با جواب مسئله‌ی اصلی یکسان خواهد بود.</p>
+
+  <p>برخلاف رگرسیون خطی، مسئله‌ی بهینه‌سازی بالا راه‌حل فرم بسته ندارد. یک روش رایج بهینه‌سازی عددی در چنین شرایطی، <strong>گرادیان کاهشی</strong> (<bdi dir="ltr" lang="en" class="en">gradient descent</bdi>) است که در فصل بعد به آن می‌پردازیم.</p>
+
+  <h2 class="section-title"><span class="section-num">3.3</span> یادگیری درخت تصمیم</h2>
+
+  <p>درخت تصمیم یک گراف بدون دور (<bdi dir="ltr" lang="en" class="en">acyclic graph</bdi>) است که می‌توان از آن برای تصمیم‌گیری استفاده کرد. در هر گره انشعابِ این گراف، یک ویژگی مشخص <span class="math-inline" dir="ltr">\(j\)</span> از بردار ویژگی بررسی می‌شود. اگر مقدار این ویژگی از یک آستانه‌ی مشخص کمتر باشد، شاخه‌ی چپ دنبال می‌شود؛ در غیر این صورت سراغ شاخه‌ی راست می‌رویم. به محض رسیدن به یک گره برگ (<bdi dir="ltr" lang="en" class="en">leaf node</bdi>)، تصمیم نهایی درباره‌ی کلاسی که نمونه به آن تعلق دارد گرفته می‌شود.</p>
+
+  <p>همان‌طور که از عنوان این بخش پیداست، درخت تصمیم را می‌توان از روی داده‌ها یاد گرفت.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.3.1</span> بیان مسئله</h3>
+
+  <p>درست مثل قبل، مجموعه‌ای از نمونه‌های برچسب‌دار داریم که برچسب‌هایشان به مجموعه‌ی <span class="math-inline" dir="ltr">\(\{0, 1\}\)</span> تعلق دارد. می‌خواهیم یک درخت تصمیم بسازیم تا با گرفتن بردار ویژگی هر نمونه، کلاس آن را پیش‌بینی کند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.3.2</span> راه‌حل</h3>
+
+  <p>فرمول‌بندی‌های گوناگونی برای الگوریتم یادگیری درخت تصمیم وجود دارد. در این کتاب فقط یکی از آن‌ها را بررسی می‌کنیم که <strong><bdi dir="ltr" lang="en" class="en">ID3</bdi></strong> نام دارد.</p>
+
+  <p>معیار بهینه‌سازی در این الگوریتم، میانگین لگاریتم درست‌نمایی است:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \frac{1}{N} \sum_{i=1}^{N} \left[ y_i \ln f_{ID3}(\mathbf{x}_i) + (1 - y_i) \ln\left(1 - f_{ID3}(\mathbf{x}_i)\right) \right], \]</div>
+    <div class="eq-num">(5)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f_{ID3}\)</span> یک درخت تصمیم است.</p>
+
+  <p>تا اینجا همه‌چیز خیلی شبیه رگرسیون لجستیک به نظر می‌رسد؛ اما برخلاف الگوریتم رگرسیون لجستیک که با یافتن <em>راه‌حل بهینه</em> برای معیار بهینه‌سازی یک <strong>مدل پارامتری</strong> <span class="math-inline" dir="ltr">\(f_{\mathbf{w}^*, b^*}\)</span> می‌سازد، الگوریتم <bdi dir="ltr" lang="en" class="en">ID3</bdi> این معیار را به‌شکل <em>تقریبی</em> و با ساختن یک <strong>مدل غیرپارامتری</strong> به‌صورت <span class="math-inline" dir="ltr">\(f_{ID3}(\mathbf{x}) \stackrel{\mathrm{def}}{=} \Pr(y = 1 \mid \mathbf{x})\)</span> بهینه می‌کند.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch03-04-p036.png" alt="نمودار مراحل ساخت درخت تصمیم از گره آغازین تا نخستین انشعاب بر اساس ویژگی ۳" />
+    <figcaption><span class="fig-label">شکل ۴:</span> نمایشی از الگوریتم ساخت درخت تصمیم. مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> شامل ۱۲ نمونه‌ی برچسب‌دار است. <bdi dir="ltr" lang="en" class="en">(a)</bdi> در ابتدا، درخت تصمیم فقط شامل گره آغازین است و برای هر ورودی پیش‌بینی یکسانی انجام می‌دهد. <bdi dir="ltr" lang="en" class="en">(b)</bdi> درخت تصمیم پس از نخستین تقسیم‌بندی؛ بررسی می‌کند که آیا ویژگی ۳ کمتر از ۱۸.۳ است یا نه، و بسته به نتیجه، پیش‌بینی در یکی از دو گره برگ انجام می‌شود.</figcaption>
+  </figure>
+
+  <p>الگوریتم یادگیری <bdi dir="ltr" lang="en" class="en">ID3</bdi> به این صورت کار می‌کند. فرض کنید <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> مجموعه‌ای از نمونه‌های برچسب‌دار باشد. در شروع کار، درخت تصمیم فقط یک گره آغازین دارد که تمام نمونه‌ها را در بر می‌گیرد: <span class="math-inline" dir="ltr">\(\mathcal{S} \stackrel{\mathrm{def}}{=} \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}\)</span>. کار را با یک مدل ثابت <span class="math-inline" dir="ltr">\(f_{ID3}^{\mathcal{S}}\)</span> شروع می‌کنیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ f_{ID3}^{\mathcal{S}} = \frac{1}{|\mathcal{S}|} \sum_{(\mathbf{x}, y) \in \mathcal{S}} y. \]</div>
+    <div class="eq-num">(6)</div>
+  </div>
+
+  <p>پیش‌بینیِ این مدل، یعنی <span class="math-inline" dir="ltr">\(f_{ID3}^{\mathcal{S}}(\mathbf{x})\)</span>، برای هر ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> یکسان خواهد بود. درخت تصمیم متناظر با این وضعیت در شکل ۴ <bdi dir="ltr" lang="en" class="en">(a)</bdi> نشان داده شده است.</p>
+
+  <p>سپس تمام ویژگی‌های <span class="math-inline" dir="ltr">\(j = 1, \dots, D\)</span> و تمام آستانه‌های <span class="math-inline" dir="ltr">\(t\)</span> را جست‌وجو می‌کنیم و مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> را به دو زیرمجموعه تقسیم می‌کنیم: <span class="math-inline" dir="ltr">\(\mathcal{S}_- \stackrel{\mathrm{def}}{=} \{(\mathbf{x}, y) \mid (\mathbf{x}, y) \in \mathcal{S},\, x^{(j)} &lt; t\}\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_+ = \{(\mathbf{x}, y) \mid (\mathbf{x}, y) \in \mathcal{S},\, x^{(j)} \ge t\}\)</span>. این دو زیرمجموعه‌ی جدید به دو گره برگ جدید می‌روند و ما برای تمام جفت‌های ممکن <span class="math-inline" dir="ltr">\((j, t)\)</span> ارزیابی می‌کنیم که تقسیم‌بندی به دو تکه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}_-\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_+\)</span> چقدر خوب است. در نهایت، بهترین جفت <span class="math-inline" dir="ltr">\((j, t)\)</span> را برمی‌گزینیم، <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> را به <span class="math-inline" dir="ltr">\(\mathcal{S}_+\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_-\)</span> تقسیم می‌کنیم، دو گره برگ تازه می‌سازیم و همین کار را به‌صورت بازگشتی روی <span class="math-inline" dir="ltr">\(\mathcal{S}_+\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_-\)</span> ادامه می‌دهیم (یا اگر هیچ تقسیمی مدل را به‌اندازه‌ی کافی بهتر از وضعیت فعلی نکرد، متوقف می‌شویم). شکل درخت تصمیم پس از یک مرحله تقسیم‌بندی در شکل ۴ <bdi dir="ltr" lang="en" class="en">(b)</bdi> دیده می‌شود.</p>
+
+  <p>حالا حتماً برایتان سؤال پیش آمده که «ارزیابی خوب بودن تقسیم‌بندی» دقیقاً یعنی چه؟ در <bdi dir="ltr" lang="en" class="en">ID3</bdi>، کیفیت یک تقسیم با معیاری به نام <em>آنتروپی</em> (<bdi dir="ltr" lang="en" class="en">entropy</bdi>) سنجیده می‌شود. آنتروپی معیاری برای اندازه‌گیری میزان عدم‌قطعیت درباره‌ی یک متغیر تصادفی است: وقتی همه‌ی مقدارهای متغیر تصادفی هم‌احتمال باشند، آنتروپی به بیشترین مقدار خود می‌رسد؛ و وقتی متغیر تصادفی فقط بتواند یک مقدار داشته باشد، آنتروپی کمینه می‌شود. آنتروپیِ یک مجموعه‌ی نمونه مانند <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> به‌صورت زیر تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ H(\mathcal{S}) = -f_{ID3}^{\mathcal{S}} \ln f_{ID3}^{\mathcal{S}} - \left(1 - f_{ID3}^{\mathcal{S}}\right) \ln\left(1 - f_{ID3}^{\mathcal{S}}\right). \]</div>
+  </div>
+
+  <p>وقتی مجموعه‌ای از نمونه‌ها را بر اساس ویژگی <span class="math-inline" dir="ltr">\(j\)</span> و آستانه‌ی <span class="math-inline" dir="ltr">\(t\)</span> تقسیم می‌کنیم، آنتروپیِ کل این تقسیم، یعنی <span class="math-inline" dir="ltr">\(H(\mathcal{S}_-, \mathcal{S}_+)\)</span>، به‌سادگی برابر با مجموع وزن‌دار دو آنتروپی است:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ H(\mathcal{S}_-, \mathcal{S}_+) = \frac{|\mathcal{S}_-|}{|\mathcal{S}|} H(\mathcal{S}_-) + \frac{|\mathcal{S}_+|}{|\mathcal{S}|} H(\mathcal{S}_+). \]</div>
+    <div class="eq-num">(7)</div>
+  </div>
+
+  <p>بنابراین در الگوریتم <bdi dir="ltr" lang="en" class="en">ID3</bdi>، در هر گام و در هر گره برگ، تقسیمی را پیدا می‌کنیم که آنتروپیِ معادله‌ی ۷ را کمینه کند؛ یا اینکه در همان گره برگ متوقف می‌شویم.</p>
+
+  <p>الگوریتم در هر یک از وضعیت‌های زیر روی یک گره برگ متوقف می‌شود:</p>
+
+  <ul class="book-list">
+    <li>همه‌ی نمونه‌های درون گره برگ توسط مدل یک‌تکه (معادله‌ی ۶) به‌درستی طبقه‌بندی شوند.</li>
+    <li>ویژگی مناسبی برای تقسیم کردن پیدا نشود.</li>
+    <li>تقسیم‌بندی، آنتروپی را کمتر از یک مقدار آستانه مانند <span class="math-inline" dir="ltr">\(\epsilon\)</span> کاهش دهد (که مقدار آن را باید به‌صورت تجربی یافت<sup class="fn-ref" data-fn="ch3-3">۳</sup>).</li>
+    <li>درخت به بیشینه‌ی عمق مجاز <span class="math-inline" dir="ltr">\(d\)</span> برسد (که آن هم باید به‌صورت تجربی پیدا شود).</li>
+  </ul>
+  <aside class="footnote" id="ch3-3" data-fn-label="۳">در فصل ۵ و هنگام صحبت درباره‌ی تنظیم <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi>‌ها می‌بینیم که این کار چطور انجام می‌شود.</aside>
+
+  <p>از آنجایی که در <bdi dir="ltr" lang="en" class="en">ID3</bdi> تصمیم برای تقسیم دیتاست در هر تکرار به‌شکل محلی گرفته می‌شود (یعنی به تقسیم‌های آینده کاری ندارد)، این الگوریتم تضمین نمی‌کند که به راه‌حل بهینه برسد. می‌توان کیفیت مدل را با تکنیک‌هایی مثل <em>پس‌گرد</em> (<bdi dir="ltr" lang="en" class="en">backtracking</bdi>) در حین جست‌وجوی درخت بهینه بهتر کرد، هرچند ممکن است ساخت مدل زمان بیشتری ببرد.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch03-p037.png" alt="کد QR صفحه‌ی ویکی کتاب برای الگوریتم درخت تصمیم ID3" />
+    <p class="qr-caption">برای مطالعه‌ی بیشتر درباره‌ی درخت تصمیم و ویکی همراه کتاب، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+
+  <p>معیار تقسیم مبتنی بر آنتروپی از نظر شهودی کاملاً منطقی است: وقتی همه‌ی نمونه‌های درون <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> برچسب یکسان داشته باشند، آنتروپی به کمینه‌ی خود یعنی ۰ می‌رسد؛ و از سوی دیگر، وقتی دقیقاً نیمی از نمونه‌های <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span> برچسب ۱ داشته باشند، آنتروپی بیشینه می‌شود — در مبنای لگاریتم ۲ برابر ۱ و با لگاریتم طبیعی برابر <span class="math-inline" dir="ltr">\(\ln 2 \approx 0.693\)</span> — که چنین برگی را برای طبقه‌بندی بی‌فایده می‌کند. تنها سؤال باقی‌مانده این است که این الگوریتم چگونه به‌طور تقریبی معیار میانگین لگاریتم درست‌نمایی را بیشینه می‌کند؛ پاسخ این پرسش را به‌عنوان مطالعه‌ی بیشتر به خودتان می‌سپارم.</p>
+
+  <h2 class="section-title"><span class="section-num">3.4</span> ماشین بردار پشتیبان (<bdi dir="ltr" lang="en" class="en">SVM</bdi>)</h2>
+
+  <p>ماشین بردار پشتیبان (<bdi dir="ltr" lang="en" class="en">SVM</bdi>) را قبلاً در فصل مقدمه بررسی کردیم، بنابراین این بخش فقط چند جای خالی مهم را پر می‌کند. دو پرسش حیاتی باقی مانده است که باید جوابشان را بدهیم:</p>
+
+  <ol class="book-list">
+    <li>اگر در داده‌ها نویز وجود داشته باشد و هیچ ابرصفحه‌ای نتواند نمونه‌های مثبت را به‌شکل بی‌نقص از منفی‌ها جدا کند، چه‌کار باید کرد؟</li>
+    <li>اگر نتوان داده‌ها را با یک صفحه جدا کرد، اما با یک چندجمله‌ای درجه‌ی بالاتر جداپذیر باشند، چه راه‌حلی داریم؟</li>
+  </ol>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch03-05-p038.png" alt="دو حالت جداناپذیر خطی: در سمت چپ وجود نویز و در سمت راست غیرخطی بودن ذاتی دایره‌ای" />
+    <figcaption><span class="fig-label">شکل ۵:</span> حالت‌های جداناپذیر خطی. سمت چپ: وجود نویز. سمت راست: غیرخطی بودن ذاتی.</figcaption>
+  </figure>
+
+  <p>هر دو موقعیت را در شکل ۵ می‌بینید. در نمودار سمت چپ، اگر نویزها (داده‌های پرت یا نمونه‌هایی با برچسب اشتباه) نبودند، داده‌ها به‌راحتی با یک خط راست از هم جدا می‌شدند. در نمودار سمت راست، مرز تصمیم یک دایره است، نه یک خط راست.</p>
+
+  <p>به یاد بیاورید که در <bdi dir="ltr" lang="en" class="en">SVM</bdi> می‌خواستیم این دو قید را برقرار کنیم:</p>
+
+  <ul class="book-list">
+    <li>شرط الف) <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i - b \ge 1\)</span> اگر <span class="math-inline" dir="ltr">\(y_i = +1\)</span> باشد، و</li>
+    <li>شرط ب) <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i - b \le -1\)</span> اگر <span class="math-inline" dir="ltr">\(y_i = -1\)</span> باشد.</li>
+  </ul>
+
+  <p>همچنین می‌خواستیم <span class="math-inline" dir="ltr">\(\|\mathbf{w}\|\)</span> را کمینه کنیم تا ابرصفحه دقیقاً در فاصله‌ی مساوی از نزدیک‌ترین نمونه‌های هر دو کلاس قرار بگیرد. کمینه کردن <span class="math-inline" dir="ltr">\(\|\mathbf{w}\|\)</span> معادل کمینه کردن <span class="math-inline" dir="ltr">\(\frac{1}{2}\|\mathbf{w}\|^2\)</span> است و استفاده از این عبارت امکان بهره‌گیری از بهینه‌سازی برنامه‌ریزی درجه‌دوم را در مراحل بعدی فراهم می‌کند. بنابراین مسئله‌ی بهینه‌سازی برای <bdi dir="ltr" lang="en" class="en">SVM</bdi> این شکل را به خود می‌گیرد:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \min \frac{1}{2}\|\mathbf{w}\|^2, \quad \text{such that } y_i(\mathbf{x}_i\mathbf{w} - b) - 1 \ge 0, \; i = 1, \dots, N. \]</div>
+    <div class="eq-num">(8)</div>
+  </div>
+
+  <h3 class="subsection-title"><span class="section-num">3.4.1</span> مقابله با نویز</h3>
+
+  <p>برای تعمیم دادن <bdi dir="ltr" lang="en" class="en">SVM</bdi> به حالت‌هایی که داده‌ها به‌صورت خطی جداپذیر نیستند، تابع <strong>خطای لولا</strong> (<bdi dir="ltr" lang="en" class="en">hinge loss</bdi>) را معرفی می‌کنیم: <span class="math-inline" dir="ltr">\(\max\left(0,\, 1 - y_i(\mathbf{w}\mathbf{x}_i - b)\right)\)</span>.</p>
+
+  <p>اگر قیدهای الف و ب برقرار باشند — به‌بیان دیگر اگر <span class="math-inline" dir="ltr">\(\mathbf{w}\mathbf{x}_i\)</span> در سمت درست مرز تصمیم قرار داشته باشد — مقدار تابع خطای لولا صفر است. اما برای داده‌هایی که در سمت اشتباه مرز تصمیم افتاده‌اند، مقدار این تابع متناسب با فاصله‌شان از مرز تصمیم است.</p>
+
+  <p>پس در ادامه می‌خواهیم تابع هزینه‌ی زیر را کمینه کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ C\|\mathbf{w}\|^2 + \frac{1}{N} \sum_{i=1}^{N} \max\left(0,\, 1 - y_i(\mathbf{w}\mathbf{x}_i - b)\right), \]</div>
+  </div>
+
+  <p>که در آن <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> یا ابَرپارامتر <span class="math-inline" dir="ltr">\(C\)</span> تعادل میان بزرگ‌تر کردن حاشیه‌ی مرز تصمیم و اطمینان از قرار گرفتن هر نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> در سمت درست مرز تصمیم را مشخص می‌کند. مقدار <span class="math-inline" dir="ltr">\(C\)</span> معمولاً درست مثل ابَرپارامترهای <span class="math-inline" dir="ltr">\(\epsilon\)</span> و <span class="math-inline" dir="ltr">\(d\)</span> در الگوریتم <bdi dir="ltr" lang="en" class="en">ID3</bdi> به‌صورت تجربی انتخاب می‌شود. به مدل‌های <bdi dir="ltr" lang="en" class="en">SVM</bdi> که خطای لولا را بهینه می‌کنند <em>ماشین‌های بردار پشتیبان با حاشیه‌ی نرم</em> (<bdi dir="ltr" lang="en" class="en">soft-margin SVM</bdi>) می‌گویند، درحالی‌که فرمول‌بندی اصلی <em>ماشین بردار پشتیبان با حاشیه‌ی سخت</em> (<bdi dir="ltr" lang="en" class="en">hard-margin SVM</bdi>) نام دارد.</p>
+
+  <p>همان‌طور که می‌بینید، برای مقادیر به‌اندازه‌ی کافی بزرگِ <span class="math-inline" dir="ltr">\(C\)</span>، جمله‌ی دوم در تابع هزینه ناچیز می‌شود و الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> سعی می‌کند با نادیده گرفتن کامل خطاهای طبقه‌بندی، بیشترین حاشیه را به دست بیاورد. هرچه مقدار <span class="math-inline" dir="ltr">\(C\)</span> را کمتر کنیم، مرتکب شدن خطای طبقه‌بندی پرهزینه‌تر می‌شود؛ بنابراین الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> حاضر می‌شود اندازه‌ی حاشیه را فدا کند تا اشتباه کمتری مرتکب شود. همان‌طور که قبلاً دیدیم، حاشیه‌ی بزرگ‌تر برای تعمیم‌پذیری (<bdi dir="ltr" lang="en" class="en">generalization</bdi>) بهتر است؛ پس <span class="math-inline" dir="ltr">\(C\)</span> تعادل میان خوب طبقه‌بندی کردن داده‌های آموزشی (کمینه کردن ریسک تجربی) و خوب طبقه‌بندی کردن نمونه‌های آینده (تعمیم‌پذیری) را تنظیم می‌کند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">3.4.2</span> مقابله با غیرخطی بودن ذاتی</h3>
+
+  <p>الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> را می‌توان طوری تطبیق داد که روی دیتاست‌هایی که در فضای اولیه‌ی خود با یک ابرصفحه جدا نمی‌شوند هم کار کند. ترفندش این است که اگر بتوانیم فضای اصلی را به فضایی با بُعد بالاتر تبدیل کنیم، می‌توان امیدوار بود که نمونه‌ها در این فضای تبدیل‌یافته به‌شکل خطی جداپذیر شوند. در ماشین‌های بردار پشتیبان، استفاده از یک تابع برای تبدیل <em>ضمنیِ</em> فضای اصلی به فضایی با بُعد بالاتر در جریان بهینه‌سازی تابع هزینه، <strong>ترفند کرنل</strong> (<bdi dir="ltr" lang="en" class="en">kernel trick</bdi>) نام دارد.</p>
+
+  <p>تأثیر ترفند کرنل در شکل ۶ نمایش داده شده است. همان‌طور که می‌بینید، می‌توان داده‌های دوبعدی‌ای را که خطی جداپذیر نیستند، با استفاده از نگاشت مشخصی مثل <span class="math-inline" dir="ltr">\(\phi : \mathbf{x} \mapsto \phi(\mathbf{x})\)</span> به داده‌های سه‌بعدیِ خطی جداپذیر تبدیل کرد که در آن <span class="math-inline" dir="ltr">\(\phi(\mathbf{x})\)</span> برداری با بُعد بالاتر از <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> است. برای مثال داده‌های دوبعدی در شکل ۵ (سمت راست)، نگاشت <span class="math-inline" dir="ltr">\(\phi\)</span> که نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x} = [q, p]\)</span> را به فضای سه‌بعدی (شکل ۶) تصویر می‌کند به این شکل است: <span class="math-inline" dir="ltr">\(\phi([q, p]) \stackrel{\mathrm{def}}{=} (q^2, \sqrt{2}qp, p^2)\)</span> که در آن <span class="math-inline" dir="ltr">\(q^2\)</span> همان مربع <span class="math-inline" dir="ltr">\(q\)</span> است. حالا کاملاً می‌بینید که داده‌ها در فضای تبدیل‌یافته با یک صفحه از هم جدا می‌شوند.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch03-06-p040.png" alt="داده‌های شکل ۵ (سمت راست) پس از تبدیل به فضای سه‌بعدی که به‌صورت خطی جداپذیر شده‌اند" />
+    <figcaption><span class="fig-label">شکل ۶:</span> داده‌های شکل ۵ (سمت راست) پس از تبدیل به یک فضای سه‌بعدی، به‌شکل خطی جداپذیر می‌شوند.</figcaption>
+  </figure>
+
+  <p>با این حال، ما از قبل نمی‌دانیم کدام نگاشت <span class="math-inline" dir="ltr">\(\phi\)</span> برای داده‌هایمان جواب می‌دهد. اگر بخواهیم اول همه‌ی نمونه‌های ورودی را با یک نگاشت به بردارهایی با بُعد بسیار بالا ببریم، بعد <bdi dir="ltr" lang="en" class="en">SVM</bdi> را رویشان اجرا کنیم و تمام توابع نگاشت ممکن را امتحان کنیم، محاسبات به‌شدت ناکارآمد می‌شوند و هیچ‌وقت نمی‌توانیم مسئله‌ی طبقه‌بندی را حل کنیم.</p>
+
+  <p>خوشبختانه دانشمندان راهی پیدا کردند تا با استفاده از <strong>توابع کرنل</strong> (یا به‌سادگی <strong>کرنل‌ها</strong>) در فضاهای با بُعد بالاتر به‌شکل بهینه کار کنیم، آن هم <em>بدون اینکه واقعاً این تبدیل را به‌صورت صریح انجام دهیم</em>. برای اینکه بفهمیم کرنل‌ها چطور کار می‌کنند، اول باید ببینیم الگوریتم بهینه‌سازی در <bdi dir="ltr" lang="en" class="en">SVM</bdi> چگونه مقادیر بهینه‌ی <span class="math-inline" dir="ltr">\(\mathbf{w}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را پیدا می‌کند.</p>
+
+  <p>روشی که به‌طور سنتی برای حل مسئله‌ی بهینه‌سازی معادله‌ی ۸ به کار می‌رود، <em>روش ضرایب لاگرانژ</em> (<bdi dir="ltr" lang="en" class="en">method of Lagrange multipliers</bdi>) است. به‌جای حل مستقیم مسئله‌ی اصلی در معادله‌ی ۸، راحت‌تر است که یک مسئله‌ی معادل با آن را به شکل زیر حل کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \max_{\alpha_1 \dots \alpha_N} \sum_{i=1}^{N} \alpha_i - \frac{1}{2} \sum_{i=1}^{N} \sum_{k=1}^{N} y_i \alpha_i (\mathbf{x}_i \mathbf{x}_k) y_k \alpha_k \quad \text{subject to} \quad \sum_{i=1}^{N} \alpha_i y_i = 0 \text{ and } \alpha_i \ge 0, \; i = 1, \dots, N, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\alpha_i\)</span>‌ها ضرایب لاگرانژ نامیده می‌شوند. وقتی مسئله را به این شکل می‌نویسیم، به یک مسئله‌ی بهینه‌سازی درجه‌دوم محدب تبدیل می‌شود که به‌کمک الگوریتم‌های برنامه‌ریزی درجه‌دوم به‌شکل کارآمدی حل‌پذیر است.</p>
+
+  <p>حالا ممکن است متوجه نکته‌ی جذابی شده باشید: در فرمول‌بندی بالا عبارت <span class="math-inline" dir="ltr">\(\mathbf{x}_i \mathbf{x}_k\)</span> وجود دارد و این <em>تنها جایی</em> است که بردارهای ویژگی ظاهر می‌شوند. اگر بخواهیم فضای برداری را به یک فضای بُعد بالاتر ببریم، باید <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> را به <span class="math-inline" dir="ltr">\(\phi(\mathbf{x}_i)\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}_k\)</span> را به <span class="math-inline" dir="ltr">\(\phi(\mathbf{x}_k)\)</span> تبدیل کنیم و بعد حاصل‌ضرب داخلی <span class="math-inline" dir="ltr">\(\phi(\mathbf{x}_i)\)</span> و <span class="math-inline" dir="ltr">\(\phi(\mathbf{x}_k)\)</span> را حساب کنیم؛ کاری که خیلی پرهزینه است.</p>
+
+  <p>از طرف دیگر، ما فقط به نتیجه‌ی ضرب داخلیِ <span class="math-inline" dir="ltr">\(\mathbf{x}_i \mathbf{x}_k\)</span> اهمیت می‌دهیم که همان‌طور که می‌دانیم فقط یک عدد حقیقی است. تا وقتی این عدد درست باشد، برایمان مهم نیست از چه راهی به دست آمده است. با ترفند کرنل می‌توانیم از شر تبدیل پرهزینه‌ی بردارهای ویژگی اصلی به بردارهای بُعد بالا و محاسبه‌ی ضرب داخلی آن‌ها خلاص شویم و آن را با یک عملیات ساده روی همان بردارهای اصلی جایگزین کنیم که دقیقاً همان نتیجه را می‌دهد. برای مثال، به‌جای اینکه <span class="math-inline" dir="ltr">\((q_1, p_1)\)</span> را به <span class="math-inline" dir="ltr">\((q_1^2, \sqrt{2}q_1p_1, p_1^2)\)</span> و <span class="math-inline" dir="ltr">\((q_2, p_2)\)</span> را به <span class="math-inline" dir="ltr">\((q_2^2, \sqrt{2}q_2p_2, p_2^2)\)</span> تبدیل کنیم و سپس ضرب داخلی آن‌ها را بگیریم تا به <span class="math-inline" dir="ltr">\((q_1^2 q_2^2 + 2q_1q_2p_1p_2 + p_1^2 p_2^2)\)</span> برسیم، می‌توانیم خیلی ساده ضرب داخلی <span class="math-inline" dir="ltr">\((q_1, p_1)\)</span> و <span class="math-inline" dir="ltr">\((q_2, p_2)\)</span> را حساب کنیم تا <span class="math-inline" dir="ltr">\((q_1q_2 + p_1p_2)\)</span> به دست بیاید و بعد آن را به توان دو برسانیم تا دقیقاً به همان نتیجه‌ی <span class="math-inline" dir="ltr">\((q_1^2 q_2^2 + 2q_1q_2p_1p_2 + p_1^2 p_2^2)\)</span> برسیم!</p>
+
+  <p>آنچه دیدید نمونه‌ای از ترفند کرنل بود و ما در آن از کرنل درجه‌دوم <span class="math-inline" dir="ltr">\(k(\mathbf{x}_i, \mathbf{x}_k) \stackrel{\mathrm{def}}{=} (\mathbf{x}_i \mathbf{x}_k)^2\)</span> استفاده کردیم. توابع کرنل متعددی وجود دارند که پرکاربردترین آن‌ها <strong>کرنل <bdi dir="ltr" lang="en" class="en">RBF</bdi></strong> است:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ k(\mathbf{x}, \mathbf{x}') = \exp\left(-\frac{\|\mathbf{x} - \mathbf{x}'\|^2}{2\sigma^2}\right), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\|\mathbf{x} - \mathbf{x}'\|^2\)</span> مربع <strong>فاصله‌ی اقلیدسی</strong> (<bdi dir="ltr" lang="en" class="en">Euclidean distance</bdi>) بین دو بردار ویژگی است. فاصله‌ی اقلیدسی با رابطه‌ی زیر تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ d(\mathbf{x}_i, \mathbf{x}_k) \stackrel{\mathrm{def}}{=} \sqrt{\left(x_i^{(1)} - x_k^{(1)}\right)^2 + \left(x_i^{(2)} - x_k^{(2)}\right)^2 + \dots + \left(x_i^{(D)} - x_k^{(D)}\right)^2} = \sqrt{\sum_{j=1}^{D} \left(x_i^{(j)} - x_k^{(j)}\right)^2}. \]</div>
+  </div>
+
+  <p>می‌توان نشان داد که فضای ویژگیِ کرنل <bdi dir="ltr" lang="en" class="en">RBF</bdi> (مخفف <bdi dir="ltr" lang="en" class="en">radial basis function</bdi> یا تابع پایه‌ی شعاعی) بی‌نهایت بُعد دارد. تحلیل‌گر داده با تغییر دادن <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi>ِ <span class="math-inline" dir="ltr">\(\sigma\)</span> می‌تواند انتخاب کند که مرز تصمیم در فضای اصلی هموارتر باشد یا پرپیچ‌وخم‌تر.</p>
+
+  <h2 class="section-title"><span class="section-num">3.5</span> الگوریتم <bdi dir="ltr" lang="en" class="en">k</bdi>-نزدیک‌ترین همسایه (<bdi dir="ltr" lang="en" class="en">kNN</bdi>)</h2>
+
+  <p>الگوریتم <strong><bdi dir="ltr" lang="en" class="en">k</bdi>-نزدیک‌ترین همسایه</strong> (<bdi dir="ltr" lang="en" class="en">kNN</bdi>) یک الگوریتم یادگیری غیرپارامتری است. برخلاف دیگر الگوریتم‌های یادگیری که پس از ساخت مدل اجازه می‌دهند داده‌های آموزشی را کنار بگذاریم، <bdi dir="ltr" lang="en" class="en">kNN</bdi> تمام نمونه‌های آموزشی را در حافظه نگه می‌دارد. هر زمان نمونه‌ی جدید و دیده‌نشده‌ای مثل <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> از راه برسد، این الگوریتم <span class="math-inline" dir="ltr">\(k\)</span> نمونه‌ی آموزشیِ نزدیک‌تر به <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را پیدا می‌کند و برچسب اکثریت (در حالت طبقه‌بندی) یا میانگین برچسب‌ها (در حالت رگرسیون) را برمی‌گرداند.</p>
+
+  <p>میزان نزدیکی دو نقطه با یک تابع فاصله سنجیده می‌شود. برای مثال، همان فاصله‌ی اقلیدسی که بالاتر دیدیم در عمل بسیار پرکاربرد است. یک انتخاب محبوب دیگر برای تابع فاصله، قرینه‌ی <strong>شباهت کسینوسی</strong> (<bdi dir="ltr" lang="en" class="en">cosine similarity</bdi>) است. شباهت کسینوسی که به‌صورت زیر تعریف می‌شود،</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ s(\mathbf{x}_i, \mathbf{x}_k) \stackrel{\mathrm{def}}{=} \cos\left(\angle(\mathbf{x}_i, \mathbf{x}_k)\right) = \frac{\sum_{j=1}^{D} x_i^{(j)} x_k^{(j)}}{\sqrt{\sum_{j=1}^{D} \left(x_i^{(j)}\right)^2} \sqrt{\sum_{j=1}^{D} \left(x_k^{(j)}\right)^2}}, \]</div>
+  </div>
+
+  <p>معیاری برای سنجش شباهتِ جهتِ دو بردار است. اگر زاویه‌ی بین دو بردار ۰ درجه باشد، یعنی دو بردار دقیقاً در یک جهت‌اند و شباهت کسینوسی برابر ۱ است. اگر بردارها بر هم عمود باشند، شباهت کسینوسی ۰ است و برای بردارهایی که در خلاف جهت هم قرار دارند، مقدار آن برابر <span class="math-inline" dir="ltr">\(-1\)</span> می‌شود. اگر بخواهیم از شباهت کسینوسی به‌عنوان معیار فاصله استفاده کنیم، کافی است آن را در <span class="math-inline" dir="ltr">\(-1\)</span> ضرب کنیم. از دیگر معیارهای فاصله‌ی محبوب می‌توان به فاصله‌ی چبیشف (<bdi dir="ltr" lang="en" class="en">Chebyshev distance</bdi>)، فاصله‌ی ماهالانوبیس (<bdi dir="ltr" lang="en" class="en">Mahalanobis distance</bdi>) و فاصله‌ی همینگ (<bdi dir="ltr" lang="en" class="en">Hamming distance</bdi>) اشاره کرد. انتخاب معیار فاصله و همین‌طور مقدار <span class="math-inline" dir="ltr">\(k\)</span>، تصمیم‌هایی هستند که تحلیل‌گر پیش از اجرای الگوریتم می‌گیرد؛ بنابراین هر دو جزو <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi>‌ها به شمار می‌آیند. البته می‌توان به‌جای حدس زدن، خودِ معیار فاصله را هم از داده‌ها یاد گرفت؛ موضوعی که در فصل ۱۰ به آن می‌پردازیم.</p>
+
+  <p>حالا می‌دانید الگوریتم ساخت مدل و پیش‌بینی چطور کار می‌کند. یک پرسش کاملاً به‌جا این است: تابع هزینه در این الگوریتم چیست؟ جای تعجب است که با وجود محبوبیت <bdi dir="ltr" lang="en" class="en">kNN</bdi> از اوایل دهه‌ی ۱۹۶۰ تا امروز، این پرسش در متون علمی چندان بررسی نشده است. تنها تلاشی که من برای تحلیل تابع هزینه‌ی <bdi dir="ltr" lang="en" class="en">kNN</bdi> می‌شناسم، کار لی و یانگ در سال ۲۰۰۳ است.<sup class="fn-ref" data-fn="ch3-4">۴</sup> در ادامه، دیدگاه آن‌ها را خلاصه می‌کنم.</p>
+  <aside class="footnote" id="ch3-4" data-fn-label="۴">مقاله‌ی <bdi dir="ltr" lang="en" class="en">F. Li and Y. Yang, “A loss function analysis for classification methods in text categorization,” in ICML 2003, pp. 472–479, 2003.</bdi></aside>
+
+  <p>برای سادگی، استدلال را با فرض طبقه‌بندی دودویی (<span class="math-inline" dir="ltr">\(y \in \{0, 1\}\)</span>)، شباهت کسینوسی و بردارهای ویژگی <strong>نرمال‌شده</strong> (<bdi dir="ltr" lang="en" class="en">normalized</bdi>)<sup class="fn-ref" data-fn="ch3-5">۵</sup> انجام می‌دهیم. تحت این فرض‌ها، الگوریتم <bdi dir="ltr" lang="en" class="en">kNN</bdi> یک طبقه‌بندی خطیِ محلی با بردار ضرایب زیر انجام می‌دهد:</p>
+  <aside class="footnote" id="ch3-5" data-fn-label="۵">درباره‌ی نرمال‌سازی در ادامه صحبت می‌کنیم؛ فعلاً فرض کنید همه‌ی ویژگی‌های بردار ویژگی در بازه‌ی <span class="math-inline" dir="ltr">\([0, 1]\)</span> فشرده شده‌اند.</aside>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \mathbf{w}_{\mathbf{x}} = \sum_{(\mathbf{x}', y') \in \mathcal{R}_k(\mathbf{x})} y'\mathbf{x}', \]</div>
+    <div class="eq-num">(9)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\mathcal{R}_k(\mathbf{x})\)</span> مجموعه‌ی <span class="math-inline" dir="ltr">\(k\)</span> نزدیک‌ترین همسایه به نمونه‌ی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> است. رابطه‌ی بالا می‌گوید بردار ویژگی همه‌ی نزدیک‌ترین همسایه‌های ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را با هم جمع می‌زنیم و آن‌هایی را که برچسب ۰ دارند نادیده می‌گیریم. تصمیم طبقه‌بندی با گذاشتن یک آستانه روی ضرب داخلی <span class="math-inline" dir="ltr">\(\mathbf{w}_{\mathbf{x}}\mathbf{x}\)</span> گرفته می‌شود؛ مقداری که در حالت بردارهای ویژگی نرمال‌شده، برابر با شباهت کسینوسی بین <span class="math-inline" dir="ltr">\(\mathbf{w}_{\mathbf{x}}\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> است.</p>
+
+  <p>حالا اگر تابع هزینه را این‌طور تعریف کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ L = -\sum_{(\mathbf{x}', y') \in \mathcal{R}_k(\mathbf{x})} y'\mathbf{x}'\mathbf{w}_{\mathbf{x}} + \frac{1}{2}\|\mathbf{w}_{\mathbf{x}}\|^2 \]</div>
+  </div>
+
+  <p>و مشتق مرتبه‌ی اول سمت راست را برابر صفر قرار دهیم، دقیقاً به همان فرمول بردار ضرایب در معادله‌ی ۹ می‌رسیم.</p>
+</article>
