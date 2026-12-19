@@ -1,0 +1,216 @@
+<article class="chapter" data-chapter="4" data-title="آناتومی یک الگوریتم یادگیری" data-subtitle="Anatomy of a Learning Algorithm">
+  <h1 class="chapter-title"><span class="chapter-num">۴</span> آناتومی یک الگوریتم یادگیری</h1>
+
+  <h2 class="section-title"><span class="section-num">4.1</span> اجزای سازنده‌ی یک الگوریتم یادگیری</h2>
+
+  <p>احتمالاً موقع خواندن فصل قبل متوجه شده‌اید که هر الگوریتم یادگیری که دیدیم از سه بخش تشکیل شده بود:</p>
+
+  <ol class="book-list">
+    <li>یک تابع خطا (<bdi dir="ltr" lang="en" class="en">loss function</bdi>)؛</li>
+    <li>یک معیار بهینه‌سازی مبتنی بر همان تابع خطا (برای نمونه، یک تابع هزینه یا <bdi dir="ltr" lang="en" class="en">cost function</bdi>)؛ و</li>
+    <li>یک روال بهینه‌سازی که با تکیه بر داده‌های آموزشی، راه‌حلی برای معیار بهینه‌سازی پیدا می‌کند.</li>
+  </ol>
+
+  <p>این سه مورد، اجزای سازنده‌ی هر الگوریتم یادگیری به شمار می‌آیند. در فصل قبل دیدید که بعضی الگوریتم‌ها (مثل رگرسیون خطی، رگرسیون لجستیک و <bdi dir="ltr" lang="en" class="en">SVM</bdi>) طوری طراحی شده‌اند که یک معیار مشخص را به‌صورت صریح بهینه کنند. در مقابل، بعضی الگوریتم‌های دیگر، از جمله یادگیری درخت تصمیم و <bdi dir="ltr" lang="en" class="en">kNN</bdi>، این معیار را به‌طور ضمنی بهینه می‌کنند. یادگیری درخت تصمیم و <bdi dir="ltr" lang="en" class="en">kNN</bdi> از قدیمی‌ترین الگوریتم‌های یادگیری ماشین هستند و به‌صورت تجربی و بر پایه‌ی شهود ابداع شدند، بدون اینکه معیار بهینه‌سازی سراسریِ خاصی در ذهن طراحانشان بوده باشد. بعدها (درست مثل بسیاری از اتفاقات دیگر در تاریخ علم) معیارهای بهینه‌سازی برای توضیح اینکه چرا این الگوریتم‌ها کار می‌کنند تدوین شدند.</p>
+
+  <p>وقتی مقالات و منابع جدید یادگیری ماشین را می‌خوانید، بارها با نام <strong>گرادیان کاهشی</strong> (<bdi dir="ltr" lang="en" class="en">gradient descent</bdi>) یا <strong>گرادیان کاهشی تصادفی</strong> (<bdi dir="ltr" lang="en" class="en">stochastic gradient descent</bdi>) روبه‌رو می‌شوید. این دو، پرکاربردترین الگوریتم‌های بهینه‌سازی در مواردی هستند که معیار بهینه‌سازی مشتق‌پذیر است.</p>
+
+  <p>گرادیان کاهشی یک الگوریتم بهینه‌سازی تکراری برای پیدا کردن کمینه‌ی یک تابع است. برای رسیدن به یک کمینه‌ی <em>محلی</em> (<bdi dir="ltr" lang="en" class="en">local</bdi>) از یک تابع با کمک گرادیان کاهشی، کار را از یک نقطه‌ی تصادفی شروع می‌کنیم و گام‌هایی متناسب با منفیِ گرادیان (یا تقریبی از گرادیان) تابع در نقطه‌ی فعلی برمی‌داریم.</p>
+
+  <p>از گرادیان کاهشی می‌توان برای پیدا کردن پارامترهای بهینه‌ی رگرسیون خطی، رگرسیون لجستیک، <bdi dir="ltr" lang="en" class="en">SVM</bdi> و همچنین شبکه‌های عصبی (که جلوتر به آن‌ها می‌پردازیم) استفاده کرد. در بسیاری از مدل‌ها، مثل رگرسیون لجستیک یا <bdi dir="ltr" lang="en" class="en">SVM</bdi>، معیار بهینه‌سازی <em>محدب</em> (<bdi dir="ltr" lang="en" class="en">convex</bdi>) است. توابع محدب فقط یک کمینه دارند که همان کمینه‌ی سراسری است. معیارهای بهینه‌سازی در شبکه‌های عصبی محدب نیستند، اما در عمل حتی پیدا کردن یک کمینه‌ی محلی هم کار را راه می‌اندازد.</p>
+
+  <p>بیایید ببینیم گرادیان کاهشی چطور کار می‌کند.</p>
+
+  <h2 class="section-title"><span class="section-num">4.2</span> گرادیان کاهشی</h2>
+
+  <p>در این بخش نشان می‌دهم که گرادیان کاهشی چطور راه‌حل یک مسئله‌ی رگرسیون خطی را پیدا می‌کند<sup class="fn-ref" data-fn="ch4-1">۱</sup>. برای روشنیِ بیشتر، توضیحاتم را با کد <bdi dir="ltr" lang="en" class="en">Python</bdi> و نمودارهایی همراه می‌کنم که نشان می‌دهند جواب مسئله پس از چند تکرار از الگوریتم گرادیان کاهشی چطور بهتر می‌شود.</p>
+  <aside class="footnote" id="ch4-1" data-fn-label="۱">همان‌طور که می‌دانید، رگرسیون خطی راه‌حل فرم بسته (<bdi dir="ltr" lang="en" class="en">closed-form solution</bdi>) دارد؛ یعنی برای حل این نوع خاص از مسئله اصلاً نیازی به گرادیان کاهشی نیست. با این حال، برای آموزش و توضیح دادن نحوه‌ی کار گرادیان کاهشی، رگرسیون خطی بهترین مثال ممکن است.</aside>
+
+  <p>در این مثال از یک دیتاست با فقط یک ویژگی استفاده می‌کنم؛ اما معیار بهینه‌سازی دو پارامتر خواهد داشت: <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span>. تعمیم این موضوع به داده‌های آموزشی چندبعدی کاملاً سرراست است: برای داده‌های دوبعدی متغیرهای <span class="math-inline" dir="ltr">\(w^{(1)}\)</span>، <span class="math-inline" dir="ltr">\(w^{(2)}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را داریم؛ برای داده‌های سه‌بعدی متغیرهای <span class="math-inline" dir="ltr">\(w^{(1)}\)</span>، <span class="math-inline" dir="ltr">\(w^{(2)}\)</span>، <span class="math-inline" dir="ltr">\(w^{(3)}\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را داریم و به همین ترتیب ادامه می‌یابد.</p>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch04-01-p046.png" alt="نمودار پراکندگی فروش بر حسب هزینه‌ی تبلیغات رادیویی" />
+    <figcaption><span class="fig-label">شکل ۱:</span> داده‌های اصلی. محور <bdi dir="ltr" lang="en" class="en">Y</bdi> متناظر با فروش بر حسب تعداد واحد (مقداری که می‌خواهیم پیش‌بینی کنیم) و محور <bdi dir="ltr" lang="en" class="en">X</bdi> متناظر با ویژگی ما، یعنی هزینه‌ی تبلیغات رادیویی بر حسب میلیون دلار (<bdi dir="ltr" lang="en" class="en">M$</bdi>) است.</figcaption>
+  </figure>
+
+  <p>برای ارائه یک مثال عملی، از دیتاست واقعیِ زیر با این ستون‌ها استفاده می‌کنم: میزان هزینه‌ی شرکت‌های مختلف بابت تبلیغات رادیویی در هر سال (<bdi dir="ltr" lang="en" class="en">Spendings</bdi>) و فروش سالانه‌ی آن‌ها بر حسب تعداد واحد فروخته‌شده (<bdi dir="ltr" lang="en" class="en">Sales</bdi>). هدف ما ساختن یک مدل رگرسیون است تا با آن بتوانیم بر اساس میزان هزینه‌ی تبلیغات رادیویی یک شرکت، تعداد واحدهای فروخته‌شده را پیش‌بینی کنیم. هر سطر از این دیتاست مربوط به یک شرکت مشخص است:</p>
+
+  <table class="book-table">
+    <thead>
+      <tr>
+        <th>شرکت (<bdi dir="ltr" lang="en" class="en">Company</bdi>)</th>
+        <th>هزینه، میلیون دلار (<bdi dir="ltr" lang="en" class="en">Spendings, M$</bdi>)</th>
+        <th>فروش، تعداد (<bdi dir="ltr" lang="en" class="en">Sales, Units</bdi>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span dir="ltr">1</span></td>
+        <td><span dir="ltr">37.8</span></td>
+        <td><span dir="ltr">22.1</span></td>
+      </tr>
+      <tr>
+        <td><span dir="ltr">2</span></td>
+        <td><span dir="ltr">39.3</span></td>
+        <td><span dir="ltr">10.4</span></td>
+      </tr>
+      <tr>
+        <td><span dir="ltr">3</span></td>
+        <td><span dir="ltr">45.9</span></td>
+        <td><span dir="ltr">9.3</span></td>
+      </tr>
+      <tr>
+        <td><span dir="ltr">4</span></td>
+        <td><span dir="ltr">41.3</span></td>
+        <td><span dir="ltr">18.5</span></td>
+      </tr>
+      <tr>
+        <td><span dir="ltr">..</span></td>
+        <td><span dir="ltr">..</span></td>
+        <td><span dir="ltr">..</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>داده‌های ۲۰۰ شرکت را در اختیار داریم، پس ۲۰۰ نمونه‌ی آموزشی داریم. شکل ۱ تمام این نمونه‌ها را روی یک نمودار دوبعدی نشان می‌دهد.</p>
+
+  <p>به یاد بیاورید که شکل مدل رگرسیون خطی به این صورت است: <span class="math-inline" dir="ltr">\(f(x) = wx + b\)</span>. مقدارهای بهینه‌ی <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را نمی‌دانیم و می‌خواهیم آن‌ها را از دل داده‌ها یاد بگیریم. برای این کار، به دنبال مقدارهایی برای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> می‌گردیم که میانگین خطای مربع (<bdi dir="ltr" lang="en" class="en">mean squared error</bdi>) را کمینه کنند:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ l = \frac{1}{N} \sum_{i=1}^{N} (y_i - (wx_i + b))^2. \]</div>
+  </div>
+
+  <p>گرادیان کاهشی کار خود را با محاسبه‌ی مشتق جزئی برای هر پارامتر شروع می‌کند:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} \frac{\partial l}{\partial w} &= \frac{1}{N} \sum_{i=1}^{N} -2x_i(y_i - (wx_i + b)); \\ \frac{\partial l}{\partial b} &= \frac{1}{N} \sum_{i=1}^{N} -2(y_i - (wx_i + b)). \end{aligned} \]</div>
+    <div class="eq-num">(1)</div>
+  </div>
+
+  <p>برای پیدا کردن مشتق جزئی عبارت <span class="math-inline" dir="ltr">\((y_i - (wx + b))^2\)</span> نسبت به <span class="math-inline" dir="ltr">\(w\)</span>، از <em>قاعده‌ی زنجیره‌ای</em> (<bdi dir="ltr" lang="en" class="en">chain rule</bdi>) استفاده کردیم. در اینجا زنجیره‌ی <span class="math-inline" dir="ltr">\(f = f_2(f_1)\)</span> را داریم که در آن <span class="math-inline" dir="ltr">\(f_1 = y_i - (wx + b)\)</span> و <span class="math-inline" dir="ltr">\(f_2 = f_1^2\)</span> است. برای به دست آوردن مشتق جزئی <span class="math-inline" dir="ltr">\(f\)</span> نسبت به <span class="math-inline" dir="ltr">\(w\)</span>، ابتدا باید مشتق جزئی <span class="math-inline" dir="ltr">\(f\)</span> نسبت به <span class="math-inline" dir="ltr">\(f_2\)</span> را حساب کنیم که برابر با <span class="math-inline" dir="ltr">\(2(y_i - (wx + b))\)</span> است (از حساب دیفرانسیل و انتگرال می‌دانیم که مشتق <span class="math-inline" dir="ltr">\(\frac{\partial f}{\partial x} x^2 = 2x\)</span> می‌شود) و سپس آن را در مشتق جزئی <span class="math-inline" dir="ltr">\(y_i - (wx + b)\)</span> نسبت به <span class="math-inline" dir="ltr">\(w\)</span> که برابر با <span class="math-inline" dir="ltr">\(-x\)</span> است ضرب کنیم. بنابراین در مجموع به <span class="math-inline" dir="ltr">\(\frac{\partial l}{\partial w} = \frac{1}{N} \sum_{i=1}^{N} -2x_i(y_i - (wx_i + b))\)</span> می‌رسیم. مشتق جزئی <span class="math-inline" dir="ltr">\(l\)</span> نسبت به <span class="math-inline" dir="ltr">\(b\)</span>، یعنی <span class="math-inline" dir="ltr">\(\frac{\partial l}{\partial b}\)</span>، نیز به همین ترتیب محاسبه شده است. (یادداشت مترجم: در متن پیش‌نویس اصلی به‌جای مشتق نسبت به <span class="math-inline" dir="ltr">\(f_1\)</span> سهواً <span class="math-inline" dir="ltr">\(f_2\)</span> و به‌جای <span class="math-inline" dir="ltr">\(\frac{\partial}{\partial x} x^2\)</span> عبارت <span class="math-inline" dir="ltr">\(\frac{\partial f}{\partial x} x^2\)</span> آمده است.)</p>
+
+  <p>ابتدا مقداردهی اولیه‌ی<sup class="fn-ref" data-fn="ch4-2">۲</sup> <span class="math-inline" dir="ltr">\(w_0 = 0\)</span> و <span class="math-inline" dir="ltr">\(b_0 = 0\)</span> را انجام می‌دهیم و سپس روی نمونه‌های آموزشی‌مان حلقه می‌زنیم؛ هر نمونه به شکل <span class="math-inline" dir="ltr">\((x_i, y_i) = (\mathit{Spendings}_i, \mathit{Sales}_i)\)</span> است. به ازای هر نمونه‌ی آموزشی، <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را با استفاده از مشتق‌های جزئی‌مان به‌روزرسانی می‌کنیم. نرخ یادگیری <span class="math-inline" dir="ltr">\(\alpha\)</span> اندازه‌ی هر به‌روزرسانی را کنترل می‌کند:</p>
+  <aside class="footnote" id="ch4-2" data-fn-label="۲">در مدل‌های پیچیده‌ای مثل شبکه‌های عصبی که هزاران پارامتر دارند، مقداردهی اولیه‌ی پارامترها ممکن است اثر بسیار چشمگیری روی جوابی بگذارد که با گرادیان کاهشی پیدا می‌شود. روش‌های متفاوتی برای مقداردهی اولیه وجود دارد (به‌صورت تصادفی، همگی صفر، مقدارهای کوچک حوالی صفر و روش‌های دیگر) و این یکی از انتخاب‌های مهمی است که تحلیل‌گر داده باید انجام دهد.</aside>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} w_i &\leftarrow \alpha \frac{-2x_i(y_i - (w_{i-1}x_i + b_{i-1}))}{N}; \\ b_i &\leftarrow \alpha \frac{-2(y_i - (w_{i-1}x_i + b_{i-1}))}{N}, \end{aligned} \]</div>
+    <div class="eq-num">(2)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(w_i\)</span> و <span class="math-inline" dir="ltr">\(b_i\)</span> مقدارهای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را پس از استفاده از نمونه‌ی <span class="math-inline" dir="ltr">\((x_i, y_i)\)</span> برای به‌روزرسانی نشان می‌دهند. (یادداشت مترجم: در متن پیش‌نویس اصلی، جمله‌های <span class="math-inline" dir="ltr">\(w_{i-1} -\)</span> و <span class="math-inline" dir="ltr">\(b_{i-1} -\)</span> از ابتدای سمت راست رابطه‌ی (2) از قلم افتاده است؛ در کد <bdi dir="ltr" lang="en" class="en">Python</bdi> پایین، شکل درست به‌روزرسانی را می‌بینید که مشتق ضربدر نرخ یادگیری را از مقدار قبلی کم می‌کند.)</p>
+
+  <p>یک بار عبور از روی تمام نمونه‌های آموزشی را یک <strong><bdi dir="ltr" lang="en" class="en">epoch</bdi></strong> می‌نامیم. معمولاً به چندین <bdi dir="ltr" lang="en" class="en">epoch</bdi> نیاز داریم تا وقتی که ببینیم مقدارهای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> دیگر تغییر چندانی نمی‌کنند؛ آن‌وقت کار را متوقف می‌کنیم.</p>
+
+  <p>سخت است مهندس یادگیری ماشینی را تصور کرد که از <bdi dir="ltr" lang="en" class="en">Python</bdi> استفاده نکند. پس اگر منتظر لحظه‌ی درست برای شروع یادگیری <bdi dir="ltr" lang="en" class="en">Python</bdi> بودید، الان دقیقاً همان لحظه است! در ادامه نشان می‌دهیم چطور گرادیان کاهشی را در <bdi dir="ltr" lang="en" class="en">Python</bdi> برنامه‌نویسی کنیم.</p>
+
+  <p>تابعی که پارامترهای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را در طول یک <bdi dir="ltr" lang="en" class="en">epoch</bdi> به‌روزرسانی می‌کند، این‌گونه است:</p>
+
+  <pre class="code-block" dir="ltr"><code>def update_w_and_b(spendings, sales, w, b, alpha):
+    dl_dw = 0.0
+    dl_db = 0.0
+    N = len(spendings)
+
+    for i in range(N):
+        dl_dw += -2*spendings[i]*(sales[i] - (w*spendings[i] + b))
+        dl_db += -2*(sales[i] - (w*spendings[i] + b))
+
+    # update w and b
+    w = w - (1/float(N))*dl_dw*alpha
+    b = b - (1/float(N))*dl_db*alpha
+
+    return w, b</code></pre>
+
+  <p>تابعی که روی چندین <bdi dir="ltr" lang="en" class="en">epoch</bdi> حلقه می‌زند، به‌صورت زیر نوشته می‌شود:</p>
+
+  <pre class="code-block" dir="ltr"><code>def train(spendings, sales, w, b, alpha, epochs):
+    for e in range(epochs):
+        w, b = update_w_and_b(spendings, sales, w, b, alpha)
+
+        # log the progress
+        if e % 400 == 0:
+            print("epoch:", e, "loss: ", avg_loss(spendings, sales, w, b))
+
+    return w, b</code></pre>
+
+  <p>تابع <code>avg_loss</code> در تکه‌کد بالا، همان تابعی است که میانگین خطای مربع را محاسبه می‌کند و تعریف آن این است:</p>
+
+  <pre class="code-block" dir="ltr"><code>def avg_loss(spendings, sales, w, b):
+    N = len(spendings)
+    total_error = 0.0
+    for i in range(N):
+        total_error += (sales[i] - (w*spendings[i] + b))**2
+    return total_error / float(N)</code></pre>
+
+  <p>اگر تابع <code>train</code> را به ازای <span class="math-inline" dir="ltr">\(\alpha = 0.001\)</span>، <span class="math-inline" dir="ltr">\(w = 0.0\)</span>، <span class="math-inline" dir="ltr">\(b = 0.0\)</span> و <span class="math-inline" dir="ltr">\(15000\)</span> <bdi dir="ltr" lang="en" class="en">epoch</bdi> اجرا کنیم، خروجی زیر را خواهیم دید (بخشی از خروجی نشان داده شده است):</p>
+
+  <pre class="code-block" dir="ltr"><code>epoch:    0 loss: 92.32078294903626
+epoch:  400 loss: 33.79131790081576
+epoch:  800 loss: 27.9918542960729
+epoch: 1200 loss: 24.33481690722147
+epoch: 1600 loss: 22.028754937538633
+...
+epoch: 2800 loss: 19.07940244306619</code></pre>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch04-02-p049.png" alt="تکامل خط رگرسیون در epochهای مختلف گرادیان کاهشی از epoch 0 تا 3000" />
+    <figcaption><span class="fig-label">شکل ۲:</span> روند تکامل خط رگرسیون در طول <bdi dir="ltr" lang="en" class="en">epoch</bdi>‌های گرادیان کاهشی.</figcaption>
+  </figure>
+
+  <p>می‌بینید که هرچه تابع <code>train</code> روی <bdi dir="ltr" lang="en" class="en">epoch</bdi>‌های بیشتری جلو می‌رود، میانگین خطا کمتر می‌شود. شکل ۲ روند تغییر خط رگرسیون را در طول <bdi dir="ltr" lang="en" class="en">epoch</bdi>‌ها نشان می‌دهد.</p>
+
+  <p>در نهایت، وقتی مقدارهای بهینه‌ی پارامترهای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را پیدا کردیم، تنها قطعه‌ی باقی‌مانده تابعی است که پیش‌بینی انجام دهد:</p>
+
+  <pre class="code-block" dir="ltr"><code>def predict(x, w, b):
+    return w*x + b</code></pre>
+
+  <p>امتحان کنید کد زیر را اجرا کنید:</p>
+
+  <pre class="code-block" dir="ltr"><code>w, b = train(x, y, 0.0, 0.0, 0.001, 15000)
+x_new = 23.0
+y_new = predict(x_new, w, b)
+print(y_new)</code></pre>
+
+  <p>خروجی برابر با <code>13.97</code> است.</p>
+
+  <p>الگوریتم گرادیان کاهشی به انتخاب اندازه‌ی گام <span class="math-inline" dir="ltr">\(\alpha\)</span> حساس است و روی دیتاست‌های بزرگ هم کند عمل می‌کند. خوشبختانه چند بهبود چشمگیر برای این الگوریتم پیشنهاد شده است.</p>
+
+  <p>روش <strong>گرادیان کاهشی تصادفی</strong> (<bdi dir="ltr" lang="en" class="en">SGD</bdi>) نسخه‌ای از این الگوریتم است که با تقریب زدن گرادیان روی <bdi dir="ltr" lang="en" class="en">batch</bdi>‌های کوچک‌تر (زیرمجموعه‌هایی از داده‌های آموزشی) سرعت محاسبات را بالا می‌برد. خود <bdi dir="ltr" lang="en" class="en">SGD</bdi> هم «ارتقا»های مختلفی دارد. الگوریتم <strong><bdi dir="ltr" lang="en" class="en">Adagrad</bdi></strong> نسخه‌ای از <bdi dir="ltr" lang="en" class="en">SGD</bdi> است که <span class="math-inline" dir="ltr">\(\alpha\)</span> را برای هر پارامتر بر اساس تاریخچه‌ی گرادیان‌ها مقیاس‌بندی می‌کند؛ در نتیجه، برای گرادیان‌های خیلی بزرگ <span class="math-inline" dir="ltr">\(\alpha\)</span> کوچک‌تر می‌شود و برعکس. روش <strong><bdi dir="ltr" lang="en" class="en">Momentum</bdi></strong> کمک می‌کند <bdi dir="ltr" lang="en" class="en">SGD</bdi> با جهت‌دهی به گرادیان کاهشی در مسیر درست و کم کردن نوسان‌ها، سریع‌تر همگرا شود. در آموزش شبکه‌های عصبی هم بیشتر از نسخه‌هایی از <bdi dir="ltr" lang="en" class="en">SGD</bdi> مثل <strong><bdi dir="ltr" lang="en" class="en">RMSprop</bdi></strong> و <strong><bdi dir="ltr" lang="en" class="en">Adam</bdi></strong> استفاده می‌شود.</p>
+
+  <p>توجه داشته باشید که گرادیان کاهشی و نسخه‌های مختلف آن خودشان الگوریتم یادگیری ماشین نیستند؛ آن‌ها حل‌کننده‌های (<bdi dir="ltr" lang="en" class="en">solvers</bdi>) مسائل کمینه‌سازی هستند که تابعِ هدفشان در بیشتر نقطه‌های دامنه‌ی خود گرادیان دارد.</p>
+
+  <h2 class="section-title"><span class="section-num">4.3</span> مهندسان یادگیری ماشین چطور کار می‌کنند</h2>
+
+  <p>مگر اینکه پژوهشگر علمی باشید یا در یک شرکت غول‌پیکر با بودجه‌ی بزرگ تحقیق و توسعه (<bdi dir="ltr" lang="en" class="en">R&amp;D</bdi>) کار کنید، معمولاً الگوریتم‌های یادگیری ماشین را خودتان پیاده‌سازی نمی‌کنید؛ گرادیان کاهشی یا هیچ حل‌کننده‌ی دیگری را هم خودتان نمی‌نویسید. به‌جای آن از کتابخانه‌ها استفاده می‌کنید که بیشترشان متن‌باز هستند. یک کتابخانه (<bdi dir="ltr" lang="en" class="en">library</bdi>) مجموعه‌ای از الگوریتم‌ها و ابزارهای کمکی است که با تمرکز بر پایداری و کارایی پیاده‌سازی شده‌اند. پرکاربردترین کتابخانه‌ی متن‌باز یادگیری ماشین در عمل، <bdi dir="ltr" lang="en" class="en"><em>scikit-learn</em></bdi> است که به زبان‌های <bdi dir="ltr" lang="en" class="en">Python</bdi> و <bdi dir="ltr" lang="en" class="en">C</bdi> نوشته شده است. این‌گونه می‌توانید رگرسیون خطی را در <bdi dir="ltr" lang="en" class="en">scikit-learn</bdi> انجام دهید:</p>
+
+  <pre class="code-block" dir="ltr"><code>def train(x, y):
+    from sklearn.linear_model import LinearRegression
+    model = LinearRegression().fit(x,y)
+    return model
+
+model = train(x,y)
+
+x_new = 23.0
+y_new = model.predict(x_new)
+print(y_new)</code></pre>
+
+  <p>خروجی باز هم <code>13.97</code> خواهد بود. ساده بود، نه؟ می‌توانید <code>LinearRegression</code> را بدون هیچ تغییر دیگری با هر الگوریتم رگرسیون دیگری عوض کنید و همه‌چیز به‌همین سادگی کار می‌کند.</p>
+
+  <p>درباره‌ی طبقه‌بندی هم همین حرف صادق است. خیلی راحت می‌توانید الگوریتم <code>LogisticRegression</code> را با <code>SVC</code> (این نامی است که <bdi dir="ltr" lang="en" class="en">scikit-learn</bdi> برای الگوریتم ماشین بردار پشتیبان انتخاب کرده)، <code>DecisionTreeClassifier</code>، <code>NearestNeighbors</code> یا بسیاری از الگوریتم‌های طبقه‌بندی دیگر که در <bdi dir="ltr" lang="en" class="en">scikit-learn</bdi> پیاده‌سازی شده‌اند جایگزین کنید.</p>
+
+  <h2 class="section-title"><span class="section-num">4.4</span> ویژگی‌های خاص الگوریتم‌های یادگیری</h2>
+
+  <p>در این بخش به چند ویژگی عملی اشاره می‌کنیم که می‌توانند یک الگوریتم یادگیری را از الگوریتمی دیگر متمایز کنند. پیش‌تر یاد گرفتید که الگوریتم‌های مختلف یادگیری ممکن است ابَرپارامترهای (<bdi dir="ltr" lang="en" class="en">hyperparameters</bdi>) متفاوتی داشته باشند (مثل <span class="math-inline" dir="ltr">\(C\)</span> در <bdi dir="ltr" lang="en" class="en">SVM</bdi>، یا <span class="math-inline" dir="ltr">\(\epsilon\)</span> و <span class="math-inline" dir="ltr">\(d\)</span> در <bdi dir="ltr" lang="en" class="en">ID3</bdi>). حل‌کننده‌هایی مثل گرادیان کاهشی هم می‌توانند ابَرپارامتر داشته باشند، برای نمونه <span class="math-inline" dir="ltr">\(\alpha\)</span>.</p>
+
+  <p>بعضی الگوریتم‌ها، مثل یادگیری درخت تصمیم، می‌توانند ویژگی‌های دسته‌ای (<bdi dir="ltr" lang="en" class="en">categorical</bdi>) را هم بپذیرند. برای مثال، اگر ویژگی‌ای به نام «رنگ» (<bdi dir="ltr" lang="en" class="en">color</bdi>) داشته باشید که مقدارهای «قرمز» (<bdi dir="ltr" lang="en" class="en">red</bdi>)، «زرد» (<bdi dir="ltr" lang="en" class="en">yellow</bdi>) یا «سبز» (<bdi dir="ltr" lang="en" class="en">green</bdi>) می‌گیرد، می‌توانید این ویژگی را همان‌طور که هست نگه دارید. اما <bdi dir="ltr" lang="en" class="en">SVM</bdi>، رگرسیون لجستیک، رگرسیون خطی و همچنین <bdi dir="ltr" lang="en" class="en">kNN</bdi> (با معیارهای شباهت کسینوسی یا فاصله‌ی اقلیدسی) انتظار دارند همه‌ی ویژگی‌ها عددی باشند. تمام الگوریتم‌های پیاده‌سازی‌شده در <bdi dir="ltr" lang="en" class="en">scikit-learn</bdi> هم ویژگی عددی می‌خواهند. در فصل بعدی نشان می‌دهم چطور ویژگی‌های دسته‌ای را به عددی تبدیل کنید.</p>
+
+  <p>بعضی الگوریتم‌ها، مثل <bdi dir="ltr" lang="en" class="en">SVM</bdi>، به تحلیل‌گر داده اجازه می‌دهند برای هر کلاس وزن (<bdi dir="ltr" lang="en" class="en">weighting</bdi>) تعیین کند. این وزن‌ها روی نحوه‌ی رسم مرز تصمیم اثر می‌گذارند. اگر وزن یک کلاس بالا باشد، الگوریتم یادگیری تلاش می‌کند در پیش‌بینی نمونه‌های آموزشی آن کلاس خطا نکند (معمولاً به بهای رخ دادن خطا در جاهای دیگر). این قابلیت وقتی بسیار مهم است که نمونه‌های یک کلاس در داده‌های آموزشی شما در اقلیت باشند، اما شما بخواهید تا جای ممکن از طبقه‌بندی اشتباه آن نمونه‌ها جلوگیری کنید.</p>
+
+  <p>بعضی مدل‌های طبقه‌بندی، مثل <bdi dir="ltr" lang="en" class="en">SVM</bdi> و <bdi dir="ltr" lang="en" class="en">kNN</bdi>، با گرفتن یک بردار ویژگی فقط خودِ کلاس را به‌عنوان خروجی برمی‌گردانند. بعضی مدل‌های دیگر، مثل رگرسیون لجستیک یا درخت تصمیم، علاوه بر کلاس می‌توانند یک امتیاز بین ۰ و ۱ هم برگردانند که می‌توان آن را میزان اطمینان مدل از پیش‌بینی‌اش یا احتمال تعلق نمونه‌ی ورودی به یک کلاس مشخص تعبیر کرد<sup class="fn-ref" data-fn="ch4-3">۳</sup>.</p>
+  <aside class="footnote" id="ch4-3" data-fn-label="۳">اگر واقعاً لازم باشد، می‌توان برای پیش‌بینی‌های <bdi dir="ltr" lang="en" class="en">SVM</bdi> و <bdi dir="ltr" lang="en" class="en">kNN</bdi> هم با چند تکنیک ساده یک امتیاز مصنوعی ساخت.</aside>
+
+  <p>بعضی الگوریتم‌های طبقه‌بندی (مثل یادگیری درخت تصمیم، رگرسیون لجستیک یا <bdi dir="ltr" lang="en" class="en">SVM</bdi>) مدل را یک‌جا و با استفاده از کل دیتاست می‌سازند؛ اگر نمونه‌های برچسب‌دار جدیدی به دستتان برسد، باید مدل را از صفر دوباره بسازید. در مقابل، الگوریتم‌های دیگر (مثل بیز ساده یا <bdi dir="ltr" lang="en" class="en">Naïve Bayes</bdi>، پرسپترون چندلایه، و کلاس‌های <code>SGDClassifier/SGDRegressor</code> و <code>PassiveAggressiveClassifier/PassiveAggressiveRegressor</code> در <bdi dir="ltr" lang="en" class="en">scikit-learn</bdi>) می‌توانند به‌صورت تکراری و <bdi dir="ltr" lang="en" class="en">batch</bdi>‌به‌<bdi dir="ltr" lang="en" class="en">batch</bdi> آموزش ببینند. به‌محض اینکه نمونه‌های آموزشی جدیدی آماده شوند، می‌توانید مدل را فقط با استفاده از همان داده‌های جدید به‌روز کنید.</p>
+
+  <p>در نهایت، بعضی الگوریتم‌ها، مثل یادگیری درخت تصمیم، <bdi dir="ltr" lang="en" class="en">SVM</bdi> و <bdi dir="ltr" lang="en" class="en">kNN</bdi>، هم برای طبقه‌بندی و هم برای رگرسیون به کار می‌روند؛ در حالی که بعضی دیگر فقط از پسِ یک نوع مسئله برمی‌آیند: یا فقط طبقه‌بندی یا فقط رگرسیون، نه هر دو.</p>
+
+  <p>معمولاً هر کتابخانه مستنداتی (<bdi dir="ltr" lang="en" class="en">documentation</bdi>) دارد که توضیح می‌دهد هر الگوریتم چه نوع مسئله‌ای را حل می‌کند، چه مقدارهای ورودی مجاز هستند و مدل چه جور خروجی‌ای تولید می‌کند. اطلاعات مربوط به ابَرپارامترها هم در همین مستندات پیدا می‌شود.</p>
+</article>
