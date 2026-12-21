@@ -1,0 +1,412 @@
+<article class="chapter" data-chapter="7" data-title="مسائل و راه‌حل‌ها" data-subtitle="Problems and Solutions">
+  <h1 class="chapter-title"><span class="chapter-num">۷</span> مسائل و راه‌حل‌ها</h1>
+
+  <h2 class="section-title"><span class="section-num">7.1</span> رگرسیون کرنل</h2>
+
+  <p>تا اینجا درباره‌ی رگرسیون خطی صحبت کردیم، اما اگر شکل داده‌هایمان شبیه یک خط راست نباشد چه؟ اینجا رگرسیون چندجمله‌ای می‌تواند به دادمان برسد. فرض کنید یک مجموعه‌داده‌ی یک‌بُعدی به شکل <span class="math-inline" dir="ltr">\(\{(x_i, y_i)\}_{i=1}^{N}\)</span> داریم. می‌توانیم سعی کنیم یک منحنی درجه‌دوم مثل <span class="math-inline" dir="ltr">\(y = w_1 x_i + w_2 x_i^2 + b\)</span> را روی داده‌ها برازش کنیم. با تعریف تابع هزینه‌ی میانگین خطای مربع (<bdi dir="ltr" lang="en" class="en">mean squared error</bdi>) می‌توانیم گرادیان کاهشی (<bdi dir="ltr" lang="en" class="en">gradient descent</bdi>) را به کار بگیریم و مقدار پارامترهای <span class="math-inline" dir="ltr">\(w_1\)</span>، <span class="math-inline" dir="ltr">\(w_2\)</span> و <span class="math-inline" dir="ltr">\(b\)</span> را طوری پیدا کنیم که این تابع هزینه کمینه شود. در فضای یک‌بُعدی یا دوبُعدی خیلی راحت با چشم می‌بینیم که تابع روی داده‌ها خوب می‌نشیند یا نه. اما وقتی ورودی ما یک بردار ویژگی <span class="math-inline" dir="ltr">\(D\)</span>بُعدی باشد و <span class="math-inline" dir="ltr">\(D &gt; 3\)</span>، پیدا کردن چندجمله‌ای مناسب واقعاً کار سختی می‌شود.</p>
+
+  <p><strong>رگرسیون کرنل</strong> (<bdi dir="ltr" lang="en" class="en">kernel regression</bdi>) یک روش ناپارامتری است. این یعنی هیچ پارامتری برای یادگیری ندارد و خود مدل، مثل الگوریتم <bdi dir="ltr" lang="en" class="en">kNN</bdi>، مستقیماً بر پایه‌ی داده‌ها ساخته می‌شود. در ساده‌ترین شکل، در رگرسیون کرنل دنبال مدلی به این صورت می‌گردیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ f(x) = \frac{1}{N} \sum_{i=1}^{N} w_i y_i, \quad \text{where } w_i = \frac{N k\!\left(\frac{x_i - x}{b}\right)}{\sum_{k=1}^{N} k\!\left(\frac{x_k - x}{b}\right)}. \]</div>
+    <div class="eq-num">(1)</div>
+  </div>
+
+  <p>در این رابطه، تابع <span class="math-inline" dir="ltr">\(k(\cdot)\)</span> یک کرنل (<bdi dir="ltr" lang="en" class="en">kernel</bdi>) است که می‌تواند شکل‌های گوناگونی داشته باشد. پرکاربردترینِ آن‌ها <strong>کرنل گاوسی</strong> (<bdi dir="ltr" lang="en" class="en">Gaussian kernel</bdi>) است:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ k(z) = \frac{1}{\sqrt{2\pi}} \exp\!\left(\frac{-z^2}{2}\right). \]</div>
+  </div>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch07-01-p088.png" alt="نمونه‌ای از منحنی رگرسیون کرنل با کرنل گاوسی برای سه مقدار مختلف b" />
+    <figcaption><span class="fig-label">شکل ۱:</span> نمونه‌ای از منحنی رگرسیون کرنل با کرنل گاوسی برای سه مقدار مختلف <span class="math-inline" dir="ltr">\(b\)</span>. از چپ به راست: برازش مناسب (<span class="math-inline" dir="ltr">\(b = 3\)</span>)، بیش‌برازش خفیف (<span class="math-inline" dir="ltr">\(b = 0.5\)</span>) و بیش‌برازش شدید (<span class="math-inline" dir="ltr">\(b = 0.1\)</span>).</figcaption>
+  </figure>
+
+  <p>مقدار <span class="math-inline" dir="ltr">\(b\)</span> یک ابَرپارامتر (<bdi dir="ltr" lang="en" class="en">hyperparameter</bdi>) است که آن را با استفاده از مجموعه‌ی اعتبارسنجی تنظیم می‌کنیم (یعنی مدل ساخته‌شده با هر مقدار مشخص از <span class="math-inline" dir="ltr">\(b\)</span> را روی نمونه‌های اعتبارسنجی اجرا می‌کنیم و میانگین خطای مربع آن را حساب می‌کنیم). تأثیر <span class="math-inline" dir="ltr">\(b\)</span> روی شکل خط رگرسیون را در شکل ۱ می‌بینید.</p>
+
+  <p>اگر ورودی‌های شما بردارهای ویژگی چندبُعدی باشند، عبارت‌های <span class="math-inline" dir="ltr">\(x_i - x\)</span> و <span class="math-inline" dir="ltr">\(x_k - x\)</span> در معادله‌ی ۱ باید به‌ترتیب با فاصله‌ی اقلیدسی <span class="math-inline" dir="ltr">\(\|\mathbf{x}_i - \mathbf{x}\|\)</span> و <span class="math-inline" dir="ltr">\(\|\mathbf{x}_k - \mathbf{x}\|\)</span> جایگزین شوند.</p>
+
+  <h2 class="section-title"><span class="section-num">7.2</span> طبقه‌بندی چندکلاسه</h2>
+
+  <p>در طبقه‌بندی چندکلاسه، برچسب می‌تواند یکی از <span class="math-inline" dir="ltr">\(C\)</span> کلاس باشد: <span class="math-inline" dir="ltr">\(y \in \{1, \ldots, C\}\)</span>. خیلی از الگوریتم‌های یادگیری ماشین ذاتاً دودویی هستند؛ مثلاً <bdi dir="ltr" lang="en" class="en">SVM</bdi>. البته بعضی از الگوریتم‌ها را می‌توان خیلی طبیعی به مسئله‌های چندکلاسه تعمیم داد. برای مثال، الگوریتم <bdi dir="ltr" lang="en" class="en">ID3</bdi> و سایر الگوریتم‌های یادگیری درخت تصمیم را می‌توان به سادگی این‌طور تغییر داد:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f_{ID3}^{S} \stackrel{\text{def}}{=} \Pr(y_i = c \mid \mathbf{x}) = \frac{1}{|S|} \sum_{\{y \mid (\mathbf{x}, y) \in S,\, y = c\}} y, \]</div>
+  </div>
+
+  <p>برای تمام <span class="math-inline" dir="ltr">\(c \in \{1, \ldots, C\}\)</span> تعریف می‌شود. (یادداشت مترجم: در نسخه‌ی پیش‌نویس اصلی، داخل سیگما به‌سهو <span class="math-inline" dir="ltr">\(y\)</span> نوشته شده که به‌جای شمارش نمونه‌ها، تعداد نمونه‌های کلاس <span class="math-inline" dir="ltr">\(c\)</span> را در خودِ عدد <span class="math-inline" dir="ltr">\(c\)</span> ضرب می‌کند؛ صورت دقیق آن <span class="math-inline" dir="ltr">\(\frac{1}{|S|} \sum_{\{y \mid (\mathbf{x}, y) \in S,\, y = c\}} 1\)</span> یا همان نسبت تعداد نمونه‌های دارای برچسب <span class="math-inline" dir="ltr">\(c\)</span> به کل <span class="math-inline" dir="ltr">\(|S|\)</span> است.)</p>
+
+  <p>رگرسیون لجستیک هم به‌طور طبیعی به مسئله‌های چندکلاسه تعمیم داده می‌شود؛ کافی است تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> را با <strong>تابع <bdi dir="ltr" lang="en" class="en">softmax</bdi></strong> (<bdi dir="ltr" lang="en" class="en">softmax function</bdi>) که در فصل ۶ دیدیم جایگزین کنیم.</p>
+
+  <p>تعمیم الگوریتم <bdi dir="ltr" lang="en" class="en">kNN</bdi> به حالت چندکلاسه هم بسیار سرراست است: وقتی <span class="math-inline" dir="ltr">\(k\)</span> نمونه‌ی نزدیک به ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را پیدا و بررسی کردیم، کلاسی را برمی‌گردانیم که میان این <span class="math-inline" dir="ltr">\(k\)</span> نمونه بیشتر از بقیه تکرار شده است.</p>
+
+  <p>در مقابل، الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> را نمی‌توان به‌طور طبیعی به مسئله‌های چندکلاسه تعمیم داد. همچنین بعضی الگوریتم‌ها در حالت دودویی کارآمدتر پیاده‌سازی می‌شوند. حالا اگر مسئله‌تان چندکلاسه باشد اما الگوریتم یادگیری‌تان دودویی باشد، چه باید بکنید؟ یکی از راهبردهای رایج <strong>یک در برابر بقیه</strong> (<bdi dir="ltr" lang="en" class="en">one versus rest</bdi>) است. ایده‌اش این است که یک مسئله‌ی چندکلاسه را به <span class="math-inline" dir="ltr">\(C\)</span> مسئله‌ی طبقه‌بندی دودویی تبدیل کنیم و <span class="math-inline" dir="ltr">\(C\)</span> طبقه‌بند دودویی بسازیم. مثلاً اگر سه کلاس <span class="math-inline" dir="ltr">\(y \in \{1, 2, 3\}\)</span> داریم، از دیتاست اصلی چند کپی می‌گیریم و برچسب‌هایشان را تغییر می‌دهیم. در کپی اول، همه‌ی برچسب‌های غیر از ۱ را با ۰ عوض می‌کنیم. در کپی دوم، همه‌ی برچسب‌های غیر از ۲ را با ۰ عوض می‌کنیم و در کپی سوم هم تمام برچسب‌های غیر از ۳ را ۰ می‌گذاریم. حالا سه مسئله‌ی طبقه‌بندی دودویی داریم که در آن‌ها باید یاد بگیریم برچسب‌های ۱ را از ۰، ۲ را از ۰ و ۳ را از ۰ تمیز دهیم.</p>
+
+  <p>وقتی هر سه مدل آماده شدند و خواستیم یک بردار ویژگی جدیدِ <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را طبقه‌بندی کنیم، هر سه مدل را روی این ورودی اجرا می‌کنیم و سه پیش‌بینی می‌گیریم. سپس پیش‌بینی یک کلاس غیرصفر را برمی‌گزینیم که مدل درباره آن <em>بیشترین اطمینان</em> را دارد. یادتان باشد در رگرسیون لجستیک، مدل به‌جای یک برچسب خام، یک امتیاز در بازه‌ی <span class="math-inline" dir="ltr">\((0, 1)\)</span> برمی‌گرداند که می‌توان آن را احتمال مثبت بودن برچسب دانست. همچنین می‌توانیم این امتیاز را معیاری از اطمینان پیش‌بینی در نظر بگیریم. در <bdi dir="ltr" lang="en" class="en">SVM</bdi>، همتای میزان اطمینان همان فاصله‌ی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> تا مرز تصمیم است که از رابطه‌ی زیر به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ d = \frac{\mathbf{w}^*\mathbf{x} + b^*}{\|w\|}. \]</div>
+  </div>
+
+  <p>هرچه این فاصله بیشتر باشد، اطمینان پیش‌بینی بالاتر است. (یادداشت مترجم: در مخرج کسر، منظور نُرم همان بردار وزن بهینه یعنی <span class="math-inline" dir="ltr">\(\|\mathbf{w}^*\|\)</span> است و در راهبرد یک در برابر بقیه همین فاصله‌ی علامت‌دار به کار می‌رود تا پیش‌بینی‌های سمت مثبتِ مرز تصمیم، امتیاز بزرگ‌تری از پیش‌بینی‌های سمت منفی بگیرند.) بیشتر الگوریتم‌های یادگیری یا به‌طور طبیعی به حالت چندکلاسه تبدیل می‌شوند، یا امتیازی برمی‌گردانند که در راهبرد یک در برابر بقیه به کار می‌آید.</p>
+
+  <h2 class="section-title"><span class="section-num">7.3</span> طبقه‌بندی تک‌کلاسه</h2>
+
+  <p><strong>طبقه‌بندی تک‌کلاسه</strong> (<bdi dir="ltr" lang="en" class="en">one-class classification</bdi>) که به آن <em>طبقه‌بندی یگانی</em> (<bdi dir="ltr" lang="en" class="en">unary classification</bdi>) یا <em>مدل‌سازی کلاس</em> (<bdi dir="ltr" lang="en" class="en">class modeling</bdi>) هم می‌گویند، می‌کوشد اشیای یک کلاس مشخص را از میان همه‌ی اشیا تشخیص دهد؛ آن هم با یادگیری از یک مجموعه‌ی آموزش که <em>فقط</em> شامل اشیای همان یک کلاس است. این مسئله با طبقه‌بندی مرسوم که سعی می‌کند با داشتن نمونه‌هایی از همه‌ی کلاس‌ها بین دو یا چند کلاس تمایز قائل شود، هم متفاوت است و هم دشوارتر. یک مثال کلاسیک از طبقه‌بندی تک‌کلاسه، تشخیص عادی بودن ترافیک در یک شبکه‌ی امن است. در چنین سناریویی نمونه‌های خیلی کمی از ترافیک تحت حمله یا نفوذ در دسترس است — یا اصلاً هیچ نمونه‌ای وجود ندارد — اما در عوض نمونه‌های ترافیک عادی اغلب به وفور پیدا می‌شوند. از الگوریتم‌های طبقه‌بندی تک‌کلاسه برای تشخیص داده‌ی پرت (<bdi dir="ltr" lang="en" class="en">outlier detection</bdi>)، تشخیص ناهنجاری (<bdi dir="ltr" lang="en" class="en">anomaly detection</bdi>) و تشخیص پدیده‌ی جدید (<bdi dir="ltr" lang="en" class="en">novelty detection</bdi>) استفاده می‌شود.</p>
+
+  <p>چندین الگوریتم یادگیری تک‌کلاسه وجود دارد. پرکاربردترین آن‌ها در عمل عبارت‌اند از: <strong>گاوسی تک‌کلاسه</strong> (<bdi dir="ltr" lang="en" class="en">one-class Gaussian</bdi>)، <strong><bdi dir="ltr" lang="en" class="en">kmeans</bdi> تک‌کلاسه</strong> (<bdi dir="ltr" lang="en" class="en">one-class kmeans</bdi>)، <strong><bdi dir="ltr" lang="en" class="en">kNN</bdi> تک‌کلاسه</strong> (<bdi dir="ltr" lang="en" class="en">one-class kNN</bdi>) و <strong><bdi dir="ltr" lang="en" class="en">SVM</bdi> تک‌کلاسه</strong> (<bdi dir="ltr" lang="en" class="en">one-class SVM</bdi>).</p>
+
+  <p>ایده‌ی پشت روش گاوسی تک‌کلاسه این است که داده‌ها را طوری مدل می‌کنیم که انگار از یک توزیع گاوسی آمده‌اند؛ یا دقیق‌تر بگوییم، از یک <em>توزیع نرمال چندمتغیره</em> (<bdi dir="ltr" lang="en" class="en">multivariate normal distribution</bdi> یا <bdi dir="ltr" lang="en" class="en">MND</bdi>). تابع چگالی احتمال (<bdi dir="ltr" lang="en" class="en">PDF</bdi>) برای <bdi dir="ltr" lang="en" class="en">MND</bdi> به این شکل نوشته می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f_{\boldsymbol{\mu}, \boldsymbol{\Sigma}}(\mathbf{x}) = \frac{\exp\!\left(-\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^{\mathrm{T}} \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right)}{\sqrt{(2\pi)^D |\boldsymbol{\Sigma}|}}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f_{\boldsymbol{\mu}, \boldsymbol{\Sigma}}(\mathbf{x})\)</span> چگالی احتمال متناظر با بردار ویژگی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را برمی‌گرداند. چگالی احتمال را می‌توان به‌عنوان درست‌نماییِ (<bdi dir="ltr" lang="en" class="en">likelihood</bdi>) این تفسیر کرد که نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> از همان توزیع احتمالیِ <bdi dir="ltr" lang="en" class="en">MND</bdi> کشیده شده باشد. مقدارهای <span class="math-inline" dir="ltr">\(\boldsymbol{\mu}\)</span> (یک بردار) و <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> (یک ماتریس) پارامترهایی هستند که باید یاد بگیریم. برای پیدا کردن مقدارهای بهینه‌ی این دو پارامتر، معیار <strong>بیشینه‌ی درست‌نمایی</strong> (<bdi dir="ltr" lang="en" class="en">maximum likelihood</bdi>) — درست مثل روش حل مسئله‌ی یادگیری در رگرسیون لجستیک — بهینه‌سازی می‌شود. نماد <span class="math-inline" dir="ltr">\(|\boldsymbol{\Sigma}| = \det \boldsymbol{\Sigma}\)</span> دترمینان (<bdi dir="ltr" lang="en" class="en">determinant</bdi>) ماتریس <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> است، نماد <span class="math-inline" dir="ltr">\(\mathbf{a}^{\mathrm{T}}\)</span> ترانهاده‌ی (<bdi dir="ltr" lang="en" class="en">transpose</bdi>) بردار <span class="math-inline" dir="ltr">\(\mathbf{a}\)</span> را نشان می‌دهد و <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}^{-1}\)</span> وارون (<bdi dir="ltr" lang="en" class="en">inverse</bdi>) ماتریس <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> است.</p>
+
+  <p>اگر اصطلاح‌های دترمینان، ترانهاده و وارون برایتان تازگی دارند، اصلاً نگران نباشید. این‌ها عملیات استانداردی روی بردارها و ماتریس‌ها در شاخه‌ای از ریاضیات به نام <em>نظریه‌ی ماتریس‌ها</em> هستند. اگر احساس کردید لازم است دقیق‌تر بدانید چه هستند، ویکی‌پدیا این مفاهیم را بسیار خوب توضیح داده است.</p>
+
+  <p>در عمل، عددهای داخل بردار <span class="math-inline" dir="ltr">\(\boldsymbol{\mu}\)</span> مشخص می‌کنند مرکز منحنی توزیع گاوسی کجا باشد و عددهای ماتریس <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> شکل این منحنی را تعیین می‌کنند. در شکل ۲ مثالی از مدل گاوسی تک‌کلاسه را برای یک مجموعه‌ی آموزش متشکل از بردارهای ویژگی دوبُعدی می‌بینید.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch07-02-p091.png" alt="طبقه‌بندی تک‌کلاسه با روش گاوسی تک‌کلاسه" />
+    <figcaption><span class="fig-label">شکل ۲:</span> طبقه‌بندی تک‌کلاسه با روش گاوسی تک‌کلاسه. سمت چپ: بردارهای ویژگی دوبُعدی. سمت راست: منحنی <bdi dir="ltr" lang="en" class="en">MND</bdi> که درست‌نماییِ نمونه‌های سمت چپ را بیشینه می‌کند.</figcaption>
+  </figure>
+
+  <p>پس از اینکه مدلِ پارامتری‌شده با <span class="math-inline" dir="ltr">\(\boldsymbol{\mu}\)</span> و <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> را از روی داده‌ها یاد گرفتیم، درست‌نماییِ هر ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را با <span class="math-inline" dir="ltr">\(f_{\boldsymbol{\mu}, \boldsymbol{\Sigma}}(\mathbf{x})\)</span> پیش‌بینی می‌کنیم. تنها در صورتی که این درست‌نمایی بالاتر از یک آستانه‌ی مشخص باشد، پیش‌بینی می‌کنیم که نمونه به کلاس ما تعلق دارد؛ در غیر این صورت به‌عنوان داده‌ی پرت (<bdi dir="ltr" lang="en" class="en">outlier</bdi>) طبقه‌بندی می‌شود. مقدار آستانه به‌صورت تجربی یا با یک «حدس هوشمندانه» (<bdi dir="ltr" lang="en" class="en">educated guess</bdi>) انتخاب می‌شود.</p>
+
+  <p>وقتی داده‌ها شکل پیچیده‌تری داشته باشند، یک الگوریتم پیشرفته‌تر می‌تواند از ترکیب چند توزیع گاوسی استفاده کند (که به آن <strong>مخلوط گاوسی‌ها</strong> یا <bdi dir="ltr" lang="en" class="en">mixture of Gaussians</bdi> می‌گویند). در این حالت پارامترهای بیشتری باید از داده یاد گرفته شوند: یک <span class="math-inline" dir="ltr">\(\boldsymbol{\mu}\)</span> و یک <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> برای هر گاوسی، به اضافه‌ی پارامترهایی که امکان ترکیب چند گاوسی را برای ساختن یک تابع چگالی احتمال واحد فراهم می‌کنند. در فصل ۹، مخلوط گاوسی‌ها را با کاربرد آن در خوشه‌بندی بررسی می‌کنیم.</p>
+
+  <p>روش‌های <bdi dir="ltr" lang="en" class="en">kmeans</bdi> تک‌کلاسه و <bdi dir="ltr" lang="en" class="en">kNN</bdi> تک‌کلاسه هم بر پایه‌ی همان اصل گاوسی تک‌کلاسه عمل می‌کنند: یک مدل از داده‌ها بساز و سپس یک آستانه تعریف کن تا معلوم شود بردار ویژگی جدید طبق آن مدل چقدر شبیه بقیه‌ی نمونه‌ها به نظر می‌رسد. در روش اول (<bdi dir="ltr" lang="en" class="en">kmeans</bdi> تک‌کلاسه)، تمام نمونه‌های آموزشی با الگوریتم خوشه‌بندی <strong><bdi dir="ltr" lang="en" class="en">kmeans</bdi></strong> خوشه‌بندی می‌شوند و وقتی نمونه‌ی جدید <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> مشاهده شود، فاصله‌ی <span class="math-inline" dir="ltr">\(d(\mathbf{x})\)</span> به‌صورت کمترین فاصله میان <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> و مرکز هر خوشه محاسبه می‌شود. اگر <span class="math-inline" dir="ltr">\(d(\mathbf{x})\)</span> کمتر از آستانه‌ی مشخصی باشد، آن‌وقت <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> متعلق به کلاس محسوب می‌شود.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p091.png" alt="کد QR مطالعه‌ی تکمیلی طبقه‌بندی تک‌کلاسه" />
+    <p class="qr-caption">الگوریتم <bdi dir="ltr" lang="en" class="en">SVM</bdi> تک‌کلاسه، بسته به فرمول‌بندی‌اش، می‌کوشد یا ۱) تمام نمونه‌های آموزشی را از مبدأ مختصات (در فضای ویژگی) جدا کند و فاصله‌ی ابرصفحه تا مبدأ را بیشینه کند، یا ۲) با کمینه کردن حجم یک ابرکره، یک مرز کروی دور داده‌ها به دست آورد. شرح الگوریتم <bdi dir="ltr" lang="en" class="en">kNN</bdi> تک‌کلاسه و همچنین جزئیات <bdi dir="ltr" lang="en" class="en">kmeans</bdi> تک‌کلاسه و <bdi dir="ltr" lang="en" class="en">SVM</bdi> تک‌کلاسه را برای مطالعه‌ی تکمیلی می‌گذارم.</p>
+  </div>
+
+  <figure class="book-figure">
+    <img src="assets/images/figures/fig-ch07-03-p092.png" alt="تصویری با سه برچسب مردم، کنسرت و طبیعت" />
+    <figcaption><span class="fig-label">شکل ۳:</span> تصویری که با سه برچسب «مردم» (<bdi dir="ltr" lang="en" class="en">people</bdi>)، «کنسرت» (<bdi dir="ltr" lang="en" class="en">concert</bdi>) و «طبیعت» (<bdi dir="ltr" lang="en" class="en">nature</bdi>) نشان‌گذاری شده است.</figcaption>
+  </figure>
+
+  <h2 class="section-title"><span class="section-num">7.4</span> طبقه‌بندی چندبرچسبی</h2>
+
+  <p>در <strong>طبقه‌بندی چندبرچسبی</strong> (<bdi dir="ltr" lang="en" class="en">multi-label classification</bdi>)، هر نمونه‌ی آموزشی به‌جای فقط یک برچسب، چندین برچسب دارد. مثلاً اگر بخواهیم یک تصویر را توصیف کنیم، می‌توانیم هم‌زمان چند برچسب به آن بزنیم: «مردم»، «کنسرت» و «طبیعت»، هر سه با هم (شکل ۳).</p>
+
+  <p>اگر تعداد مقدارهای ممکن برای برچسب‌ها زیاد باشد، اما همگی از یک جنس باشند (مثل تگ‌ها یا برچسب‌های توصیفی)، می‌توانیم هر نمونه‌ی برچسب‌دار را به چند نمونه‌ی برچسب‌دار تبدیل کنیم؛ یکی به ازای هر برچسب. این نمونه‌های جدید همگی بردار ویژگی یکسانی دارند و فقط یک برچسب می‌گیرند. این‌طوری مسئله به یک طبقه‌بندی چندکلاسه تبدیل می‌شود و می‌توانیم آن را با راهبرد یک در برابر بقیه حل کنیم. تنها تفاوتش با مسئله‌ی چندکلاسه‌ی معمولی این است که حالا یک ابَرپارامتر تازه داریم: آستانه (<bdi dir="ltr" lang="en" class="en">threshold</bdi>). اگر امتیاز پیش‌بینی برای برچسبی بالاتر از این آستانه باشد، آن برچسب برای بردار ویژگی ورودی پیش‌بینی می‌شود. در این سناریو، می‌توان چند برچسب را به‌طور هم‌زمان برای یک بردار ویژگی پیش‌بینی کرد. مقدار آستانه را با استفاده از مجموعه‌ی اعتبارسنجی انتخاب می‌کنیم.</p>
+
+  <p>به همین قیاس، الگوریتم‌هایی که ذاتاً قابلیت چندکلاسه شدن دارند (مثل درخت تصمیم، رگرسیون لجستیک و شبکه‌های عصبی) را می‌توان برای مسئله‌های چندبرچسبی به کار برد. چون این الگوریتم‌ها برای هر کلاس یک امتیاز برمی‌گردانند، می‌توانیم یک آستانه تعریف کنیم و هر کلاسی را که امتیازش بالاتر از این آستانه‌ی تجربی (تنظیم‌شده روی مجموعه‌ی اعتبارسنجی) بود، به‌عنوان برچسب به آن بردار ویژگی نسبت دهیم.</p>
+
+  <p>الگوریتم‌های شبکه‌های عصبی به‌طور طبیعی می‌توانند با کمک تابع هزینه‌ی <strong>آنتروپی متقاطع دودویی</strong> (<bdi dir="ltr" lang="en" class="en">binary cross-entropy</bdi>) مدل‌های طبقه‌بندی چندبرچسبی آموزش دهند. در این حالت لایه‌ی خروجی شبکه‌ی عصبی به ازای هر برچسب یک واحد دارد و تابع فعال‌سازی هر واحد در لایه‌ی خروجی، <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> است. در نتیجه، هر برچسب <span class="math-inline" dir="ltr">\(l\)</span> دودویی است (<span class="math-inline" dir="ltr">\(y_{i,l} \in \{0, 1\}\)</span>)، که در آن <span class="math-inline" dir="ltr">\(l = 1, \ldots, L\)</span> و <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span>. آنتروپی متقاطع دودویی برای پیش‌بینی احتمال <span class="math-inline" dir="ltr">\(\hat{y}_{i,l}\)</span> مبنی بر اینکه نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> برچسب <span class="math-inline" dir="ltr">\(l\)</span> را دارد، به‌صورت <span class="math-inline" dir="ltr">\(-(y_{i,l} \ln(\hat{y}_{i,l}) + (1 - y_{i,l}) \ln(1 - \hat{y}_{i,l}))\)</span> تعریف می‌شود. معیار کمینه‌سازی هم خیلی ساده میانگین تمام عبارت‌های آنتروپی متقاطع دودویی روی همه‌ی نمونه‌های آموزشی و همه‌ی برچسب‌های آن نمونه‌هاست.</p>
+
+  <p>در مواردی که تعداد مقدارهای ممکن برای هر برچسب کم باشد، می‌توان با رویکرد دیگری مسئله‌ی چندبرچسبی را به چندکلاسه تبدیل کرد. این مسئله را تصور کنید: می‌خواهیم به تصویرها برچسب بزنیم و برچسب‌ها از دو نوع‌اند. برچسب نوع اول دو مقدار ممکن دارد: <span class="math-inline" dir="ltr">\(\{\text{photo}, \text{painting}\}\)</span> (عکس یا نقاشی)؛ و برچسب نوع دوم سه مقدار ممکن دارد: <span class="math-inline" dir="ltr">\(\{\text{portrait}, \text{paysage}, \text{other}\}\)</span> (پرتره، منظره یا سایر). می‌توانیم برای هر ترکیب از دو کلاس اصلی یک کلاس ساختگی (<bdi dir="ltr" lang="en" class="en">fake class</bdi>) جدید بسازیم، درست مثل جدول زیر:</p>
+
+  <table class="book-table">
+    <thead>
+      <tr>
+        <th>کلاس ساختگی (<bdi dir="ltr" lang="en" class="en">Fake Class</bdi>)</th>
+        <th>کلاس واقعی ۱ (<bdi dir="ltr" lang="en" class="en">Real Class 1</bdi>)</th>
+        <th>کلاس واقعی ۲ (<bdi dir="ltr" lang="en" class="en">Real Class 2</bdi>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>۱</td>
+        <td>عکس (<bdi dir="ltr" lang="en" class="en">photo</bdi>)</td>
+        <td>پرتره (<bdi dir="ltr" lang="en" class="en">portrait</bdi>)</td>
+      </tr>
+      <tr>
+        <td>۲</td>
+        <td>عکس (<bdi dir="ltr" lang="en" class="en">photo</bdi>)</td>
+        <td>منظره (<bdi dir="ltr" lang="en" class="en">paysage</bdi>)</td>
+      </tr>
+      <tr>
+        <td>۳</td>
+        <td>عکس (<bdi dir="ltr" lang="en" class="en">photo</bdi>)</td>
+        <td>سایر (<bdi dir="ltr" lang="en" class="en">other</bdi>)</td>
+      </tr>
+      <tr>
+        <td>۴</td>
+        <td>نقاشی (<bdi dir="ltr" lang="en" class="en">painting</bdi>)</td>
+        <td>پرتره (<bdi dir="ltr" lang="en" class="en">portrait</bdi>)</td>
+      </tr>
+      <tr>
+        <td>۵</td>
+        <td>نقاشی (<bdi dir="ltr" lang="en" class="en">painting</bdi>)</td>
+        <td>منظره (<bdi dir="ltr" lang="en" class="en">paysage</bdi>)</td>
+      </tr>
+      <tr>
+        <td>۶</td>
+        <td>نقاشی (<bdi dir="ltr" lang="en" class="en">painting</bdi>)</td>
+        <td>سایر (<bdi dir="ltr" lang="en" class="en">other</bdi>)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>حالا همان نمونه‌های برچسب‌دار را داریم، فقط به‌جای چند برچسب واقعی، یک برچسب ساختگی با مقدارهایی از ۱ تا ۶ می‌گذاریم. این روش در عمل وقتی خوب جواب می‌دهد که تعداد ترکیب‌های ممکن از کلاس‌ها زیاد نباشد. در غیر این صورت، برای جبران افزایش شمار کلاس‌ها به داده‌ی آموزشی بسیار بیشتری نیاز پیدا می‌کنید.</p>
+
+  <p>مزیت اصلی این رویکرد دوم این است که همبستگی میان برچسب‌ها را حفظ می‌کنید؛ برخلاف روش‌های قبلی که هر برچسب را مستقل از بقیه پیش‌بینی می‌کردند. همبستگی بین برچسب‌ها در خیلی از مسئله‌ها ویژگی بسیار مهمی است. برای مثال، فرض کنید می‌خواهید برای یک ایمیل هم‌زمان هم پیش‌بینی کنید که <code>spam</code> است یا <code>not_spam</code>، و هم اینکه ایمیلی عادی است (<bdi dir="ltr" lang="en" class="en">ordinary</bdi>) یا دارای اولویت (<bdi dir="ltr" lang="en" class="en">priority</bdi>). مسلماً دوست ندارید مدلتان خروجی‌های بی‌معنی مثل <code>[spam, priority]</code> بدهد.</p>
+
+  <h2 class="section-title"><span class="section-num">7.5</span> یادگیری ترکیبی (<bdi dir="ltr" lang="en" class="en">Ensemble Learning</bdi>)</h2>
+
+  <p><strong>یادگیری ترکیبی</strong> (<bdi dir="ltr" lang="en" class="en">ensemble learning</bdi>) رویکردی در یادگیری است که به‌جای تلاش برای ساختن یک مدل فوق‌العاده دقیق، تمرکزش را روی آموزش تعداد زیادی مدلِ کم‌دقت می‌گذارد و سپس پیش‌بینی‌های این مدل‌های ضعیف را ترکیب می‌کند تا یک <strong>فرامدل</strong> (<bdi dir="ltr" lang="en" class="en">meta-model</bdi>) با دقت بالا به دست بیاورد.</p>
+
+  <p>مدل‌های کم‌دقت معمولاً توسط <strong>یادگیرنده‌های ضعیف</strong> (<bdi dir="ltr" lang="en" class="en">weak learners</bdi>) ساخته می‌شوند؛ یعنی الگوریتم‌های یادگیری که توان ساخت مدل‌های پیچیده را ندارند و از همین رو معمولاً هم در زمان آموزش و هم در زمان پیش‌بینی بسیار سریع‌اند. پرکاربردترین یادگیرنده‌ی ضعیف، الگوریتم یادگیری درخت تصمیم است که در آن اغلب پس از تنها چند تکرار، تقسیم مجموعه‌ی آموزش را متوقف می‌کنیم. درخت‌هایی که به دست می‌آیند کم‌عمق هستند و دقت خیلی بالایی ندارند؛ اما ایده‌ی پشت یادگیری ترکیبی این است که اگر این درخت‌ها عین هم نباشند و هرکدام فقط کمی از حدس تصادفی بهتر عمل کند، با ترکیب تعداد زیادی از آن‌ها می‌توان به دقت بالایی رسید.</p>
+
+  <p>برای به دست آوردن پیش‌بینیِ ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، پیش‌بینی‌های تمام مدل‌های ضعیف با نوعی رأی‌گیری وزن‌دار ترکیب می‌شوند. شکل دقیق وزن‌دهی به رأی‌ها به الگوریتم بستگی دارد، اما مستقل از الگوریتم، ایده یکی است: اگر «شورای» مدل‌های ضعیف رأی بدهد که پیام هرزنامه است، برچسب <code>spam</code> را به <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> اختصاص می‌دهیم.</p>
+
+  <p>دو مورد از پرکاربردترین و کارآمدترین الگوریتم‌های یادگیری ترکیبی، <strong>جنگل تصادفی</strong> (<bdi dir="ltr" lang="en" class="en">random forest</bdi>) و <strong>تقویت گرادیان</strong> (<bdi dir="ltr" lang="en" class="en">gradient boosting</bdi>) هستند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">7.5.1</span> جنگل تصادفی</h3>
+
+  <p>دو رویکرد اصلی در یادگیری ترکیبی وجود دارد: <strong>بگینگ</strong> (<bdi dir="ltr" lang="en" class="en">bagging</bdi>) و <strong>بوستینگ</strong> (<bdi dir="ltr" lang="en" class="en">boosting</bdi>). در <bdi dir="ltr" lang="en" class="en">bagging</bdi>، تعداد زیادی «نسخه» از داده‌های آموزشی می‌سازیم (که هر نسخه کمی با بقیه تفاوت دارد)، سپس یادگیرنده‌ی ضعیف را روی هر نسخه اجرا می‌کنیم تا چند مدل ضعیف بسازیم و در نهایت آن‌ها را با هم ترکیب کنیم. الگوریتم یادگیری <strong>جنگل تصادفی</strong> (<bdi dir="ltr" lang="en" class="en">random forest</bdi>) بر پایه‌ی همین رویکرد <bdi dir="ltr" lang="en" class="en">bagging</bdi> استوار است.</p>
+
+  <p>الگوریتم ساده‌ی («وانیل») <bdi dir="ltr" lang="en" class="en">bagging</bdi> به این صورت کار می‌کند: با داشتن یک مجموعه‌ی آموزش، <span class="math-inline" dir="ltr">\(B\)</span> نمونه‌ی تصادفی <span class="math-inline" dir="ltr">\(S_b\)</span> (به ازای هر <span class="math-inline" dir="ltr">\(b = 1, \ldots, B\)</span>) از آن می‌سازیم و با استفاده از هر <span class="math-inline" dir="ltr">\(S_b\)</span> به‌عنوان مجموعه‌ی آموزش، یک مدل درخت تصمیم <span class="math-inline" dir="ltr">\(f_b\)</span> می‌سازیم. برای نمونه‌برداری <span class="math-inline" dir="ltr">\(S_b\)</span>، از <em>نمونه‌برداری با جایگذاری</em> (<bdi dir="ltr" lang="en" class="en">sampling with replacement</bdi>) استفاده می‌کنیم. یعنی از یک مجموعه‌ی خالی شروع می‌کنیم، یک نمونه به تصادف از مجموعه‌ی آموزش برمی‌داریم و کپی دقیق آن را داخل <span class="math-inline" dir="ltr">\(S_b\)</span> می‌گذاریم، در حالی که خود نمونه‌ی اصلی را همچنان در مجموعه‌ی آموزش نگه می‌داریم. این کار را همین‌طور تصادفی ادامه می‌دهیم تا اندازه‌ی مجموعه به <span class="math-inline" dir="ltr">\(|S_b| = N\)</span> برسد.</p>
+
+  <p>پس از آموزش، <span class="math-inline" dir="ltr">\(B\)</span> درخت تصمیم داریم. پیش‌بینی برای یک نمونه‌ی جدید <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> در مسئله‌ی رگرسیون از میانگین این <span class="math-inline" dir="ltr">\(B\)</span> پیش‌بینی به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ y \leftarrow \hat{f}(\mathbf{x}) \stackrel{\text{def}}{=} \frac{1}{B} \sum_{b=1}^{B} f_b(\mathbf{x}), \]</div>
+  </div>
+
+  <p>و در مسئله‌ی طبقه‌بندی، با گرفتن رأی اکثریت انجام می‌شود.</p>
+
+  <p>الگوریتم جنگل تصادفی تنها در یک نکته با <bdi dir="ltr" lang="en" class="en">bagging</bdi> ساده فرق دارد: از نسخه‌ای اصلاح‌شده از الگوریتم یادگیری درخت استفاده می‌کند که در هر مرحله از تقسیم (<bdi dir="ltr" lang="en" class="en">split</bdi>) در فرایند یادگیری، فقط <em>زیرمجموعه‌ای تصادفی</em> از ویژگی‌ها را بررسی می‌کند. دلیلش جلوگیری از همبستگی میان درخت‌هاست: اگر یک یا چند ویژگی پیش‌بینی‌کننده‌های خیلی قوی برای متغیر هدف باشند، در بسیاری از درخت‌ها دقیقاً همان ویژگی‌ها برای تقسیم نمونه‌ها انتخاب می‌شوند و در نتیجه درخت‌های «جنگل» ما همگی به هم وابسته و همبسته می‌شوند. پیش‌بینی‌کننده‌های همبسته کمکی به بهبود دقت پیش‌بینی نمی‌کنند. علت اصلی عملکرد بهتر ترکیب مدل‌ها (<bdi dir="ltr" lang="en" class="en">ensembling</bdi>) این است که مدل‌های خوب احتمالاً روی پیش‌بینی درست با هم توافق می‌کنند، اما مدل‌های بد روی خطاهای متفاوتی می‌افتند و با هم اختلاف نظر دارند. همبستگی باعث می‌شود مدل‌های بد هم بیشتر با یکدیگر هم‌نظر شوند و این به رأی اکثریت یا میانگین‌گیری ضربه می‌زند.</p>
+
+  <p>مهم‌ترین ابَرپارامترهایی که باید تنظیم کنید عبارت‌اند از تعداد درخت‌ها (<span class="math-inline" dir="ltr">\(B\)</span>) و اندازه‌ی زیرمجموعه‌ی تصادفی ویژگی‌هایی که در هر تقسیم بررسی می‌شوند.</p>
+
+  <p>جنگل تصادفی یکی از پرکاربردترین الگوریتم‌های یادگیری ترکیبی است. چرا تا این حد مؤثر است؟ به این دلیل که با استفاده از چند نمونه‌ی متفاوت از دیتاست اصلی، <strong>واریانس</strong> (<bdi dir="ltr" lang="en" class="en">variance</bdi>) مدل نهایی را کاهش می‌دهیم. یادتان باشد که واریانس پایین به معنای <strong>بیش‌برازش</strong> (<bdi dir="ltr" lang="en" class="en">overfitting</bdi>) پایین است. بیش‌برازش زمانی اتفاق می‌افتد که مدل سعی کند نوسان‌های کوچکِ دیتاست را توضیح دهد؛ چون دیتاست ما فقط نمونه‌ی کوچکی از کل جامعه‌ی همه‌ی نمونه‌های ممکن آن پدیده است. اگر در نمونه‌برداریِ مجموعه‌ی آموزش کمی بدشانس بوده باشیم، ممکن است دیتاست پر از ناهمواری‌های ناخواسته اما اجتناب‌ناپذیر باشد: نویز، داده‌های پرت و نمونه‌هایی که بیش از حد یا کمتر از حد واقعی نمایش داده شده‌اند. با ساختن چندین نمونه‌ی تصادفی با جایگذاری از مجموعه‌ی آموزش، اثر این خطاها و ناهمواری‌ها را کمتر می‌کنیم.</p>
+
+  <h3 class="subsection-title"><span class="section-num">7.5.2</span> تقویت گرادیان</h3>
+
+  <p>یکی دیگر از الگوریتم‌های مؤثر در یادگیری ترکیبی، <strong>تقویت گرادیان</strong> (<bdi dir="ltr" lang="en" class="en">gradient boosting</bdi>) است. بیایید اول تقویت گرادیان را برای مسئله‌ی رگرسیون ببینیم. برای ساختن یک رگرسور قوی، با یک مدل ثابت <span class="math-inline" dir="ltr">\(f = f_0\)</span> شروع می‌کنیم (درست مثل کاری که در <bdi dir="ltr" lang="en" class="en">ID3</bdi> کردیم):</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f = f_0(\mathbf{x}) \stackrel{\text{def}}{=} \frac{1}{N} \sum_{i=1}^{N} y_i. \]</div>
+  </div>
+
+  <p>سپس برچسب هر نمونه <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span> را در مجموعه‌ی آموزش به این صورت تغییر می‌دهیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \hat{y}_i \leftarrow y_i - f(\mathbf{x}_i), \]</div>
+    <div class="eq-num">(2)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\hat{y}_i\)</span>، با نام <em>باقیمانده</em> (<bdi dir="ltr" lang="en" class="en">residual</bdi>)، برچسب جدید نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> است.</p>
+
+  <p>حالا از این مجموعه‌ی آموزش تغییریافته (که به‌جای برچسب‌های اصلی، باقیمانده‌ها را دارد) برای ساختن یک مدل درخت تصمیم جدید به نام <span class="math-inline" dir="ltr">\(f_1\)</span> استفاده می‌کنیم. مدل بوستینگ حالا به شکل <span class="math-inline" dir="ltr">\(f \stackrel{\text{def}}{=} f_0 + \alpha f_1\)</span> تعریف می‌شود که در آن <span class="math-inline" dir="ltr">\(\alpha\)</span> نرخ یادگیری (یک ابَرپارامتر) است.</p>
+
+  <p>در گام بعد، دوباره باقیمانده‌ها را با معادله‌ی ۲ حساب می‌کنیم و جای برچسب‌های داده‌ی آموزش می‌گذاریم، درخت تصمیم جدید <span class="math-inline" dir="ltr">\(f_2\)</span> را آموزش می‌دهیم، مدل بوستینگ را به شکل <span class="math-inline" dir="ltr">\(f \stackrel{\text{def}}{=} f_0 + \alpha f_1 + \alpha f_2\)</span> بازتعریف می‌کنیم و همین روند را تا وقتی که حداکثر <span class="math-inline" dir="ltr">\(M\)</span> درخت (یک ابَرپارامتر دیگر) با هم ترکیب شوند ادامه می‌دهیم.</p>
+
+  <p>از نظر شهودی اینجا چه اتفاقی می‌افتد؟ با محاسبه‌ی باقیمانده‌ها می‌فهمیم مدل فعلیِ <span class="math-inline" dir="ltr">\(f\)</span> مقدار هدف هر نمونه‌ی آموزشی را چقدر خوب یا بد پیش‌بینی کرده است. بعد یک درخت دیگر آموزش می‌دهیم تا اشتباه‌های مدل فعلی را جبران کند (برای همین به‌جای برچسب‌های واقعی از باقیمانده‌ها استفاده می‌کنیم) و این درخت جدید را با وزن <span class="math-inline" dir="ltr">\(\alpha\)</span> به مدل موجود می‌افزاییم. بنابراین هر درخت جدیدی که اضافه می‌شود، بخشی از خطاهای درخت‌های قبلی را اصلاح می‌کند تا به سقف تعداد درخت‌ها برسیم.</p>
+
+  <p>حالا به‌حق باید بپرسید چرا اسم این الگوریتم «تقویت <em>گرادیان</em>» است؟ آخر برخلاف فصل ۴ و رگرسیون خطی، اینجا هیچ گرادیانی حساب نمی‌کنیم. برای درک شباهت بین تقویت گرادیان و گرادیان کاهشی، یادتان بیاورید چرا در رگرسیون خطی گرادیان را محاسبه می‌کردیم: می‌خواستیم بفهمیم مقدار پارامترها را به کدام جهت حرکت دهیم تا تابع هزینه‌ی <bdi dir="ltr" lang="en" class="en">MSE</bdi> به کمینه‌ی خود برسد. گرادیان جهت حرکت را نشان می‌داد، اما نمی‌دانستیم چقدر باید در آن جهت جلو برویم؛ پس در هر تکرار یک گام کوچک <span class="math-inline" dir="ltr">\(\alpha\)</span> برمی‌داشتیم و دوباره جهت را بازبینی می‌کردیم. در تقویت گرادیان هم دقیقاً همین اتفاق می‌افتد؛ با این تفاوت که به‌جای محاسبه‌ی مستقیم گرادیان، از جایگزین آن یعنی باقیمانده‌ها استفاده می‌کنیم: باقیمانده‌ها به ما نشان می‌دهند مدل چطور باید اصلاح شود تا خطا (همان باقیمانده) کمتر شود.</p>
+
+  <p>سه ابَرپارامتر اصلی که در تقویت گرادیان باید تنظیم شوند عبارت‌اند از: تعداد درخت‌ها، نرخ یادگیری و عمق درخت‌ها — هر سه بر دقت مدل اثر می‌گذارند. عمق درخت‌ها بر سرعت آموزش و پیش‌بینی هم تأثیر دارد: هرچه درخت‌ها کوتاه‌تر باشند، سرعت بالاتر است.</p>
+
+  <p>می‌توان نشان داد که آموزش روی باقیمانده‌ها، کل مدل <span class="math-inline" dir="ltr">\(f\)</span> را بر اساس معیار میانگین خطای مربع بهینه می‌کند. تفاوتش با <bdi dir="ltr" lang="en" class="en">bagging</bdi> را همین‌جا می‌بینید: <bdi dir="ltr" lang="en" class="en">boosting</bdi> به‌جای واریانس، بایاس (<bdi dir="ltr" lang="en" class="en">bias</bdi>) یا همان کم‌برازش (<bdi dir="ltr" lang="en" class="en">underfitting</bdi>) را کاهش می‌دهد. به همین خاطر، <bdi dir="ltr" lang="en" class="en">boosting</bdi> ممکن است دچار بیش‌برازش (<bdi dir="ltr" lang="en" class="en">overfitting</bdi>) شود؛ هرچند با تنظیم عمق و تعداد درخت‌ها می‌توان تا حد زیادی جلوی آن را گرفت.</p>
+
+  <p>الگوریتم تقویت گرادیان برای طبقه‌بندی هم شبیه همین است، اما گام‌هایش کمی فرق دارند. حالت دودویی را در نظر بگیرید. فرض کنید <span class="math-inline" dir="ltr">\(M\)</span> درخت تصمیم رگرسیون داریم. درست مثل رگرسیون لجستیک، پیش‌بینی این مجموعه‌ی درخت‌ها (<bdi dir="ltr" lang="en" class="en">ensemble</bdi>) را با تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> مدل می‌کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \Pr(y = 1 \mid \mathbf{x}, f) \stackrel{\text{def}}{=} \frac{1}{1 + e^{-f(\mathbf{x})}}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f(\mathbf{x}) = \sum_{m=1}^{M} f_m(\mathbf{x})\)</span> و هر <span class="math-inline" dir="ltr">\(f_m\)</span> یک درخت رگرسیون است.</p>
+
+  <p>باز هم مثل رگرسیون لجستیک، اصل بیشینه‌ی درست‌نمایی را به کار می‌گیریم و دنبال <span class="math-inline" dir="ltr">\(f\)</span>ای می‌گردیم که <span class="math-inline" dir="ltr">\(L_f = \sum_{i=1}^{N} \ln(\Pr(y_i = 1 \mid \mathbf{x}_i, f))\)</span> را بیشینه کند. دوباره برای جلوگیری از سرریز عددی (<bdi dir="ltr" lang="en" class="en">numerical overflow</bdi>)، به‌جای حاصل‌ضرب درست‌نمایی‌ها، مجموع لگاریتم درست‌نمایی‌ها را بیشینه می‌کنیم.</p>
+
+  <p>الگوریتم با مدل ثابت اولیه <span class="math-inline" dir="ltr">\(f = f_0 = \frac{p}{1 - p}\)</span> شروع می‌شود که در آن <span class="math-inline" dir="ltr">\(p = \frac{1}{N} \sum_{i=1}^{N} y_i\)</span> است. (می‌توان نشان داد که چنین مقداردهی اولیه‌ای برای تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> بهینه است.) سپس در هر تکرار <span class="math-inline" dir="ltr">\(m\)</span>، یک درخت جدید <span class="math-inline" dir="ltr">\(f_m\)</span> به مدل افزوده می‌شود. برای یافتن بهترین <span class="math-inline" dir="ltr">\(f_m\)</span>، ابتدا مشتق جزئی <span class="math-inline" dir="ltr">\(g_i\)</span> مدل فعلی را برای هر <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span> حساب می‌کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ g_i = \frac{dL_f}{df}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f\)</span> همان مدل ترکیبی طبقه‌بند است که در تکرار قبلی یعنی <span class="math-inline" dir="ltr">\(m - 1\)</span> ساخته شده است. برای محاسبه‌ی <span class="math-inline" dir="ltr">\(g_i\)</span> باید مشتق <span class="math-inline" dir="ltr">\(\ln(\Pr(y_i = 1 \mid \mathbf{x}_i, f))\)</span> را نسبت به <span class="math-inline" dir="ltr">\(f\)</span> برای همه‌ی <span class="math-inline" dir="ltr">\(i\)</span>ها پیدا کنیم. توجه کنید که رابطه‌ی <span class="math-inline" dir="ltr">\(\ln(\Pr(y_i = 1 \mid \mathbf{x}_i, f)) \stackrel{\text{def}}{=} \ln\!\left(\frac{1}{1 + e^{-f(\mathbf{x}_i)}}\right)\)</span> برقرار است و مشتق عبارت سمت راست نسبت به <span class="math-inline" dir="ltr">\(f\)</span> برابر با <span class="math-inline" dir="ltr">\(\frac{1}{e^{f(\mathbf{x}_i)} + 1}\)</span> به دست می‌آید.</p>
+
+  <p>یادداشت مترجم: در نسخه‌ی پیش‌نویس اصلی کتاب، چند خطای نگارشی مهم در این بخش رخ داده است؛ در طبقه‌بندی دودویی با <span class="math-inline" dir="ltr">\(y_i \in \{0, 1\}\)</span>، لگاریتم درست‌نمایی کامل برابر است با <span class="math-inline" dir="ltr">\(L_f = \sum_{i=1}^{N} \bigl[y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\bigr]\)</span> (که در آن <span class="math-inline" dir="ltr">\(p_i = \frac{1}{1 + e^{-f(\mathbf{x}_i)}}\)</span>) و نه فقط جمع جمله‌ی مربوط به کلاس ۱. با این فرمول کامل، مقداردهی اولیه‌ی بهینه برای <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> لگاریتم شانس یعنی <span class="math-inline" dir="ltr">\(f_0 = \ln\!\left(\frac{p}{1 - p}\right)\)</span> است (نه <span class="math-inline" dir="ltr">\(\frac{p}{1 - p}\)</span>) و مشتق جزئی نسبت به <span class="math-inline" dir="ltr">\(f(\mathbf{x}_i)\)</span> برابر با همان شبه‌باقیمانده‌ی معروف <span class="math-inline" dir="ltr">\(g_i = y_i - p_i\)</span> می‌شود.</p>
+
+  <p>سپس مجموعه‌ی آموزش را طوری تبدیل می‌کنیم که به‌جای برچسب اصلی <span class="math-inline" dir="ltr">\(y_i\)</span>، مشتق جزئی متناظر یعنی <span class="math-inline" dir="ltr">\(g_i\)</span> بنشیند و یک درخت جدید <span class="math-inline" dir="ltr">\(f_m\)</span> را روی این مجموعه‌ی تبدیل‌شده می‌سازیم. در ادامه گام به‌روزرسانی بهینه‌ی <span class="math-inline" dir="ltr">\(\rho_m\)</span> را این‌طور پیدا می‌کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \rho_m = \arg\max_{\rho} L_{f + \rho f_m}. \]</div>
+  </div>
+
+  <p>در پایان تکرار <span class="math-inline" dir="ltr">\(m\)</span>، مدل ترکیبی <span class="math-inline" dir="ltr">\(f\)</span> را با افزودن درخت جدید <span class="math-inline" dir="ltr">\(f_m\)</span> به‌روزرسانی می‌کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f \leftarrow f + \alpha \rho_m f_m. \]</div>
+  </div>
+
+  <p>این چرخه را تا رسیدن به <span class="math-inline" dir="ltr">\(m = M\)</span> تکرار می‌کنیم، سپس متوقف می‌شویم و مدل ترکیبی <span class="math-inline" dir="ltr">\(f\)</span> را برمی‌گردانیم.</p>
+
+  <p>تقویت گرادیان یکی از قدرتمندترین الگوریتم‌های یادگیری ماشین است؛ نه‌فقط به این دلیل که مدل‌های بسیار دقیقی می‌سازد، بلکه چون از عهده‌ی دیتاست‌های عظیم با میلیون‌ها نمونه و ویژگی هم برمی‌آید. این الگوریتم معمولاً از نظر دقت از جنگل تصادفی بهتر عمل می‌کند، اما به دلیل ماهیت ترتیبی و گام‌به‌گامش، زمان آموزش آن می‌تواند به‌طور چشمگیری کندتر باشد.</p>
+
+  <h2 class="section-title"><span class="section-num">7.6</span> یادگیری برای برچسب‌گذاری دنباله‌ها</h2>
+
+  <p>دنباله (<bdi dir="ltr" lang="en" class="en">sequence</bdi>) یکی از پرکاربردترین انواع داده‌های ساختاریافته است. ما با دنباله‌ای از کلمات و جملات ارتباط برقرار می‌کنیم، کارهایمان را به ترتیب انجام می‌دهیم؛ ژن‌های ما، موسیقی‌ای که گوش می‌دهیم، ویدیوهایی که می‌بینیم و مشاهده‌هایمان از یک فرایند پیوسته (مثل حرکت یک خودرو یا قیمت یک سهم) همگی ماهیت دنباله‌ای دارند.</p>
+
+  <p>در برچسب‌گذاری دنباله (<bdi dir="ltr" lang="en" class="en">sequence labeling</bdi>)، هر نمونه‌ی برچسب‌دار دنباله‌ای یک جفت لیست <span class="math-inline" dir="ltr">\((X, Y)\)</span> است؛ به‌طوری که <span class="math-inline" dir="ltr">\(X\)</span> لیستی از بردارهای ویژگی است (یکی به ازای هر گام زمانی) و <span class="math-inline" dir="ltr">\(Y\)</span> لیستی هم‌طول از برچسب‌هاست. مثلاً <span class="math-inline" dir="ltr">\(X\)</span> می‌تواند کلمات جمله‌ای مثل <span class="math-inline" dir="ltr">\([\text{“big”}, \text{“beautiful”}, \text{“car”}]\)</span> (ماشین بزرگِ زیبا) باشد و <span class="math-inline" dir="ltr">\(Y\)</span> لیست نقش دستوری متناظرشان یعنی <span class="math-inline" dir="ltr">\([\text{“adjective”}, \text{“adjective”}, \text{“noun”}]\)</span> (صفت، صفت، اسم). اگر رسمی‌تر بنویسیم، در نمونه‌ی <span class="math-inline" dir="ltr">\(i\)</span> داریم <span class="math-inline" dir="ltr">\(X_i = [\mathbf{x}_i^1, \mathbf{x}_i^2, \ldots, \mathbf{x}_i^{size_i}]\)</span> (که در آن <span class="math-inline" dir="ltr">\(size_i\)</span> طول دنباله‌ی نمونه‌ی <span class="math-inline" dir="ltr">\(i\)</span> است)، <span class="math-inline" dir="ltr">\(Y_i = [y_i^1, y_i^2, \ldots, y_i^{size_i}]\)</span> و <span class="math-inline" dir="ltr">\(y_i \in \{1, 2, \ldots, C\}\)</span>.</p>
+
+  <p>قبلاً دیدید که برای نشانه‌گذاری یک دنباله می‌توان از <bdi dir="ltr" lang="en" class="en">RNN</bdi> استفاده کرد. این شبکه در هر گام زمانی <span class="math-inline" dir="ltr">\(t\)</span>، بردار ویژگی ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}_i^{(t)}\)</span> را می‌خواند و آخرین لایه‌ی بازگشتی آن برچسب <span class="math-inline" dir="ltr">\(y_{last}^{(t)}\)</span> (در حالت برچسب‌گذاری دودویی) یا <span class="math-inline" dir="ltr">\(\mathbf{y}_{last}^{(t)}\)</span> (در حالت چندکلاسه یا چندبرچسبی) را خروجی می‌دهد.</p>
+
+  <p>اما <bdi dir="ltr" lang="en" class="en">RNN</bdi> تنها مدل ممکن برای برچسب‌گذاری دنباله‌ها نیست. مدلی به نام <strong>میدان‌های تصادفی شرطی</strong> (<bdi dir="ltr" lang="en" class="en">Conditional Random Fields</bdi> یا <bdi dir="ltr" lang="en" class="en">CRF</bdi>) جایگزین بسیار کارآمدی است که اغلب در عمل برای بردارهای ویژگی دارای ویژگی‌های پراطلاعات خوب جواب می‌دهد. مثلاً فرض کنید مسئله‌ی <strong>استخراج موجودیت‌های نام‌دار</strong> (<bdi dir="ltr" lang="en" class="en">named entity extraction</bdi>) را داریم و می‌خواهیم مدلی بسازیم که به هر کلمه در جمله‌ای مثل «<bdi dir="ltr" lang="en" class="en">I go to San Francisco</bdi>» یکی از این چهار کلاس را نسبت دهد: <span class="math-inline" dir="ltr">\(\{\text{location}, \text{name}, \text{company\_name}, \text{other}\}\)</span> (مکان، نام شخص، نام شرکت، سایر). اگر بردارهای ویژگیِ نماینده‌ی کلمات شامل ویژگی‌های دودویی گویایی باشند — مثلاً «آیا کلمه با حرف بزرگ انگلیسی شروع می‌شود یا نه؟» و «آیا کلمه در فهرست مکان‌ها پیدا می‌شود یا نه؟» — چنین ویژگی‌هایی خیلی کمک می‌کنند تا کلمات <bdi dir="ltr" lang="en" class="en">San</bdi> و <bdi dir="ltr" lang="en" class="en">Francisco</bdi> به‌درستی به‌عنوان <code>location</code> طبقه‌بندی شوند. ساختن این ویژگی‌های دست‌ساز (<bdi dir="ltr" lang="en" class="en">handcrafted features</bdi>) کاری پرزحمت است و به دانش تخصصی عمیق در آن حوزه نیاز دارد.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p098.png" alt="کد QR مطالعه‌ی بیشتر درباره‌ی CRF" />
+    <p class="qr-caption">مدل <bdi dir="ltr" lang="en" class="en">CRF</bdi> مدل جالبی است و می‌توان آن را تعمیم رگرسیون لجستیک به دنباله‌ها دانست. با این حال در عمل، شبکه‌های <bdi dir="ltr" lang="en" class="en">RNN</bdi> عمیقِ دوطرفه و دارای دروازه (<bdi dir="ltr" lang="en" class="en">bidirectional deep gated RNN</bdi>) در وظایف برچسب‌گذاری دنباله از آن پیشی گرفته‌اند. آموزش <bdi dir="ltr" lang="en" class="en">CRF</bdi>ها همچنین به‌مراتب کندتر است و همین کار را برای استفاده روی مجموعه‌های آموزش بزرگ (با صدها هزار نمونه) سخت می‌کند؛ در حالی که مجموعه‌های آموزش بزرگ دقیقاً همان جایی هستند که شبکه‌های عصبی عمیق می‌درخشند.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">7.7</span> یادگیری دنباله‌به‌دنباله (<bdi dir="ltr" lang="en" class="en">seq2seq</bdi>)</h2>
+
+  <p><strong>یادگیری دنباله‌به‌دنباله</strong> (<bdi dir="ltr" lang="en" class="en">sequence-to-sequence learning</bdi> که اغلب به‌اختصار یادگیری <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> نامیده می‌شود) تعمیمی از مسئله‌ی برچسب‌گذاری دنباله است. در <bdi dir="ltr" lang="en" class="en">seq2seq</bdi>، دنباله‌های <span class="math-inline" dir="ltr">\(X_i\)</span> و <span class="math-inline" dir="ltr">\(Y_i\)</span> می‌توانند طول‌های متفاوتی داشته باشند. مدل‌های <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> در ترجمه‌ی ماشینی (مثلاً ورودی یک جمله‌ی انگلیسی و خروجی ترجمه‌ی فرانسوی آن است)، رابط‌های گفت‌وگومحور (ورودی سؤال تایپ‌شده‌ی کاربر و خروجی پاسخ ماشین است)، خلاصه‌سازی متن، تصحیح املایی و بسیاری کاربردهای دیگر به کار می‌روند.</p>
+
+  <p>بسیاری از مسئله‌های یادگیری دنباله‌به‌دنباله (هرچند نه لزوماً همه‌شان) در حال حاضر بهترین پاسخ را از شبکه‌های عصبی می‌گیرند؛ ترجمه‌ی ماشینی نمونه‌ی مشهور آن است. معماری‌های متنوعی از شبکه‌های عصبی برای <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> وجود دارند که بسته به نوع مسئله، یکی از دیگری بهتر عمل می‌کند. همه‌ی این معماری‌ها یک ویژگی مشترک دارند: از دو بخش تشکیل می‌شوند، یک <strong>انکودر</strong> (<bdi dir="ltr" lang="en" class="en">encoder</bdi>) و یک <strong>دیکودر</strong> (<bdi dir="ltr" lang="en" class="en">decoder</bdi>) (به همین دلیل به آن‌ها شبکه‌های عصبی <strong>انکودر–دیکودر</strong> هم می‌گویند).</p>
+
+  <p>در یادگیری <bdi dir="ltr" lang="en" class="en">seq2seq</bdi>، انکودر یک شبکه‌ی عصبی است که ورودی دنباله‌ای می‌گیرد. می‌تواند یک <bdi dir="ltr" lang="en" class="en">RNN</bdi> باشد، اما می‌تواند یک <bdi dir="ltr" lang="en" class="en">CNN</bdi> یا معماری دیگری هم باشد. کار انکودر این است که ورودی را بخواند و یک حالت (<bdi dir="ltr" lang="en" class="en">state</bdi>، شبیه حالت در <bdi dir="ltr" lang="en" class="en">RNN</bdi>) تولید کند؛ حالتی که می‌توان آن را نمایش عددی «معنای» ورودی برای ماشین دانست. معنای هر موجودیتی — چه تصویر باشد، چه متن یا ویدیو — معمولاً به‌صورت یک بردار یا ماتریس از عددهای حقیقی نمایش داده می‌شود. به این بردار (یا ماتریس) در ادبیات یادگیری ماشین <strong><bdi dir="ltr" lang="en" class="en">embedding</bdi></strong> ورودی می‌گویند.</p>
+
+  <p>دیکودر در یادگیری <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> شبکه‌ی عصبی دیگری است که یک <bdi dir="ltr" lang="en" class="en">embedding</bdi> به‌عنوان ورودی می‌گیرد و می‌تواند دنباله‌ای از خروجی‌ها تولید کند. همان‌طور که احتمالاً حدس زده‌اید، این <bdi dir="ltr" lang="en" class="en">embedding</bdi> از انکودر می‌آید. دیکودر برای تولید دنباله‌ی خروجی، یک بردار ویژگیِ شروع دنباله به نام <span class="math-inline" dir="ltr">\(\mathbf{x}^{(0)}\)</span> (معمولاً تماماً صفر) دریافت می‌کند، اولین خروجی <span class="math-inline" dir="ltr">\(\mathbf{y}^{(1)}\)</span> را تولید می‌کند، با ترکیب <bdi dir="ltr" lang="en" class="en">embedding</bdi> و ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}^{(0)}\)</span> حالتش را به‌روزرسانی می‌کند و سپس از خروجی <span class="math-inline" dir="ltr">\(\mathbf{y}^{(1)}\)</span> به‌عنوان ورودی بعدی خود یعنی <span class="math-inline" dir="ltr">\(\mathbf{x}^{(1)}\)</span> استفاده می‌کند. برای سادگی، بُعد <span class="math-inline" dir="ltr">\(\mathbf{y}^{(t)}\)</span> می‌تواند با بُعد <span class="math-inline" dir="ltr">\(\mathbf{x}^{(t)}\)</span> برابر باشد، هرچند الزاماً چنین نیست. همان‌طور که در فصل ۶ دیدیم، هر لایه‌ی یک <bdi dir="ltr" lang="en" class="en">RNN</bdi> می‌تواند هم‌زمان چند خروجی بدهد: یکی برای تولید برچسب <span class="math-inline" dir="ltr">\(\mathbf{y}^{(t)}\)</span> و دیگری با بُعدی متفاوت برای استفاده به‌عنوان <span class="math-inline" dir="ltr">\(\mathbf{x}^{(t)}\)</span>.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch07-04-p099.png" alt="معماری سنتی seq2seq برای ترجمه‌ی جمله‌ی انگلیسی به فرانسوی" />
+    <figcaption><span class="fig-label">شکل ۴:</span> یک معماری سنتی <bdi dir="ltr" lang="en" class="en">seq2seq</bdi>. انکودر جمله‌ی انگلیسی «<bdi dir="ltr" lang="en" class="en">The weather is fine</bdi>» را در گام‌های <span class="math-inline" dir="ltr">\(t = 1, \ldots, 4\)</span> می‌خواند و دیکودر با دریافت توکن شروع <code dir="ltr">&lt;start&gt;</code> ترجمه‌ی فرانسوی «<bdi dir="ltr" lang="en" class="en">Il fait beau</bdi>» را در گام‌های <span class="math-inline" dir="ltr">\(t = 1, \ldots, 3\)</span> تولید می‌کند.</figcaption>
+  </figure>
+
+  <p>انکودر و دیکودر هر دو هم‌زمان روی داده‌های آموزشی تربیت می‌شوند. خطاهایی که در خروجی دیکودر رخ می‌دهند از راه پس‌انتشار خطا (<bdi dir="ltr" lang="en" class="en">backpropagation</bdi>) به انکودر منتقل می‌شوند.</p>
+
+  <p>یک معماری سنتی <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> در شکل ۴ نشان داده شده است. با استفاده از معماریِ مجهز به <strong>مکانیزم توجه</strong> (<bdi dir="ltr" lang="en" class="en">attention</bdi>) می‌توان پیش‌بینی‌های دقیق‌تری به دست آورد. مکانیزم <bdi dir="ltr" lang="en" class="en">attention</bdi> با مجموعه‌ی اضافی‌ای از پارامترها پیاده‌سازی می‌شود که اطلاعاتی از انکودر (در <bdi dir="ltr" lang="en" class="en">RNN</bdi>ها، این اطلاعات همان لیست بردارهای حالتِ آخرین لایه‌ی بازگشتی در تمام گام‌های زمانی انکودر است) را با حالت فعلی دیکودر ترکیب می‌کنند تا برچسب را بسازند. این کار امکان حفظ وابستگی‌های بلندمدت را حتی بهتر از واحدهای دروازه‌دار و <bdi dir="ltr" lang="en" class="en">RNN</bdi>های دوطرفه فراهم می‌کند. یک معماری <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> مجهز به <bdi dir="ltr" lang="en" class="en">attention</bdi> در شکل ۵ تصویر شده است.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p099.png" alt="کد QR ویکی کتاب برای یادگیری دنباله‌به‌دنباله" />
+    <p class="qr-caption">یادگیری دنباله‌به‌دنباله حوزه‌ی پژوهشی نسبتاً تازه‌ای است و معماری‌های عصبی جدید به‌طور مرتب کشف و منتشر می‌شوند. آموزش چنین معماری‌هایی به‌دلیل شمار زیاد ابَرپارامترها و تصمیم‌های طراحی می‌تواند حسابی چالش‌برانگیز باشد. پیشنهاد می‌کنم برای دسترسی به منابع به‌روز، آموزش‌ها و کدهای نمونه، به ویکی همراه کتاب سر بزنید.</p>
+  </div>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch07-05-p100.png" alt="معماری seq2seq مجهز به مکانیزم attention" />
+    <figcaption><span class="fig-label">شکل ۵:</span> یک معماری <bdi dir="ltr" lang="en" class="en">seq2seq</bdi> مجهز به <bdi dir="ltr" lang="en" class="en">attention</bdi>.</figcaption>
+  </figure>
+
+  <h2 class="section-title"><span class="section-num">7.8</span> یادگیری فعال (<bdi dir="ltr" lang="en" class="en">Active Learning</bdi>)</h2>
+
+  <p><strong>یادگیری فعال</strong> (<bdi dir="ltr" lang="en" class="en">active learning</bdi>) یکی از رویکردهای جالب در یادگیری با نظارت است و معمولاً وقتی به کار می‌رود که تهیه کردن نمونه‌های برچسب‌دار گران و پرهزینه است. این اتفاق در حوزه‌های پزشکی و مالی خیلی می‌افتد، جایی که برای برچسب زدن به داده‌های بیماران یا مشتریان ممکن است نظر یک متخصص لازم باشد. ایده‌اش این است که یادگیری را با تعداد نسبتاً کمی نمونه‌ی برچسب‌دار و تعداد زیادی نمونه‌ی بدون برچسب آغاز کنیم و سپس <em>فقط</em> به آن نمونه‌هایی برچسب بزنیم که بیشترین کمک را به بالا رفتن کیفیت مدل می‌کنند.</p>
+
+  <p>راهبردهای مختلفی برای یادگیری فعال وجود دارد. اینجا فقط دو مورد را بررسی می‌کنیم:</p>
+
+  <ol class="book-list">
+    <li>مبتنی بر چگالی داده و عدم قطعیت (<bdi dir="ltr" lang="en" class="en">data density and uncertainty based</bdi>)، و</li>
+    <li>مبتنی بر بردار پشتیبان (<bdi dir="ltr" lang="en" class="en">support vector-based</bdi>).</li>
+  </ol>
+
+  <p>در راهبرد اول، مدل فعلیِ <span class="math-inline" dir="ltr">\(f\)</span> را (که با نمونه‌های برچسب‌دار موجود آموزش دیده) روی همه‌ی نمونه‌های بدون برچسب باقی‌مانده — یا برای صرفه‌جویی در زمان محاسبه، روی یک نمونه‌ی تصادفی از آن‌ها — اجرا می‌کنیم. برای هر نمونه‌ی بدون برچسب <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، یک امتیاز اهمیت به شکل <span class="math-inline" dir="ltr">\(\mathit{density}(\mathbf{x}) \cdot \mathit{uncertainty}_f(\mathbf{x})\)</span> حساب می‌شود. چگالی (<bdi dir="ltr" lang="en" class="en">density</bdi>) نشان می‌دهد در همسایگی نزدیکِ <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> چند نمونه‌ی دیگر قرار دارد و عدم قطعیت (<bdi dir="ltr" lang="en" class="en">uncertainty</bdi>) نشان می‌دهد مدل <span class="math-inline" dir="ltr">\(f\)</span> در پیش‌بینی برچسب <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> چقدر مردد است. در طبقه‌بندی دودویی با تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi>، هرچه امتیاز پیش‌بینی به ۰.۵ نزدیک‌تر باشد، عدم قطعیت بیشتر است. در <bdi dir="ltr" lang="en" class="en">SVM</bdi> هم هرچه نمونه به مرز تصمیم نزدیک‌تر باشد، پیش‌بینی نامطمئن‌تر است.</p>
+
+  <p>در طبقه‌بندی چندکلاسه، می‌توان از <em>آنتروپی</em> (<bdi dir="ltr" lang="en" class="en">entropy</bdi>) به‌عنوان معیاری رایج برای عدم قطعیت استفاده کرد:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{H}_f(\mathbf{x}) = -\sum_{c=1}^{C} \Pr(y^{(c)}; f(\mathbf{x})) \ln \Pr(y^{(c)}; f(\mathbf{x})), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\Pr(y^{(c)}; f(\mathbf{x}))\)</span> امتیاز احتمالی است که مدل <span class="math-inline" dir="ltr">\(f\)</span> هنگام طبقه‌بندی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> به کلاس <span class="math-inline" dir="ltr">\(y^{(c)}\)</span> اختصاص می‌دهد. می‌بینید که اگر به ازای هر <span class="math-inline" dir="ltr">\(y^{(c)}\)</span> داشته باشیم <span class="math-inline" dir="ltr">\(f(y^{(c)}) = \frac{1}{C}\)</span>، آن‌وقت مدل بیشترین عدم قطعیت را دارد و آنتروپی در بیشینه‌ی خود یعنی ۱ قرار می‌گیرد؛ از طرف دیگر، اگر برای یکی از کلاس‌ها <span class="math-inline" dir="ltr">\(f(y^{(c)}) = 1\)</span> باشد، مدل درباره‌ی آن کلاس کاملاً مطمئن است و آنتروپی در کمینه‌ی خود یعنی ۰ است. (یادداشت مترجم: با لگاریتم طبیعی <span class="math-inline" dir="ltr">\(\ln\)</span>، مقدار بیشینه‌ی آنتروپی در حالت احتمال‌های یکنواخت <span class="math-inline" dir="ltr">\(\frac{1}{C}\)</span> برابر با <span class="math-inline" dir="ltr">\(\ln C\)</span> است، نه ۱؛ تنها اگر مبنای لگاریتم ۲ باشد و <span class="math-inline" dir="ltr">\(C = 2\)</span> باشد بیشینه‌ی آنتروپی دقیقاً برابر ۱ می‌شود.)</p>
+
+  <p>چگالی برای نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را می‌توان با میانگین گرفتن از فاصله‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> تا هر یک از <span class="math-inline" dir="ltr">\(k\)</span> همسایه‌ی نزدیکش به دست آورد (که <span class="math-inline" dir="ltr">\(k\)</span> یک ابَرپارامتر است). (یادداشت مترجم: دقت کنید هرچه میانگین فاصله تا <span class="math-inline" dir="ltr">\(k\)</span> همسایه‌ی نزدیک <em>کمتر</em> باشد، چگالی پیرامون <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> <em>بیشتر</em> است؛ بنابراین در عمل چگالی با عکسِ این میانگین فاصله متناسب است، تا نمونه‌های پرتِ منزوی امتیاز بالایی نگیرند.)</p>
+
+  <p>وقتی امتیاز اهمیت تمام نمونه‌های بدون برچسب را محاسبه کردیم، نمونه‌ای را که بیشترین امتیاز اهمیت را دارد برمی‌داریم و از متخصص می‌خواهیم برچسبش را مشخص کند. سپس این نمونه‌ی جدیدِ برچسب‌دار را به مجموعه‌ی آموزش اضافه می‌کنیم، مدل را از نو می‌سازیم و همین روند را تا برقرار شدن یک معیار توقف ادامه می‌دهیم. معیار توقف می‌تواند از قبل تعیین شده باشد (مثلاً سقف تعداد درخواست از متخصص بر اساس بودجه‌ی موجود) یا به این بستگی داشته باشد که مدل طبق یک معیار ارزیابی به چه کیفیتی برسد.</p>
+
+  <p>راهبرد یادگیری فعال مبتنی بر بردار پشتیبان این‌گونه است که با داده‌های برچسب‌دار یک مدل <bdi dir="ltr" lang="en" class="en">SVM</bdi> می‌سازیم و سپس از متخصص می‌خواهیم نمونه‌ی بدون برچسبی را که به ابرصفحه‌ی جداکننده‌ی دو کلاس <em>از همه نزدیک‌تر</em> است برچسب بزند. ایده‌اش این است که اگر نمونه‌ای نزدیک‌ترین نقطه به ابرصفحه باشد، بیشترین عدم قطعیت را دارد و برچسب زدن به آن بیشترین کمک را به محدود کردن جاهای ممکنی می‌کند که ابرصفحه‌ی واقعی (همان که دنبالش هستیم) می‌تواند در آن‌ها قرار بگیرد.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p101.png" alt="کد QR مطالعه‌ی بیشتر درباره‌ی یادگیری فعال" />
+    <p class="qr-caption">بعضی از راهبردهای یادگیری فعال می‌توانند هزینه‌ی سؤال پرسیدن از متخصص برای گرفتن برچسب را هم در نظر بگیرند و بعضی دیگر اصلاً یاد می‌گیرند چه زمانی نظر متخصص را بپرسند. راهبرد «پرس‌وجو از کمیته» (<bdi dir="ltr" lang="en" class="en">query by committee</bdi>) هم این‌طور عمل می‌کند که چند مدل با روش‌های گوناگون آموزش می‌دهد و از متخصص می‌خواهد نمونه‌ای را برچسب بزند که این مدل‌ها روی آن بیشترین اختلاف نظر را دارند. برخی راهبردها هم سعی می‌کنند نمونه‌هایی را برای برچسب‌گذاری انتخاب کنند که بیشترین کاهش را در واریانس یا بایاس مدل ایجاد کنند.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">7.9</span> یادگیری نیمه‌نظارت‌شده</h2>
+
+  <p>در <strong>یادگیری نیمه‌نظارت‌شده</strong> (<bdi dir="ltr" lang="en" class="en">semi-supervised learning</bdi> یا <bdi dir="ltr" lang="en" class="en">SSL</bdi>) هم فقط بخش کوچکی از دیتاست برچسب دارد و بیشتر نمونه‌های باقی‌مانده بدون برچسب‌اند. هدف ما این است که بدون درخواست برچسب اضافی از متخصص، از همین انبوه نمونه‌های بدون برچسب برای بهبود عملکرد مدل بهره ببریم.</p>
+
+  <p>در طول تاریخ تلاش‌های متعددی برای حل این مسئله شده است، اما هیچ‌کدام را نمی‌توان روشی کاملاً جاافتاده و پرکاربرد دانست که همه روی آن اتفاق نظر داشته باشند. برای مثال، یکی از روش‌های پرارجاع در <bdi dir="ltr" lang="en" class="en">SSL</bdi>، روش «خودآموزی» (<bdi dir="ltr" lang="en" class="en">self-learning</bdi>) است. در خودآموزی، اول با نمونه‌های برچسب‌دار یک مدل اولیه می‌سازیم. سپس مدل را روی همه‌ی نمونه‌های بدون برچسب اجرا می‌کنیم و با خود مدل به آن‌ها برچسب می‌زنیم. اگر امتیاز اطمینان پیش‌بینی برای یک نمونه‌ی بدون برچسبِ <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> بالاتر از یک آستانه‌ی تجربی بود، آن نمونه‌ی برچسب‌خورده را به مجموعه‌ی آموزش می‌افزاییم، مدل را دوباره آموزش می‌دهیم و این کار را تا رسیدن به یک معیار توقف ادامه می‌دهیم؛ مثلاً تا وقتی که دقت مدل در <span class="math-inline" dir="ltr">\(m\)</span> تکرار متوالی دیگر بهتر نشود.</p>
+
+  <p>روش بالا می‌تواند مدل را نسبت به حالتی که فقط از داده‌های برچسب‌دار اولیه استفاده می‌کنیم کمی بهتر کند، اما جهش عملکرد معمولاً خیلی چشمگیر نیست. تازه در عمل حتی ممکن است کیفیت مدل افت هم بکند! این موضوع به ویژگی‌های توزیع آماری‌ای بستگی دارد که داده‌ها از آن آمده‌اند و ما معمولاً از آن بی‌خبریم.</p>
+
+  <p>در مقابل، پیشرفت‌های اخیر در یادگیری شبکه‌های عصبی نتایج شگفت‌انگیزی به همراه داشته است. مثلاً نشان داده شده که روی برخی دیتاست‌ها، از جمله <bdi dir="ltr" lang="en" class="en">MNIST</bdi> (یک آزمون معیار پرتکرار در بینایی کامپیوتر شامل تصاویر برچسب‌دار ارقام دست‌نویس ۰ تا ۹)، مدلی که به شیوه‌ی نیمه‌نظارت‌شده آموزش می‌بیند تنها با ۱۰ نمونه‌ی برچسب‌دار از هر کلاس (جمعاً ۱۰۰ نمونه‌ی برچسب‌دار) عملکردی تقریباً بی‌نقص به دست می‌آورد! برای مقایسه بدانید که کل <bdi dir="ltr" lang="en" class="en">MNIST</bdi> شامل ۷۰ هزار نمونه‌ی برچسب‌دار است (۶۰ هزار برای آموزش و ۱۰ هزار برای تست). معماری شبکه‌ی عصبی‌ای که به چنین نتیجه‌ی خیره‌کننده‌ای رسید <strong>شبکه‌ی نردبانی</strong> (<bdi dir="ltr" lang="en" class="en">ladder network</bdi>) نام دارد. برای فهمیدن شبکه‌ی نردبانی، اول باید بدانید <strong><bdi dir="ltr" lang="en" class="en">autoencoder</bdi></strong> (خودرمزگذار) چیست.</p>
+
+  <p>یک <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> شبکه‌ی عصبی پیش‌خوری با معماری انکودر–دیکودر است که آموزش می‌بیند ورودی خودش را بازسازی کند. پس هر نمونه‌ی آموزشی یک جفت <span class="math-inline" dir="ltr">\((\mathbf{x}, \mathbf{x})\)</span> است و می‌خواهیم خروجی <span class="math-inline" dir="ltr">\(\hat{\mathbf{x}}\)</span> از مدل <span class="math-inline" dir="ltr">\(f(\mathbf{x})\)</span> تا حد ممکن شبیه به ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> باشد.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch07-06-p102.png" alt="نمودار معماری یک autoencoder با انکودر، لایه‌ی گلوگاه embedding و دیکودر" />
+    <figcaption><span class="fig-label">شکل ۶:</span> معماری <bdi dir="ltr" lang="en" class="en">autoencoder</bdi>.</figcaption>
+  </figure>
+
+  <p>نکته‌ی مهم اینجاست که شبکه‌ی <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> ظاهری شبیه ساعت شنی دارد؛ در میانه‌ی آن یک <strong>لایه‌ی گلوگاه</strong> (<bdi dir="ltr" lang="en" class="en">bottleneck layer</bdi>) قرار دارد که <bdi dir="ltr" lang="en" class="en">embedding</bdi> بردار ورودی <span class="math-inline" dir="ltr">\(D\)</span>بُعدی را در خود نگه می‌دارد و تعداد واحدهای این لایه معمولاً بسیار کمتر از <span class="math-inline" dir="ltr">\(D\)</span> است. هدف دیکودر این است که بردار ویژگی ورودی را از روی همین <bdi dir="ltr" lang="en" class="en">embedding</bdi> بازسازی کند. از نظر تئوری، برای رمزگذاری موفق تصاویر <bdi dir="ltr" lang="en" class="en">MNIST</bdi> کافی است تنها ۱۰ واحد در لایه‌ی گلوگاه داشته باشیم. در یک <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> معمولی (که طرح کلی آن در شکل ۶ کشیده شده)، تابع هزینه معمولاً یا میانگین خطای مربع است (وقتی ویژگی‌ها می‌توانند هر عددی باشند) یا منفیِ لگاریتم درست‌نمایی (وقتی ویژگی‌ها دودویی‌اند و واحدهای آخرین لایه‌ی دیکودر تابع فعال‌سازی <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> دارند). اگر تابع هزینه میانگین خطای مربع باشد، رابطه‌اش این است:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \frac{1}{N} \sum_{i=1}^{N} \|\mathbf{x}_i - f(\mathbf{x}_i)\|^2, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\|\mathbf{x}_i - f(\mathbf{x}_i)\|\)</span> فاصله‌ی اقلیدسی میان دو بردار است.</p>
+
+  <p>یک <strong><bdi dir="ltr" lang="en" class="en">autoencoder</bdi> نویزگیر</strong> (<bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi>) در نمونه‌ی آموزشی <span class="math-inline" dir="ltr">\((\mathbf{x}, \mathbf{x})\)</span>، بردار <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> سمت چپ را با اضافه کردن کمی اختلال تصادفی به ویژگی‌هایش «آلوده» می‌کند. اگر نمونه‌هایمان تصاویر سیاه‌وسفید (خاکستری) با پیکسل‌هایی در بازه‌ی ۰ تا ۱ باشند، معمولاً یک <strong>نویز گاوسی نرمال</strong> (<bdi dir="ltr" lang="en" class="en">normal Gaussian noise</bdi>) به هر ویژگی اضافه می‌شود. برای هر ویژگی <span class="math-inline" dir="ltr">\(j\)</span> از بردار ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، مقدار نویز <span class="math-inline" dir="ltr">\(n^{(j)}\)</span> از توزیع زیر نمونه‌برداری می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ n^{(j)} \sim \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(-\mu)^2}{2\sigma^2}\right), \]</div>
+  </div>
+
+  <p>که در آن نماد <span class="math-inline" dir="ltr">\(\sim\)</span> یعنی «نمونه‌برداری‌شده از»، <span class="math-inline" dir="ltr">\(\pi\)</span> ثابت ریاضی <span class="math-inline" dir="ltr">\(3.14159\ldots\)</span> است و <span class="math-inline" dir="ltr">\(\mu\)</span> یک ابَرپارامتر است که باید تنظیم شود. مقدار جدید و آلوده‌ی ویژگی <span class="math-inline" dir="ltr">\(x^{(j)}\)</span> هم برابر با <span class="math-inline" dir="ltr">\(x^{(j)} + n^{(j)}\)</span> خواهد بود. (یادداشت مترجم: در پیش‌نویس اصلی، متغیر <span class="math-inline" dir="ltr">\(n^{(j)}\)</span> در صورت کسر داخل نما جا افتاده است؛ شکل کامل تابع چگالی توزیع نرمال <span class="math-inline" dir="ltr">\(\frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(n^{(j)} - \mu)^2}{2\sigma^2}\right)\)</span> است که در آن علاوه‌بر میانگین <span class="math-inline" dir="ltr">\(\mu\)</span>، انحراف معیار <span class="math-inline" dir="ltr">\(\sigma\)</span> نیز ابَرپارامتری است که تنظیم می‌شود.)</p>
+
+  <p>شبکه‌ی نردبانی (<bdi dir="ltr" lang="en" class="en">ladder network</bdi>) نسخه‌ی ارتقایافته‌ی یک <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi> است. انکودر و دیکودر تعداد لایه‌های برابری دارند و لایه‌ی گلوگاه مستقیماً برای پیش‌بینی برچسب (با تابع فعال‌سازی <bdi dir="ltr" lang="en" class="en">softmax</bdi>) به کار می‌رود. این شبکه چند تابع هزینه دارد: به ازای هر لایه‌ی <span class="math-inline" dir="ltr">\(l\)</span> از انکودر و لایه‌ی متناظر <span class="math-inline" dir="ltr">\(l\)</span> از دیکودر، یک تابع هزینه به نام <span class="math-inline" dir="ltr">\(C_d^l\)</span> اختلاف میان خروجی‌های آن دو لایه را (با مربع فاصله‌ی اقلیدسی) جریمه می‌کند. هرگاه یک نمونه‌ی برچسب‌دار در طول آموزش استفاده شود، تابع هزینه‌ی دیگری به نام <span class="math-inline" dir="ltr">\(C_c\)</span> خطای پیش‌بینی برچسب را جریمه می‌کند (که همان منفیِ لگاریتم درست‌نمایی است). تابع هزینه‌ی ترکیبی <span class="math-inline" dir="ltr">\(C_c + \sum_{l=1}^{L} \lambda_l C_d^l\)</span> (میانگین‌گیری‌شده روی تمام نمونه‌های <bdi dir="ltr" lang="en" class="en">batch</bdi>) با گرادیان کاهشی تصادفی و پس‌انتشار خطا بهینه‌سازی می‌شود. ابَرپارامترهای <span class="math-inline" dir="ltr">\(\lambda_l\)</span> برای هر لایه‌ی <span class="math-inline" dir="ltr">\(l\)</span>، تعادل بین هزینه‌ی طبقه‌بندی و هزینه‌ی رمزگذاری–رمزگشایی را تعیین می‌کنند.</p>
+
+  <p>در شبکه‌ی نردبانی، در طول آموزش نه‌فقط ورودی بلکه خروجی هر لایه‌ی انکودر هم با نویز آلوده می‌شود. اما وقتی مدل آموزش‌دیده را برای پیش‌بینی برچسب روی یک ورودی جدید <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> اجرا می‌کنیم، دیگر ورودی را آلوده به نویز نمی‌کنیم.</p>
+
+  <p>روش‌های دیگری هم برای یادگیری نیمه‌نظارت‌شده وجود دارند که ربطی به شبکه‌های عصبی ندارند. یکی از آن‌ها می‌گوید با داده‌های برچسب‌دار مدلی بسازیم و سپس نمونه‌های برچسب‌دار و بدون برچسب را با هم به کمک هر الگوریتم خوشه‌بندی دلخواه خوشه‌بندی کنیم (چندتا از این الگوریتم‌ها را در فصل ۹ بررسی می‌کنیم).</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p104.png" alt="کد QR مطالعه‌ی بیشتر درباره‌ی S3VM و یادگیری نیمه‌نظارت‌شده" />
+    <p class="qr-caption">در آن روش، برای هر نمونه‌ی جدید، برچسب اکثریت خوشه‌ای را که نمونه به آن تعلق دارد به‌عنوان پیش‌بینی برمی‌گردانیم. یک تکنیک دیگر با نام <bdi dir="ltr" lang="en" class="en">S3VM</bdi> بر پایه‌ی <bdi dir="ltr" lang="en" class="en">SVM</bdi> است: به ازای هر برچسب‌گذاری ممکن برای نمونه‌های بدون برچسب یک مدل <bdi dir="ltr" lang="en" class="en">SVM</bdi> می‌سازیم و سپس مدلی را انتخاب می‌کنیم که بیشترین حاشیه را داشته باشد. مقاله‌ی اصلی <bdi dir="ltr" lang="en" class="en">S3VM</bdi> روشی را شرح می‌دهد که اجازه می‌دهد این مسئله را بدون نیاز به شمارش و امتحان کردن همه‌ی برچسب‌گذاری‌های ممکن حل کنیم.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">7.10</span> یادگیری تک‌نمونه‌ای (<bdi dir="ltr" lang="en" class="en">One-Shot Learning</bdi>)</h2>
+
+  <p>بدون اشاره به دو رویکرد مهم دیگر در یادگیری با نظارت، این فصل ناقص می‌ماند. اولی <strong>یادگیری تک‌نمونه‌ای</strong> (<bdi dir="ltr" lang="en" class="en">one-shot learning</bdi>) است. در یادگیری تک‌نمونه‌ای — که کاربرد رایجش تشخیص چهره است — می‌خواهیم مدلی بسازیم که بتواند تشخیص دهد دو عکس متعلق به یک نفر، واقعاً همان یک نفر را نشان می‌دهند؛ و اگر دو عکس از دو آدم متفاوت جلویش گذاشتیم، متوجه شود این دو نفر یکی نیستند.</p>
+
+  <p>یکی از راه‌های ساخت چنین مدلی، آموزش یک <strong>شبکه‌ی عصبی سیامی</strong> (<bdi dir="ltr" lang="en" class="en">siamese neural network</bdi> یا <bdi dir="ltr" lang="en" class="en">SNN</bdi>) است. یک <bdi dir="ltr" lang="en" class="en">SNN</bdi> را می‌توان با هر نوع شبکه‌ی عصبی پیاده‌سازی کرد؛ <bdi dir="ltr" lang="en" class="en">CNN</bdi>، <bdi dir="ltr" lang="en" class="en">RNN</bdi> یا <bdi dir="ltr" lang="en" class="en">MLP</bdi>. چیزی که مهم است، <em>نحوه‌ی آموزش دادن</em> شبکه است.</p>
+
+  <p>برای آموزش یک <bdi dir="ltr" lang="en" class="en">SNN</bdi> از تابع <strong>خطای سه‌گانه</strong> (<bdi dir="ltr" lang="en" class="en">triplet loss</bdi>) استفاده می‌کنیم. مثلاً فرض کنید سه تصویر چهره داریم: تصویر <span class="math-inline" dir="ltr">\(A\)</span> (مرجع یا <bdi dir="ltr" lang="en" class="en">anchor</bdi>)، تصویر <span class="math-inline" dir="ltr">\(P\)</span> (مثبت یا <bdi dir="ltr" lang="en" class="en">positive</bdi>) و تصویر <span class="math-inline" dir="ltr">\(N\)</span> (منفی یا <bdi dir="ltr" lang="en" class="en">negative</bdi>). عکس‌های <span class="math-inline" dir="ltr">\(A\)</span> و <span class="math-inline" dir="ltr">\(P\)</span> دو عکس متفاوت از یک نفرند و <span class="math-inline" dir="ltr">\(N\)</span> عکس شخص دیگری است. حالا هر نمونه‌ی آموزشی <span class="math-inline" dir="ltr">\(i\)</span> یک سه‌تاییِ <span class="math-inline" dir="ltr">\((A_i, P_i, N_i)\)</span> است.</p>
+
+  <p>فرض کنید یک مدل شبکه‌ی عصبی <span class="math-inline" dir="ltr">\(f\)</span> داریم که تصویر یک چهره را می‌گیرد و یک <bdi dir="ltr" lang="en" class="en">embedding</bdi> از آن تصویر خروجی می‌دهد. خطای سه‌گانه (<bdi dir="ltr" lang="en" class="en">triplet loss</bdi>) برای یک نمونه این‌طور تعریف می‌شود:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \max(\|f(A_i) - f(P_i)\|^2 - \|f(A_i) - f(N_i)\|^2 + \alpha, 0). \]</div>
+    <div class="eq-num">(3)</div>
+  </div>
+
+  <p>و تابع هزینه هم برابر با میانگین خطای سه‌گانه روی همه‌ی نمونه‌هاست:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \frac{1}{N} \sum_{i=1}^{N} \max(\|f(A_i) - f(P_i)\|^2 - \|f(A_i) - f(N_i)\|^2 + \alpha, 0), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\alpha\)</span> یک ابَرپارامتر مثبت است. از نظر شهودی، وقتی شبکه‌ی عصبی برای دو عکس <span class="math-inline" dir="ltr">\(A_i\)</span> و <span class="math-inline" dir="ltr">\(P_i\)</span> بردارهای <bdi dir="ltr" lang="en" class="en">embedding</bdi> شبیه به هم بسازد، مقدار <span class="math-inline" dir="ltr">\(\|f(A_i) - f(P_i)\|^2\)</span> کوچک است؛ و وقتی برای دو آدم مختلف <bdi dir="ltr" lang="en" class="en">embedding</bdi>های متفاوتی تولید کند، <span class="math-inline" dir="ltr">\(\|f(A_i) - f(N_i)\|^2\)</span> بزرگ می‌شود. اگر مدل آن‌طور که می‌خواهیم کار کند، عبارت <span class="math-inline" dir="ltr">\(m = \|f(A_i) - f(P_i)\|^2 - \|f(A_i) - f(N_i)\|^2\)</span> همیشه منفی خواهد بود، چون عدد بزرگی را از یک عدد کوچک کم می‌کنیم. هرچه مقدار <span class="math-inline" dir="ltr">\(\alpha\)</span> را بالاتر بگذاریم، مدل را وادار می‌کنیم <span class="math-inline" dir="ltr">\(m\)</span> را حتی کوچک‌تر (منفی‌تر) کند تا مطمئن شویم شبکه با یک حاشیه‌ی (<bdi dir="ltr" lang="en" class="en">margin</bdi>) خوب یاد گرفته دو چهره‌ی یکسان و دو چهره‌ی متفاوت را از هم تشخیص دهد. اگر <span class="math-inline" dir="ltr">\(m\)</span> به‌اندازه‌ی کافی کوچک نباشد، به خاطر وجود <span class="math-inline" dir="ltr">\(\alpha\)</span> هزینه مثبت می‌شود و پارامترهای مدل در پس‌انتشار خطا اصلاح می‌شوند.</p>
+
+  <p>به‌جای انتخاب تصادفی تصویر برای <span class="math-inline" dir="ltr">\(N\)</span>، روش بهتر برای ساخت سه‌تایی‌های آموزشی این است که بعد از چند <bdi dir="ltr" lang="en" class="en">epoch</bdi> یادگیری، با کمک مدل فعلی نامزدهایی برای <span class="math-inline" dir="ltr">\(N\)</span> پیدا کنیم که از نظر مدل به <span class="math-inline" dir="ltr">\(A\)</span> و <span class="math-inline" dir="ltr">\(P\)</span> شبیه به نظر می‌رسند. استفاده از نمونه‌های تصادفی برای <span class="math-inline" dir="ltr">\(N\)</span> سرعت آموزش را به‌شدت پایین می‌آورد، چون شبکه‌ی عصبی تفاوت بین عکس‌های دو آدم تصادفی را خیلی راحت تشخیص می‌دهد؛ در نتیجه میانگین <bdi dir="ltr" lang="en" class="en">triplet loss</bdi> بیشتر وقت‌ها کم است و پارامترها به‌سرعت کافی به‌روزرسانی نمی‌شوند.</p>
+
+  <p>برای ساختن یک <bdi dir="ltr" lang="en" class="en">SNN</bdi>، اول معماری شبکه‌ی عصبی را انتخاب می‌کنیم؛ مثلاً وقتی ورودی‌ها تصویرند، انتخاب رایج <bdi dir="ltr" lang="en" class="en">CNN</bdi> است. سپس برای یک نمونه، جهت محاسبه‌ی <bdi dir="ltr" lang="en" class="en">triplet loss</bdi> مدل را پشت سر هم روی <span class="math-inline" dir="ltr">\(A\)</span>، بعد <span class="math-inline" dir="ltr">\(P\)</span> و بعد <span class="math-inline" dir="ltr">\(N\)</span> اعمال می‌کنیم و خطای آن نمونه را با معادله‌ی ۳ حساب می‌کنیم. همین کار را برای همه‌ی سه‌تایی‌های داخل <bdi dir="ltr" lang="en" class="en">batch</bdi> تکرار می‌کنیم، هزینه را به دست می‌آوریم و گرادیان کاهشی با پس‌انتشار خطا، آن را در شبکه پخش می‌کند تا پارامترها به‌روز شوند.</p>
+
+  <p>یک تصور غلط رایج وجود دارد که می‌گوید در یادگیری تک‌نمونه‌ای فقط به یک نمونه از هر شخص برای آموزش نیاز داریم. در عمل برای اینکه مدل شناسایی چهره دقیق شود، به خیلی بیشتر از یک عکس از هر شخص نیاز داریم. دلیل نام‌گذاری «تک‌نمونه‌ای»، پرکاربردترین استفاده از این مدل است: احراز هویت با چهره. مثلاً چنین مدلی می‌تواند برای باز کردن قفل گوشی شما به کار برود. اگر مدلتان خوب باشد، کافی است <em>یک عکس</em> از خودتان روی گوشی ذخیره داشته باشید تا هم شما را بشناسد و هم تشخیص دهد که شخص دیگری غیر از شما، خود شما نیست. بعد از ساخته شدن مدل، برای اینکه بفهمیم دو عکس <span class="math-inline" dir="ltr">\(A\)</span> و <span class="math-inline" dir="ltr">\(\hat{A}\)</span> متعلق به یک نفرند یا نه، بررسی می‌کنیم آیا <span class="math-inline" dir="ltr">\(\|f(A) - f(\hat{A})\|^2\)</span> از یک آستانه‌ی مشخص <span class="math-inline" dir="ltr">\(\tau\)</span> کمتر است یا نه؛ <span class="math-inline" dir="ltr">\(\tau\)</span> نیز ابَرپارامتر دیگری از مدل است.</p>
+
+  <h2 class="section-title"><span class="section-num">7.11</span> یادگیری بدون نمونه (<bdi dir="ltr" lang="en" class="en">Zero-Shot Learning</bdi>)</h2>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch07-p105.png" alt="کد QR مطالعه‌ی بیشتر درباره‌ی یادگیری بدون نمونه" />
+    <p class="qr-caption">این فصل را با <strong>یادگیری بدون نمونه</strong> (<bdi dir="ltr" lang="en" class="en">zero-shot learning</bdi>) به پایان می‌رسانیم. این روش حوزه‌ی پژوهشی نسبتاً تازه‌ای است، بنابراین هنوز الگوریتم‌هایی ندارد که کاربرد عملی چشمگیرشان به اثبات رسیده باشد. پس اینجا فقط ایده‌ی پایه‌ای را مرور می‌کنم و جزئیات الگوریتم‌های مختلف را برای مطالعه‌ی بیشتر می‌گذارم. در یادگیری بدون نمونه (<bdi dir="ltr" lang="en" class="en">ZSL</bdi>) می‌خواهیم مدلی آموزش دهیم که به اشیا برچسب بزند؛ رایج‌ترین کاربردش هم برچسب زدن به تصاویر است.</p>
+  </div>
+
+  <p>اما نکته اینجاست: می‌خواهیم مدل بتواند برچسب‌هایی را پیش‌بینی کند که <em>اصلاً در داده‌های آموزشی نبوده‌اند</em>! آخر چنین چیزی چطور ممکن است؟</p>
+
+  <p>ترفندش این است که از <bdi dir="ltr" lang="en" class="en">embedding</bdi> نه‌تنها برای نمایش ورودی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، بلکه برای نمایش خروجی <span class="math-inline" dir="ltr">\(y\)</span> هم استفاده کنیم. تصور کنید مدلی داریم که برای هر کلمه‌ی انگلیسی یک بردار <bdi dir="ltr" lang="en" class="en">embedding</bdi> با این ویژگی تولید می‌کند: اگر معنای کلمه‌ی <span class="math-inline" dir="ltr">\(y_i\)</span> شبیه معنای کلمه‌ی <span class="math-inline" dir="ltr">\(y_k\)</span> باشد، بردارهای <bdi dir="ltr" lang="en" class="en">embedding</bdi> این دو کلمه هم به هم شبیه‌اند. مثلاً اگر <span class="math-inline" dir="ltr">\(y_i\)</span> کلمه‌ی «پاریس» (<bdi dir="ltr" lang="en" class="en">Paris</bdi>) و <span class="math-inline" dir="ltr">\(y_k\)</span> کلمه‌ی «رُم» (<bdi dir="ltr" lang="en" class="en">Rome</bdi>) باشد، <bdi dir="ltr" lang="en" class="en">embedding</bdi>هایشان شبیه هم‌اند؛ اما اگر <span class="math-inline" dir="ltr">\(y_k\)</span> کلمه‌ی «سیب‌زمینی» (<bdi dir="ltr" lang="en" class="en">potato</bdi>) باشد، <bdi dir="ltr" lang="en" class="en">embedding</bdi>هایشان خیلی متفاوت خواهد بود. به چنین بردارهایی «<bdi dir="ltr" lang="en" class="en">word embedding</bdi>» می‌گویند و معمولاً با معیار شباهت کسینوسی (<bdi dir="ltr" lang="en" class="en">cosine similarity</bdi>) مقایسه می‌شوند.<sup class="fn-ref" data-fn="ch7-1">۱</sup></p>
+  <aside class="footnote" id="ch7-1" data-fn-label="۱">در فصل ۱۰ نشان خواهم داد که چطور <bdi dir="ltr" lang="en" class="en">word embedding</bdi>ها را از داده یاد بگیریم.</aside>
+
+  <p>این <bdi dir="ltr" lang="en" class="en">word embedding</bdi>ها طوری‌اند که هر بُعدشان نماینده‌ی یک ویژگی معنایی مشخص از کلمه است. مثلاً اگر <bdi dir="ltr" lang="en" class="en">word embedding</bdi> ما چهار بُعد داشته باشد (در عمل خیلی بزرگ‌ترند، بین ۵۰ تا ۳۰۰ بُعد)، این چهار بُعد می‌توانند نماینده‌ی ویژگی‌های معنایی‌ای مثل «جانور بودن»، «انتزاعی بودن»، «ترش بودن» و «زرد بودن» باشند (بله، خنده‌دار به نظر می‌رسد، اما فقط یک مثال است!). این‌طوری کلمه‌ی <bdi dir="ltr" lang="en" class="en">bee</bdi> (زنبور) برداری مثل <span class="math-inline" dir="ltr">\([1, 0, 0, 1]\)</span> دارد، کلمه‌ی <bdi dir="ltr" lang="en" class="en">yellow</bdi> (زرد) برداری مثل <span class="math-inline" dir="ltr">\([0, 1, 0, 1]\)</span> و کلمه‌ی <bdi dir="ltr" lang="en" class="en">unicorn</bdi> (تک‌شاخ) برداری مثل <span class="math-inline" dir="ltr">\([1, 1, 0, 0]\)</span>. مقدارهای هر <bdi dir="ltr" lang="en" class="en">embedding</bdi> با یک فرایند آموزشی خاص روی یک پیکره‌ی متنی بسیار بزرگ به دست می‌آیند.</p>
+
+  <p>حالا در مسئله‌ی طبقه‌بندی، می‌توانیم به ازای هر نمونه‌ی <span class="math-inline" dir="ltr">\(i\)</span> در مجموعه‌ی آموزش، به‌جای برچسب <span class="math-inline" dir="ltr">\(y_i\)</span>، <bdi dir="ltr" lang="en" class="en">word embedding</bdi> آن را بگذاریم و یک مدل چندبرچسبی آموزش دهیم که <bdi dir="ltr" lang="en" class="en">word embedding</bdi> پیش‌بینی کند. وقتی خواستیم برچسب یک نمونه‌ی جدید <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> را بگیریم، مدل <span class="math-inline" dir="ltr">\(f\)</span> را روی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> اجرا می‌کنیم، بردار <span class="math-inline" dir="ltr">\(\hat{\mathbf{y}}\)</span> را به دست می‌آوریم و سپس میان همه‌ی کلمات انگلیسی دنبال کلمه‌ای می‌گردیم که <bdi dir="ltr" lang="en" class="en">embedding</bdi> آن بر اساس شباهت کسینوسی، بیشترین شباهت را به <span class="math-inline" dir="ltr">\(\hat{\mathbf{y}}\)</span> داشته باشد.</p>
+
+  <p>چرا این ایده جواب می‌دهد؟ گورخر را در نظر بگیرید: سفید است، پستاندار است و راه‌راه است. دلقک‌ماهی را ببینید: نارنجی است، پستاندار نیست و راه‌راه است. حالا ببر را تصور کنید: نارنجی است، راه‌راه است و پستاندار است. اگر این سه ویژگی در <bdi dir="ltr" lang="en" class="en">word embedding</bdi>ها وجود داشته باشند، شبکه‌ی <bdi dir="ltr" lang="en" class="en">CNN</bdi> هم یاد می‌گیرد همین ویژگی‌ها را در تصاویر تشخیص دهد. حتی اگر برچسب <bdi dir="ltr" lang="en" class="en">tiger</bdi> (ببر) اصلاً در داده‌های آموزشی نبوده باشد، اما اشیای دیگری مثل گورخر و دلقک‌ماهی در آن بوده باشند، <bdi dir="ltr" lang="en" class="en">CNN</bdi> به احتمال زیاد مفهوم‌های «پستاندار بودن»، «نارنجی بودن» و «راه‌راه بودن» را یاد می‌گیرد تا برچسب آن‌ها را پیش‌بینی کند. آن‌وقت وقتی تصویر یک ببر را جلویش بگذاریم، این ویژگی‌ها درست از روی تصویر شناسایی می‌شوند و به احتمال فراوان نزدیک‌ترین <bdi dir="ltr" lang="en" class="en">word embedding</bdi> در فرهنگ لغت انگلیسی به <bdi dir="ltr" lang="en" class="en">embedding</bdi> پیش‌بینی‌شده، همان کلمه‌ی <bdi dir="ltr" lang="en" class="en">tiger</bdi> خواهد بود.</p>
+</article>
