@@ -1,0 +1,215 @@
+<article class="chapter" data-chapter="10" data-title="اشکال دیگر یادگیری" data-subtitle="Other Forms of Learning">
+  <h1 class="chapter-title"><span class="chapter-num">۱۰</span> اشکال دیگر یادگیری</h1>
+
+  <h2 class="section-title"><span class="section-num">10.1</span> یادگیری معیار فاصله</h2>
+
+  <p>پیش‌تر گفتم که پرکاربردترین معیارهای سنجش شباهت (یا عدم شباهت) بین دو بردار ویژگی، <strong>فاصله‌ی اقلیدسی</strong> (<bdi dir="ltr" lang="en" class="en">Euclidean distance</bdi>) و <strong>شباهت کسینوسی</strong> (<bdi dir="ltr" lang="en" class="en">cosine similarity</bdi>) هستند. انتخاب چنین معیارهایی منطقی به نظر می‌رسد، اما تا حدی سلیقه‌ای و قراردادی است — درست مثل انتخاب خطای مربع در رگرسیون خطی. اینکه یک معیار بسته به دیتاست ممکن است از معیار دیگری بهتر کار کند، خودش نشان می‌دهد که هیچ‌کدام از آن‌ها بی‌نقص نیستند.</p>
+
+  <p>شما می‌توانید معیار اختصاصی خودتان را بسازید تا روی دیتاست شما عملکرد بهتری داشته باشد، و بعد همین معیار را در هر الگوریتم یادگیری‌ای که به سنجش فاصله نیاز دارد — مثل <bdi dir="ltr" lang="en" class="en">k-means</bdi> یا <bdi dir="ltr" lang="en" class="en">kNN</bdi> — به کار ببرید. اما چطور می‌شود بدون امتحان کردن همه‌ی حالت‌های ممکن فهمید کدام معادله معیار خوبی از آب درمی‌آید؟ جواب ساده است: معیارتان را از روی داده آموزش دهید!</p>
+
+  <p>فرمول فاصله‌ی اقلیدسی بین دو بردار ویژگی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}'\)</span> را به خاطر بیاورید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ d(\mathbf{x}, \mathbf{x}') \stackrel{\text{def}}{=} \sqrt{(\mathbf{x} - \mathbf{x}')^2} = \sqrt{(\mathbf{x} - \mathbf{x}')(\mathbf{x} - \mathbf{x}')}. \]</div>
+  </div>
+
+  <p>می‌توانیم این معیار را کمی تغییر دهیم تا پارامترپذیر شود و سپس آن پارامترها را از داده یاد بگیریم. به این تغییر نگاه کنید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ d_{\mathbf{A}}(\mathbf{x}, \mathbf{x}') = \|\mathbf{x} - \mathbf{x}'\|_{\mathbf{A}} \stackrel{\text{def}}{=} \sqrt{(\mathbf{x} - \mathbf{x}')^\top \mathbf{A} (\mathbf{x} - \mathbf{x}')}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> یک ماتریس <span class="math-inline" dir="ltr">\(D \times D\)</span> است. فرض کنیم <span class="math-inline" dir="ltr">\(D = 3\)</span> باشد. اگر <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> را ماتریس همانی بگیریم،</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{A} \stackrel{\text{def}}{=} \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0 &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix}, \]</div>
+  </div>
+
+  <p>آن‌گاه <span class="math-inline" dir="ltr">\(d_{\mathbf{A}}\)</span> دقیقاً همان فاصله‌ی اقلیدسی می‌شود. اما اگر یک ماتریس قطری عمومی مثل زیر داشته باشیم،</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{A} \stackrel{\text{def}}{=} \begin{bmatrix} 2 &amp; 0 &amp; 0 \\ 0 &amp; 8 &amp; 0 \\ 0 &amp; 0 &amp; 1 \end{bmatrix}, \]</div>
+  </div>
+
+  <p>بُعدهای مختلف در محاسبه‌ی فاصله وزن و اهمیت متفاوتی پیدا می‌کنند (در مثال بالا، بُعد دوم مهم‌ترین نقش را در محاسبه‌ی معیار دارد). به‌طور کلی‌تر، یک تابع دو‌متغیره برای اینکه <strong>معیار فاصله</strong> (<bdi dir="ltr" lang="en" class="en">metric</bdi>) نامیده شود، باید سه شرط را برآورده کند:</p>
+
+  <ol>
+    <li>نامنفی بودن: <span class="math-inline" dir="ltr">\(d(\mathbf{x}, \mathbf{x}') \geq 0\)</span></li>
+    <li>نامساوی مثلثی: <span class="math-inline" dir="ltr">\(d(\mathbf{x}, \mathbf{z}) \leq d(\mathbf{x}, \mathbf{x}') + d(\mathbf{x}', \mathbf{z})\)</span> (در پیش‌نویس اصلی به‌سهو سمت چپ به‌صورت <span class="math-inline" dir="ltr">\(d(\mathbf{x}, \mathbf{x}')\)</span> تایپ شده است)</li>
+    <li>تقارن: <span class="math-inline" dir="ltr">\(d(\mathbf{x}, \mathbf{x}') = d(\mathbf{x}', \mathbf{x})\)</span></li>
+  </ol>
+
+  <p>برای اینکه دو شرط اول برقرار باشند، ماتریس <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> باید <em>نیمه‌معین مثبت</em> (<bdi dir="ltr" lang="en" class="en">positive semidefinite</bdi>) باشد. یک ماتریس نیمه‌معین مثبت را می‌توان تعمیم مفهوم «عدد حقیقی نامنفی» به ماتریس‌ها در نظر گرفت. هر ماتریس نیمه‌معین مثبت <span class="math-inline" dir="ltr">\(\mathbf{M}\)</span> در رابطه‌ی زیر صدق می‌کند:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbf{z}^\top \mathbf{M} \mathbf{z} \geq 0. \]</div>
+  </div>
+
+  <p>ویژگی بالا مستقیماً از تعریف ماتریس نیمه‌معین مثبت نتیجه می‌شود. اثبات اینکه نیمه‌معین مثبت بودن <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> باعث برقراری شرط دوم هم می‌شود، در وب‌سایت همراه کتاب قرار دارد.</p>
+
+  <p>برای برقراری شرط سوم نیز کافی است میانگین <span class="math-inline" dir="ltr">\((d(\mathbf{x}, \mathbf{x}') + d(\mathbf{x}', \mathbf{x}))/2\)</span> را در نظر بگیریم.</p>
+
+  <p>فرض کنید یک مجموعه‌ی بدون برچسب <span class="math-inline" dir="ltr">\(\mathcal{X} = \{\mathbf{x}_i\}_{i=1}^N\)</span> داریم. برای ساخت داده‌ی آموزشی در مسئله‌ی یادگیری معیار فاصله (<bdi dir="ltr" lang="en" class="en">metric learning</bdi>)، دو مجموعه را به‌صورت دستی می‌سازیم: مجموعه‌ی اول، <span class="math-inline" dir="ltr">\(\mathcal{S}\)</span>، شامل جفت‌نمونه‌های <span class="math-inline" dir="ltr">\((\mathbf{x}_i, \mathbf{x}_k)\)</span> است که به تشخیص ما به هم شبیه هستند؛ و مجموعه‌ی دوم، <span class="math-inline" dir="ltr">\(\mathcal{D}\)</span>، شامل جفت‌نمونه‌های <span class="math-inline" dir="ltr">\((\mathbf{x}_i, \mathbf{x}_k)\)</span> است که با هم شباهتی ندارند.</p>
+
+  <p>برای آموزش ماتریس پارامترهای <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> از روی داده، به‌دنبال یک ماتریس نیمه‌معین مثبت <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> هستیم که مسئله‌ی بهینه‌سازی زیر را حل کند (در پیش‌نویس اصلی درون نُرم‌ها به‌سهو <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}'\)</span> به‌جای <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}_k\)</span> نوشته شده است):</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \min_{\mathbf{A}} \sum_{(\mathbf{x}_i, \mathbf{x}_k) \in \mathcal{S}} \|\mathbf{x}_i - \mathbf{x}_k\|_{\mathbf{A}}^2 \quad \text{such that} \quad \sum_{(\mathbf{x}_i, \mathbf{x}_k) \in \mathcal{D}} \|\mathbf{x}_i - \mathbf{x}_k\|_{\mathbf{A}} \geq c, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\text{such that}\)</span> یعنی «به‌طوری که»، و <span class="math-inline" dir="ltr">\(c\)</span> یک ثابت مثبت است (می‌تواند هر عدد مثبتی باشد).</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch10-p138.png" alt="کد QR ویکی کتاب درباره یادگیری معیار فاصله" />
+    <p class="qr-caption">جواب این مسئله‌ی بهینه‌سازی با یک نسخه‌ی اصلاح‌شده از گرادیان کاهشی پیدا می‌شود؛ اصلاحی که تضمین می‌کند ماتریس <span class="math-inline" dir="ltr">\(\mathbf{A}\)</span> به‌دست‌آمده همچنان نیمه‌معین مثبت بماند. شرح دقیق الگوریتم را برای مطالعه‌ی بیشتر بیرون از چارچوب این کتاب می‌گذاریم. البته بد نیست بدانید روش‌های فراوان دیگری هم برای یادگیری معیار فاصله وجود دارد، از جمله روش‌های غیرخطی و مبتنی بر کرنل (<bdi dir="ltr" lang="en" class="en">kernel-based</bdi>). با این حال، همین روشی که در این کتاب معرفی شد برای بیشتر مسائل عملی نتیجه‌ی خیلی خوبی می‌دهد.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">10.2</span> یادگیری رتبه‌بندی</h2>
+
+  <p>موضوع <strong>یادگیری رتبه‌بندی</strong> (<bdi dir="ltr" lang="en" class="en">learning to rank</bdi>) یک مسئله‌ی یادگیری با نظارت است. یکی از رایج‌ترین کاربردهای آن، بهینه‌سازی نتایجی است که یک موتور جست‌وجو برای هر پرس‌وجو (<bdi dir="ltr" lang="en" class="en">query</bdi>) برمی‌گرداند. در بهینه‌سازی رتبه‌بندی نتایج جست‌وجو، هر نمونه‌ی برچسب‌دار <span class="math-inline" dir="ltr">\(\mathcal{X}_i\)</span> در مجموعه‌ی آموزشی به اندازه‌ی <span class="math-inline" dir="ltr">\(N\)</span>، مجموعه‌ای رتبه‌بندی‌شده از <span class="math-inline" dir="ltr">\(r_i\)</span> سند است (برچسب‌ها همان رتبه‌ی اسناد هستند). هر سند در این مجموعه با یک بردار ویژگی نمایش داده می‌شود. هدف یادگیری این است که یک تابع رتبه‌بندی <span class="math-inline" dir="ltr">\(f\)</span> پیدا کنیم که خروجی‌هایش برای رتبه‌بندی اسناد به کار بروند. یک تابع ایده‌آل <span class="math-inline" dir="ltr">\(f\)</span> باید برای هر نمونه‌ی آموزشی، مقادیری تولید کند که دقیقاً همان ترتیب و رتبه‌بندیِ ثبت‌شده در برچسب‌ها را به دست دهند.</p>
+
+  <p>هر نمونه <span class="math-inline" dir="ltr">\(\mathcal{X}_i\)</span> (برای <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span>) مجموعه‌ای از بردارهای ویژگی به همراه برچسب‌هایشان است: <span class="math-inline" dir="ltr">\(\mathcal{X}_i = \{(\mathbf{x}_{i,j}, y_{i,j})\}_{j=1}^{r_i}\)</span>. ویژگی‌های بردار <span class="math-inline" dir="ltr">\(\mathbf{x}_{i,j}\)</span> سند <span class="math-inline" dir="ltr">\(j = 1, \ldots, r_i\)</span> را توصیف می‌کنند. برای مثال، <span class="math-inline" dir="ltr">\(\mathbf{x}_{i,j}^{(1)}\)</span> می‌تواند میزان تازگی و به‌روز بودن سند را نشان دهد، <span class="math-inline" dir="ltr">\(\mathbf{x}_{i,j}^{(2)}\)</span> مشخص کند که آیا کلمات پرس‌وجو در عنوان سند آمده‌اند یا نه، <span class="math-inline" dir="ltr">\(\mathbf{x}_{i,j}^{(3)}\)</span> اندازه‌ی سند را نشان دهد و به همین ترتیب. برچسب <span class="math-inline" dir="ltr">\(y_{i,j}\)</span> می‌تواند خودِ رتبه (<span class="math-inline" dir="ltr">\(1, 2, \ldots, r_i\)</span>) یا یک امتیاز باشد؛ مثلاً هرچه امتیاز کمتر باشد، سند باید در رتبه‌ی بالاتری قرار بگیرد.</p>
+
+  <p>سه رویکرد اصلی برای حل این مسئله‌ی یادگیری وجود دارد: <em>نقطه‌محور</em> (<bdi dir="ltr" lang="en" class="en">pointwise</bdi>)، <em>جفت‌محور</em> (<bdi dir="ltr" lang="en" class="en">pairwise</bdi>) و <em>لیست‌محور</em> (<bdi dir="ltr" lang="en" class="en">listwise</bdi>).</p>
+
+  <p>رویکرد نقطه‌محور هر نمونه‌ی آموزشی را به چند نمونه‌ی مستقل تبدیل می‌کند: به ازای هر سند یک نمونه. به این ترتیب، مسئله به یک یادگیری با نظارت استاندارد — مثل رگرسیون یا رگرسیون لجستیک — تبدیل می‌شود. در هر نمونه‌ی <span class="math-inline" dir="ltr">\((\mathbf{x}, y)\)</span> از این مسئله، <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> بردار ویژگی یک سند است و <span class="math-inline" dir="ltr">\(y\)</span> یا همان امتیاز اصلی است (اگر <span class="math-inline" dir="ltr">\(y_{i,j}\)</span> امتیاز باشد) یا یک امتیاز مصنوعی که از روی رتبه ساخته شده (هرچه رتبه بالاتر، امتیاز مصنوعی کمتر). در این حالت می‌توانید از هر الگوریتم یادگیری با نظارتی استفاده کنید، ولی نتیجه معمولاً خیلی با ایده‌آل فاصله دارد. دلیل اصلی‌اش این است که به هر سند جداگانه و در انزوا نگاه می‌شود؛ در حالی که رتبه‌بندی اصلی (که در برچسب‌های <span class="math-inline" dir="ltr">\(y_{i,j}\)</span> داده‌ی آموزشی آمده) می‌تواند جایگاه کل مجموعه‌ی اسناد را با هم بهینه کرده باشد. برای نمونه، اگر در نتایج یک پرس‌وجو به یک صفحه‌ی ویکی‌پدیا رتبه‌ی بالایی داده‌ایم، احتمالاً دیگر نمی‌خواهیم به یک صفحه‌ی ویکی‌پدیای دیگر هم برای همان پرس‌وجو رتبه‌ی بالا بدهیم.</p>
+
+  <p>در رویکرد جفت‌محور نیز اسناد جدا از بقیه‌ی لیست بررسی می‌شوند، با این تفاوت که این بار هر بار یک <em>جفت</em> سند در نظر گرفته می‌شود. با داشتن جفت سند <span class="math-inline" dir="ltr">\((\mathbf{x}_i, \mathbf{x}_k)\)</span>، می‌خواهیم مدلی مانند <span class="math-inline" dir="ltr">\(f\)</span> بسازیم که اگر لازم است <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> بالاتر از <span class="math-inline" dir="ltr">\(\mathbf{x}_k\)</span> قرار بگیرد، عددی نزدیک به <span class="math-inline" dir="ltr">\(1\)</span> و در غیر این صورت عددی نزدیک به <span class="math-inline" dir="ltr">\(0\)</span> خروجی دهد. در زمان تست، پس از آموزش مدل، رتبه‌بندی نهایی برای یک نمونه‌ی بدون برچسب <span class="math-inline" dir="ltr">\(\mathcal{X}\)</span> از تجمیع پیش‌بینی‌های مدل روی همه‌ی جفت‌های اسناد موجود در <span class="math-inline" dir="ltr">\(\mathcal{X}\)</span> به دست می‌آید. این روش از رویکرد نقطه‌محور بهتر جواب می‌دهد، اما همچنان تا ایده‌آل فاصله دارد.</p>
+
+  <p>پیشرفته‌ترین الگوریتم‌های یادگیری رتبه‌بندی، مثل <strong><bdi dir="ltr" lang="en" class="en">LambdaMART</bdi></strong>، از رویکرد لیست‌محور پیروی می‌کنند. در رویکرد لیست‌محور تلاش می‌کنیم مدل را مستقیماً روی معیاری بهینه کنیم که کیفیت کل رتبه‌بندی را می‌سنجد. برای ارزیابی رتبه‌بندی نتایج موتور جست‌وجو معیارهای مختلفی وجود دارد، از جمله <bdi dir="ltr" lang="en" class="en">precision</bdi> و <bdi dir="ltr" lang="en" class="en">recall</bdi>. یکی از معیارهای محبوب که هر دوی آن‌ها را در یک عدد ترکیب می‌کند، <strong>میانگین دقت متوسط</strong> (<bdi dir="ltr" lang="en" class="en">mean average precision</bdi> یا <bdi dir="ltr" lang="en" class="en">MAP</bdi>) است.</p>
+
+  <p>برای تعریف <bdi dir="ltr" lang="en" class="en">MAP</bdi>، بیایید از چند داور انسانی (که گوگل آن‌ها را <em>رتبه‌دهنده</em> یا <bdi dir="ltr" lang="en" class="en">rankers</bdi> می‌نامد) بخواهیم نتایج جست‌وجوی یک پرس‌وجو را بررسی کنند و به هر نتیجه برچسب میزان ارتباط بدهند. این برچسب می‌تواند دودویی باشد (<span class="math-inline" dir="ltr">\(1\)</span> برای «مرتبط» و <span class="math-inline" dir="ltr">\(0\)</span> برای «نامرتبط») یا روی یک مقیاس عددی، مثلاً از ۱ تا ۵ تعریف شود که عدد بالاتر نشان‌دهنده‌ی ارتباط بیشتر با پرس‌وجو است. فرض کنیم داوران ما چنین برچسب‌گذاری‌ای را برای مجموعه‌ای از ۱۰۰ پرس‌وجو انجام داده‌اند. حالا می‌خواهیم مدل رتبه‌بندی‌مان را روی این مجموعه آزمایش کنیم. معیار <strong><bdi dir="ltr" lang="en" class="en">precision</bdi></strong> مدل ما برای یک پرس‌وجو برابر است با:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{precision} = \frac{|\{\text{relevant documents}\} \cap \{\text{retrieved documents}\}|}{|\{\text{retrieved documents}\}|}, \]</div>
+  </div>
+
+  <p>که در آن نماد <span class="math-inline" dir="ltr">\(|\cdot|\)</span> یعنی «تعداد اعضای مجموعه»، <bdi dir="ltr" lang="en" class="en">relevant documents</bdi> اسناد مرتبط و <bdi dir="ltr" lang="en" class="en">retrieved documents</bdi> اسناد بازیابی‌شده است. معیار <strong>دقت متوسط</strong> (<bdi dir="ltr" lang="en" class="en">average precision</bdi> یا <bdi dir="ltr" lang="en" class="en">AveP</bdi>) برای مجموعه‌ای رتبه‌بندی‌شده از اسناد که موتور جست‌وجو برای پرس‌وجوی <span class="math-inline" dir="ltr">\(q\)</span> برگردانده، این‌گونه تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{AveP}(q) = \frac{\sum_{k=1}^{n} (P(k) \times \mathrm{rel}(k))}{|\{\text{relevant documents}\}|}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(n\)</span> تعداد اسناد بازیابی‌شده است، <span class="math-inline" dir="ltr">\(P(k)\)</span> مقدار <bdi dir="ltr" lang="en" class="en">precision</bdi> محاسبه‌شده برای <span class="math-inline" dir="ltr">\(k\)</span> نتیجه‌ی اولِ مدل رتبه‌بندی ما است، و <span class="math-inline" dir="ltr">\(\mathrm{rel}(k)\)</span> یک تابع نشانگر (<bdi dir="ltr" lang="en" class="en">indicator function</bdi>) است که اگر سندِ قرارگرفته در رتبه‌ی <span class="math-inline" dir="ltr">\(k\)</span> به نظر داوران مرتبط باشد مقدار <span class="math-inline" dir="ltr">\(1\)</span> و در غیر این صورت <span class="math-inline" dir="ltr">\(0\)</span> می‌گیرد. در نهایت، معیار <bdi dir="ltr" lang="en" class="en">MAP</bdi> برای مجموعه‌ای از پرس‌وجوهای جست‌وجو به اندازه‌ی <span class="math-inline" dir="ltr">\(Q\)</span> این‌طور به دست می‌آید:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{MAP} = \frac{\sum_{q=1}^{Q} \mathrm{AveP}(q)}{Q}. \]</div>
+  </div>
+
+  <p>حالا برگردیم سراغ <bdi dir="ltr" lang="en" class="en">LambdaMART</bdi>. این الگوریتم یک پیاده‌سازی جفت‌محور دارد و برای آموزش تابع رتبه‌بندی <span class="math-inline" dir="ltr">\(h(\mathbf{x})\)</span> از <bdi dir="ltr" lang="en" class="en">gradient boosting</bdi> استفاده می‌کند. سپس مدل دودویی <span class="math-inline" dir="ltr">\(f(\mathbf{x}_i, \mathbf{x}_k)\)</span> که پیش‌بینی می‌کند آیا سند <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> باید رتبه‌ی بالاتری از سند <span class="math-inline" dir="ltr">\(\mathbf{x}_k\)</span> (برای همان پرس‌وجو) داشته باشد یا نه، از یک تابع <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> با ابَرپارامتر <span class="math-inline" dir="ltr">\(\alpha\)</span> ساخته می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f(\mathbf{x}_i, \mathbf{x}_k) \stackrel{\text{def}}{=} \frac{1}{1 + \exp((h(\mathbf{x}_i) - h(\mathbf{x}_k))\alpha)}. \]</div>
+  </div>
+
+  <p>باز هم مثل بیشتر مدل‌هایی که احتمال پیش‌بینی می‌کنند، تابع هزینه همان آنتروپی متقاطع (<bdi dir="ltr" lang="en" class="en">cross-entropy</bdi>) محاسبه‌شده با مدل <span class="math-inline" dir="ltr">\(f\)</span> است. در روش <bdi dir="ltr" lang="en" class="en">gradient boosting</bdi>، برای ساختن تابع <span class="math-inline" dir="ltr">\(h\)</span> و کمینه کردن هزینه، چندین درخت رگرسیون را با هم ترکیب می‌کنیم. یادتان هست که در <bdi dir="ltr" lang="en" class="en">gradient boosting</bdi> هر بار یک درخت تازه به مدل اضافه می‌کنیم تا خطای مدل فعلی روی داده‌های آموزشی را کاهش دهد. در مسئله‌ی طبقه‌بندی، مشتق تابع هزینه را حساب می‌کردیم و به‌جای برچسب واقعی نمونه‌های آموزشی از همین مشتق‌ها استفاده می‌کردیم. الگوریتم <bdi dir="ltr" lang="en" class="en">LambdaMART</bdi> هم تقریباً همین کار را می‌کند، با یک تفاوت کلیدی: به‌جای گرادیان واقعی، ترکیبی از گرادیان و یک ضریب دیگر را می‌گذارد که به معیار ارزیابی (مثل <bdi dir="ltr" lang="en" class="en">MAP</bdi>) وابسته است. این ضریب، گرادیان اصلی را طوری بزرگ‌تر یا کوچک‌تر می‌کند که مقدار معیار نهایی بهبود پیدا کند.</p>
+
+  <p>ایده‌ی بسیار هوشمندانه‌ای است و الگوریتم‌های یادگیری با نظارتِ زیادی نیستند که بتوانند ادعا کنند مستقیماً یک معیار ارزیابی را بهینه می‌کنند. بهینه کردن معیار دقیقاً همان چیزی است که واقعاً می‌خواهیم، اما در یک الگوریتم معمول یادگیری با نظارت، به‌جای خودِ معیار مجبوریم تابع هزینه را بهینه کنیم و بعد که مدلی پیدا کردیم، شروع می‌کنیم به دستکاری ابَرپارامترها (<bdi dir="ltr" lang="en" class="en">hyperparameters</bdi>) تا مقدار معیار بهتر شود. در حالی که <bdi dir="ltr" lang="en" class="en">LambdaMART</bdi> مستقیم خود معیار را بهینه می‌کند.</p>
+
+  <p>فقط یک سؤال باقی می‌ماند: وقتی مدل <span class="math-inline" dir="ltr">\(f\)</span> فقط پیش‌بینی می‌کند که آیا ورودی اولش باید رتبه‌ی بالاتری از ورودی دومش داشته باشد یا نه، چطور لیست رتبه‌بندی‌شده‌ی نهایی را از روی آن بسازیم؟ این در کل یک مسئله‌ی سنگین محاسباتی است و پیاده‌سازی‌های مختلفی برای تبدیل مقایسه‌های جفت‌جفت به یک لیست رتبه‌بندی‌شده وجود دارد. سرراست‌ترین راه، استفاده از یکی از الگوریتم‌های مرتب‌سازی موجود است.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch10-p141.png" alt="کد QR ویکی کتاب درباره یادگیری رتبه‌بندی و مرتب‌سازی" />
+    <p class="qr-caption">الگوریتم‌های مرتب‌سازی، مجموعه‌ای از اعداد را به ترتیب صعودی یا نزولی می‌چینند (ساده‌ترین آن‌ها <em>مرتب‌سازی حبابی</em> یا <bdi dir="ltr" lang="en" class="en">bubble sort</bdi> است که معمولاً در دانشکده‌های مهندسی تدریس می‌شود). این الگوریتم‌ها معمولاً به‌صورت تکراری دو عدد را با هم مقایسه می‌کنند و جای آن‌ها را بر اساس نتیجه‌ی مقایسه در لیست تغییر می‌دهند. اگر تابع <span class="math-inline" dir="ltr">\(f\)</span> خودمان را به‌عنوان تابع مقایسه به یک الگوریتم مرتب‌سازی بدهیم، آن الگوریتم به‌جای عددها، اسناد ما را مرتب خواهد کرد!</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">10.3</span> یادگیری برای پیشنهاد دادن</h2>
+
+  <p>مبحث یادگیری برای پیشنهاد دادن، رویکردی برای ساخت <strong>سیستم‌های پیشنهاددهنده</strong> (<bdi dir="ltr" lang="en" class="en">recommender systems</bdi>) است. معمولاً کاربری داریم که نوعی محتوا مصرف می‌کند و تاریخچه‌ی مصرف او در دسترس ماست؛ هدفمان این است که محتوای تازه‌ای به او پیشنهاد دهیم که از آن خوشش بیاید — مثلاً یک فیلم در <bdi dir="ltr" lang="en" class="en">Netflix</bdi> یا یک کتاب در <bdi dir="ltr" lang="en" class="en">Amazon</bdi>.</p>
+
+  <p>به‌طور سنتی، برای تولید پیشنهادها از دو رویکرد استفاده می‌شد: <strong>پالایش مبتنی بر محتوا</strong> (<bdi dir="ltr" lang="en" class="en">content-based filtering</bdi>) و <strong>پالایش مشارکتی</strong> (<bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi>).</p>
+
+  <p>در پالایش مبتنی بر محتوا، سیستم بر اساس ویژگی‌ها و توصیف محتوایی که کاربر مصرف می‌کند یاد می‌گیرد او چه چیزهایی دوست دارد. مثلاً اگر کاربر یک سایت خبری اغلب اخبار علم و فناوری را می‌خواند، ما هم مطالب بیشتری در حوزه‌ی علم و فناوری به او پیشنهاد می‌دهیم. به‌طور کلی‌تر، می‌توانیم برای <em>هر کاربر</em> یک مجموعه‌ی آموزشی مجزا بسازیم، مقاله‌های خبری را به‌شکل بردار ویژگی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> وارد این دیتاست کنیم و خواندن یا نخواندنِ اخیر مقاله توسط کاربر را به‌عنوان برچسب <span class="math-inline" dir="ltr">\(y\)</span> ثبت کنیم. سپس برای هر کاربر یک مدل جداگانه می‌سازیم و به‌طور منظم هر محتوای جدید را با آن می‌سنجیم تا ببینیم آن کاربر مشخص آن را خواهد خواند یا نه.</p>
+
+  <p>رویکرد مبتنی بر محتوا محدودیت‌های زیادی دارد. برای نمونه، ممکن است کاربر در چیزی گرفتار شود که به آن <strong>حباب فیلتر</strong> (<bdi dir="ltr" lang="en" class="en">filter bubble</bdi>) می‌گویند: سیستم مدام اطلاعاتی را پیشنهاد می‌دهد که خیلی شبیه همان چیزهایی است که کاربر قبلاً مصرف کرده است. این وضعیت می‌تواند کاربر را از دیدگاه‌های مخالف یا محتواهایی که افق دیدش را بازتر می‌کنند، به‌طور کامل ایزوله کند. از جنبه‌ی عملی‌تر هم، ممکن است کاربران صرفاً پیشنهاد اقلامی را دریافت کنند که همین الان هم آن‌ها را می‌شناسند — که اصلاً مطلوب نیست.</p>
+
+  <p>در مقابل، <bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi> مزیت بزرگی نسبت به پالایش مبتنی بر محتوا دارد: پیشنهادها برای یک کاربر بر اساس چیزهایی محاسبه می‌شوند که <em>سایر کاربران</em> مصرف کرده‌اند یا به آن‌ها امتیاز داده‌اند. مثلاً اگر دو کاربر به ده فیلم یکسان امتیاز بالایی داده باشند، خیلی محتمل است که کاربر ۱ از فیلم‌های جدیدی که مطابق سلیقه‌ی کاربر ۲ پیشنهاد می‌شوند خوشش بیاید و برعکس. نقطه ضعف این رویکرد آن است که خودِ محتوای اقلام پیشنهادی را نادیده می‌گیرد.</p>
+
+  <p>در <bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi>، اطلاعات ترجیحات کاربران در یک ماتریس سازمان‌دهی می‌شود. هر سطر متناظر با یک کاربر و هر ستون متناظر با یک قلم محتوا است که کاربر به آن امتیاز داده یا آن را مصرف کرده است. معمولاً این ماتریس غول‌پیکر و به‌شدت <strong>تُنک</strong> (<bdi dir="ltr" lang="en" class="en">sparse</bdi>) است؛ یعنی بیشتر خانه‌هایش خالی هستند (یا با صفر پر شده‌اند). دلیل این تُنکی واضح است: بیشتر کاربران فقط کسر کوچکی از کل اقلام موجود را مصرف یا امتیازدهی می‌کنند. ارائه‌ی پیشنهادهای بامعنی بر اساس چنین داده‌ی تُنکی کار بسیار دشواری است.</p>
+
+  <p>بیشتر سیستم‌های پیشنهاددهنده‌ی دنیای واقعی از یک رویکرد <strong>ترکیبی</strong> (<bdi dir="ltr" lang="en" class="en">hybrid</bdi>) استفاده می‌کنند؛ یعنی پیشنهادهای به‌دست‌آمده از مدل‌های مبتنی بر محتوا و مدل‌های <bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi> را با هم ترکیب می‌کنند.</p>
+
+  <p>قبلاً اشاره کردم که مدل پیشنهاددهنده‌ی مبتنی بر محتوا را می‌شود با یک مدل طبقه‌بندی یا رگرسیون ساخت که بر اساس ویژگی‌های محتوا پیش‌بینی می‌کند کاربر از آن خوشش می‌آید یا نه. نمونه‌هایی از این ویژگی‌ها می‌تواند کلماتِ کتاب‌ها یا مقاله‌های خبری مورد علاقه‌ی کاربر، قیمت، تازگی محتوا، هویت نویسنده و از این قبیل باشد.</p>
+
+  <p>دو الگوریتم یادگیری کارآمد برای <bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi> عبارت‌اند از: <strong>ماشین‌های تجزیه</strong> (<bdi dir="ltr" lang="en" class="en">factorization machines</bdi> یا <bdi dir="ltr" lang="en" class="en">FM</bdi>) و <strong>مدل‌های <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi></strong> (<bdi dir="ltr" lang="en" class="en">DAE</bdi>).</p>
+
+  <h3 class="subsection-title"><span class="section-num">10.3.1</span> ماشین‌های تجزیه</h3>
+
+  <p>ماشین تجزیه (<bdi dir="ltr" lang="en" class="en">factorization machine</bdi>) نوع نسبتاً جدیدی از الگوریتم است که به‌طور ویژه برای دیتاست‌های تُنک طراحی شده است. بیایید مسئله را روی یک مثال نشان دهیم.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch10-01-p142.png" alt="نمونه‌ای از بردارهای ویژگی تنک شامل بخش‌های کاربر، فیلم، فیلم‌های امتیاز داده‌شده، ویژگی‌های دست‌ساز و برچسب y" />
+    <figcaption><span class="fig-label">شکل ۱:</span> نمونه‌ای از بردارهای ویژگی تُنک <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> و برچسب‌های متناظرشان <span class="math-inline" dir="ltr">\(y\)</span>.</figcaption>
+  </figure>
+
+  <p>در شکل ۱ نمونه‌ای از بردارهای ویژگی تُنک به همراه برچسب‌هایشان را می‌بینید. هر بردار ویژگی اطلاعات مربوط به یک کاربر مشخص و یک فیلم مشخص را نمایش می‌دهد. ویژگی‌های بخش آبی‌رنگ کاربر را نشان می‌دهند و کاربران به‌صورت بردارهای <bdi dir="ltr" lang="en" class="en">one-hot</bdi> کدگذاری شده‌اند. ویژگی‌های بخش سبزرنگ فیلم را نشان می‌دهند که آن‌ها هم به‌شکل بردارهای <bdi dir="ltr" lang="en" class="en">one-hot</bdi> کدگذاری شده‌اند. ویژگی‌های بخش زردرنگ امتیازهایی را نمایش می‌دهند که کاربرِ بخش آبی (در پیش‌نویس اصلی به‌سهو «کاربر بخش سبز» نوشته شده است) به هر فیلمی که قبلاً امتیاز داده، اختصاص داده است. ویژگی <span class="math-inline" dir="ltr">\(x_{99}\)</span> نسبت فیلم‌های برنده‌ی اسکار در میان فیلم‌هایی است که آن کاربر مشخص تماشا کرده است. ویژگی <span class="math-inline" dir="ltr">\(x_{100}\)</span> نشان‌دهنده‌ی درصدی از فیلم است که کاربرِ بخش آبی پیش از امتیاز دادن به فیلمِ بخش سبز تماشا کرده است. در نهایت، متغیر هدف <span class="math-inline" dir="ltr">\(y\)</span> امتیازی است که کاربر بخش آبی به فیلم بخش سبز داده است.</p>
+
+  <p>در سیستم‌های پیشنهاددهنده‌ی واقعی، تعداد کاربران ممکن است به میلیون‌ها نفر برسد، پس ماتریس شکل ۱ می‌تواند صدها میلیون سطر داشته باشد. تعداد ویژگی‌ها هم بسته به اینکه دامنه‌ی محتوای شما چقدر غنی است و شما به‌عنوان تحلیل‌گر داده در <bdi dir="ltr" lang="en" class="en">feature engineering</bdi> چقدر خلاقیت به خرج می‌دهید، می‌تواند به صدها هزار تا برسد. ویژگی‌های <span class="math-inline" dir="ltr">\(x_{99}\)</span> و <span class="math-inline" dir="ltr">\(x_{100}\)</span> در فرآیند <bdi dir="ltr" lang="en" class="en">feature engineering</bdi> به‌صورت دستی ساخته شده‌اند و من اینجا فقط برای روشن شدن ایده دو نمونه از آن‌ها را نشان داده‌ام.</p>
+
+  <p>اگر بخواهید یک مدل رگرسیون یا طبقه‌بندی معمولی را روی چنین دیتاست به‌شدت تُنکی برازش دهید، در عمل تعمیم‌پذیری (<bdi dir="ltr" lang="en" class="en">generalization</bdi>) بسیار ضعیفی می‌گیرید. ماشین‌های تجزیه این مسئله را به شیوه‌ی متفاوتی حل می‌کنند.</p>
+
+  <p>مدل ماشین تجزیه به‌صورت زیر تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f(\mathbf{x}) \stackrel{\text{def}}{=} b + \sum_{i=1}^{D} w_i x_i + \sum_{i=1}^{D} \sum_{j=i+1}^{D} (\mathbf{v}_i \mathbf{v}_j) x_i x_j, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(b\)</span> و <span class="math-inline" dir="ltr">\(w_i\)</span> (برای <span class="math-inline" dir="ltr">\(i = 1, \ldots, D\)</span>) پارامترهای اسکالر شبیه پارامترهای رگرسیون خطی هستند. بردارهای <span class="math-inline" dir="ltr">\(\mathbf{v}_i\)</span> (برای <span class="math-inline" dir="ltr">\(i = 1, \ldots, D\)</span>)، بردارهای <span class="math-inline" dir="ltr">\(k\)</span>‌بُعدیِ عامل‌ها (<bdi dir="ltr" lang="en" class="en">vectors of factors</bdi>) هستند که در آن <span class="math-inline" dir="ltr">\(k\)</span> یک <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> است و معمولاً بسیار کوچک‌تر از <span class="math-inline" dir="ltr">\(D\)</span> انتخاب می‌شود. عبارت <span class="math-inline" dir="ltr">\((\mathbf{v}_i \mathbf{v}_j)\)</span> ضرب داخلیِ بردار عامل <span class="math-inline" dir="ltr">\(i\)</span>‌ام و <span class="math-inline" dir="ltr">\(j\)</span>‌ام است. همان‌طور که می‌بینید، به‌جای اینکه فقط یک بردار پارامتر بزرگ داشته باشیم که به‌خاطر تُنک بودن داده نمی‌تواند برهم‌کنش بین ویژگی‌ها را خوب بازتاب دهد، مدل را با پارامترهای اضافه‌ای تکمیل می‌کنیم که روی برهم‌کنش‌های دوتاییِ <span class="math-inline" dir="ltr">\(x_i x_j\)</span> بین ویژگی‌ها اعمال می‌شوند. با این حال، به‌جای اختصاص دادن یک پارامتر مستقل <span class="math-inline" dir="ltr">\(w_{i,j}\)</span> به هر برهم‌کنش که تعداد عظیمی<sup class="fn-ref" data-fn="ch10-1">۱</sup> پارامتر جدید به مدل تحمیل می‌کرد، پارامتر <span class="math-inline" dir="ltr">\(w_{i,j}\)</span> را به <span class="math-inline" dir="ltr">\(\mathbf{v}_i \mathbf{v}_j\)</span> تجزیه می‌کنیم و تنها <span class="math-inline" dir="ltr">\(Dk \ll D(D - 1)\)</span> پارامتر به مدل اضافه می‌کنیم<sup class="fn-ref" data-fn="ch10-2">۲</sup>.</p>
+  <aside class="footnote" id="ch10-1" data-fn-label="۱">دقیق‌تر بگوییم، <span class="math-inline" dir="ltr">\(D(D - 1)\)</span> پارامتر <span class="math-inline" dir="ltr">\(w_{i,j}\)</span> اضافه می‌کردیم.</aside>
+  <aside class="footnote" id="ch10-2" data-fn-label="۲">نماد <span class="math-inline" dir="ltr">\(\ll\)</span> به‌معنای «بسیار کوچک‌تر از» است.</aside>
+
+  <p>بسته به نوع مسئله، تابع خطا می‌تواند خطای مربع (برای رگرسیون) یا خطای لولا (<bdi dir="ltr" lang="en" class="en">hinge loss</bdi>) باشد. برای طبقه‌بندی با <span class="math-inline" dir="ltr">\(y \in \{-1, +1\}\)</span> و با استفاده از خطای لولا یا خطای لجستیک (<bdi dir="ltr" lang="en" class="en">logistic loss</bdi>)، پیش‌بینی به‌صورت <span class="math-inline" dir="ltr">\(y = \mathrm{sign}(f(\mathbf{x}))\)</span> انجام می‌شود. خطای لجستیک این‌گونه تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathit{loss}(f(\mathbf{x}), y) = \frac{1}{\ln 2} \ln(1 + e^{-yf(\mathbf{x})}). \]</div>
+  </div>
+
+  <p>برای بهینه‌سازی میانگین خطا می‌توان از گرادیان کاهشی استفاده کرد. در مثال شکل ۱، برچسب‌ها از مجموعه‌ی <span class="math-inline" dir="ltr">\(\{1, 2, 3, 4, 5\}\)</span> هستند، پس با یک مسئله‌ی چندکلاسه روبه‌رو هستیم. می‌توانیم از راهبرد <strong>یکی در برابر بقیه</strong> (<bdi dir="ltr" lang="en" class="en">one versus rest</bdi>) استفاده کنیم تا این مسئله‌ی چندکلاسه را به پنج مسئله‌ی طبقه‌بندی دودویی تبدیل کنیم.</p>
+
+  <h3 class="subsection-title"><span class="section-num">10.3.2</span> مدل‌های <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi></h3>
+
+  <p>از فصل ۷ می‌دانید که یک <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi> چیست: یک شبکه‌ی عصبی که ورودی‌اش را از طریق لایه‌ی گلوگاه (<bdi dir="ltr" lang="en" class="en">bottleneck</bdi>) بازسازی می‌کند. همین واقعیت که ورودی با نویز دستکاری و خراب می‌شود ولی خروجی نباید خراب باشد، مدل <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi> را به ابزاری ایده‌آل برای ساخت سیستم پیشنهاددهنده تبدیل می‌کند.</p>
+
+  <p>ایده‌اش فوق‌العاده سرراست است: فیلم‌های جدیدی را که کاربر ممکن است دوست داشته باشد طوری در نظر می‌گیریم که انگار طی یک فرآیند نویز و تخریب از مجموعه‌ی کامل فیلم‌های مورد علاقه‌ی او حذف شده‌اند. هدف <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi> این است که همان موارد حذف‌شده را بازسازی کند.</p>
+
+  <p>برای آماده کردن مجموعه‌ی آموزشی مدل <bdi dir="ltr" lang="en" class="en">denoising autoencoder</bdi>، کافی است ویژگی‌های بخش آبی و سبز را از مجموعه‌ی آموزشی شکل ۱ حذف کنید. چون با این کار بعضی از نمونه‌ها تکراری می‌شوند، فقط نمونه‌های یکتا را نگه دارید.</p>
+
+  <p>در زمان آموزش، به‌صورت تصادفی برخی از ویژگی‌های غیرصفر در بخش زرد بردارهای ویژگی ورودی را با صفر جایگزین کنید، و مدل <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> را طوری آموزش دهید که ورودیِ دست‌نخورده را بازسازی کند.</p>
+
+  <p>در زمان پیش‌بینی، برای کاربر یک بردار ویژگی بسازید که شامل ویژگی‌های دست‌نخورده‌ی بخش زرد به همراه ویژگی‌های دست‌ساز مثل <span class="math-inline" dir="ltr">\(x_{99}\)</span> و <span class="math-inline" dir="ltr">\(x_{100}\)</span> است. سپس از مدل <bdi dir="ltr" lang="en" class="en">DAE</bdi> آموزش‌دیده استفاده کنید تا ورودی کامل را بازسازی کند. در نهایت، فیلم‌هایی را که بالاترین امتیاز را در خروجی مدل گرفته‌اند به کاربر پیشنهاد دهید.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch10-p144.png" alt="کد QR ویکی کتاب درباره شبکه‌های عصبی پیشنهاددهنده" />
+    <p class="qr-caption">یک مدل کارآمد دیگر برای <bdi dir="ltr" lang="en" class="en">collaborative filtering</bdi>، شبکه‌ی عصبی پیش‌خور با دو ورودی و یک خروجی است. از فصل ۸ به خاطر دارید که شبکه‌های عصبی در کار با چند ورودی هم‌زمان مهارت دارند. در اینجا هر نمونه‌ی آموزشی یک سه‌تایی <span class="math-inline" dir="ltr">\((\mathbf{u}, \mathbf{m}, r)\)</span> است. بردار ورودی <span class="math-inline" dir="ltr">\(\mathbf{u}\)</span> برابر با <strong><bdi dir="ltr" lang="en" class="en">one-hot encoding</bdi></strong> یک کاربر است و بردار ورودی دوم، <span class="math-inline" dir="ltr">\(\mathbf{m}\)</span>، برابر با <bdi dir="ltr" lang="en" class="en">one-hot encoding</bdi> یک فیلم. لایه‌ی خروجی می‌تواند <bdi dir="ltr" lang="en" class="en">sigmoid</bdi> باشد (در این حالت برچسب <span class="math-inline" dir="ltr">\(r\)</span> در بازه‌ی <span class="math-inline" dir="ltr">\([0, 1]\)</span> است) یا <bdi dir="ltr" lang="en" class="en">ReLU</bdi> باشد که در آن صورت <span class="math-inline" dir="ltr">\(r\)</span> می‌تواند در یک بازه‌ی رایج مثلاً <span class="math-inline" dir="ltr">\([1, 5]\)</span> قرار بگیرد.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">10.4</span> یادگیری خودنظارت‌شده: بردارهای <bdi dir="ltr" lang="en" class="en">word embedding</bdi></h2>
+
+  <p>در فصل ۷ با بردارهای <bdi dir="ltr" lang="en" class="en">word embedding</bdi> آشنا شدیم. یادتان هست که <bdi dir="ltr" lang="en" class="en">word embedding</bdi>ها بردارهای ویژگی‌ای هستند که کلمات را نمایش می‌دهند و این ویژگی جذاب را دارند که کلمات هم‌معنا و مشابه، بردارهای نزدیکی هم دارند. سؤالی که احتمالاً در ذهنتان شکل گرفته این است: این بردارهای <bdi dir="ltr" lang="en" class="en">word embedding</bdi> از کجا می‌آیند؟ پاسخ ساده است: از روی داده یاد گرفته می‌شوند.</p>
+
+  <p>برای یادگیری <bdi dir="ltr" lang="en" class="en">word embedding</bdi> الگوریتم‌های زیادی وجود دارد. اینجا فقط یکی از آن‌ها را با جزئیات بررسی می‌کنیم: <strong><bdi dir="ltr" lang="en" class="en">word2vec</bdi></strong>، و از میان نسخه‌هایش هم فقط یکی به نام <strong><bdi dir="ltr" lang="en" class="en">skip-gram</bdi></strong> را می‌بینیم که در عمل عملکرد فوق‌العاده خوبی دارد. نسخه‌های ازپیش‌آموزش‌دیده‌ی <bdi dir="ltr" lang="en" class="en">word2vec</bdi> برای زبان‌های بسیاری به‌صورت آنلاین قابل دانلود هستند.</p>
+
+  <p>در یادگیری <bdi dir="ltr" lang="en" class="en">word embedding</bdi>، هدف ما ساختن مدلی است که بتواند <bdi dir="ltr" lang="en" class="en">one-hot encoding</bdi> یک کلمه را به یک <bdi dir="ltr" lang="en" class="en">word embedding</bdi> تبدیل کند. فرض کنید لغت‌نامه‌ی ما شامل ۱۰٬۰۰۰ کلمه است. بردار <bdi dir="ltr" lang="en" class="en">one-hot</bdi> هر کلمه، یک بردار ۱۰٬۰۰۰‌بُعدی است که همه‌ی خانه‌هایش صفر است، جز یک بُعد که مقدار <span class="math-inline" dir="ltr">\(1\)</span> دارد. کلمات مختلف مقدار <span class="math-inline" dir="ltr">\(1\)</span> را در بُعدهای متفاوتی دارند.</p>
+
+  <p>جمله‌ی <bdi dir="ltr" lang="en" class="en">“I almost finished reading the book on machine learning.”</bdi> («تقریباً خواندن کتاب درباره‌ی یادگیری ماشین را تمام کردم.») را در نظر بگیرید. حالا همان جمله را وقتی یک کلمه — مثلاً <bdi dir="ltr" lang="en" class="en">“book”</bdi> — از آن حذف شده تصور کنید: <bdi dir="ltr" lang="en" class="en">“I almost finished reading the · on machine learning.”</bdi>. این بار بیایید فقط سه کلمه‌ی قبل از <span class="math-inline" dir="ltr">\(\cdot\)</span> و سه کلمه‌ی بعد از آن را نگه داریم: <bdi dir="ltr" lang="en" class="en">“finished reading the · on machine learning.”</bdi>. اگر به این پنجره‌ی هفت‌کلمه‌ای دور <span class="math-inline" dir="ltr">\(\cdot\)</span> نگاه کنید و از شما بپرسم جای خالی چه کلمه‌ای بوده، احتمالاً می‌گویید <bdi dir="ltr" lang="en" class="en">“book”</bdi> (کتاب)، <bdi dir="ltr" lang="en" class="en">“article”</bdi> (مقاله) یا <bdi dir="ltr" lang="en" class="en">“paper”</bdi> (پژوهش‌نامه). این دقیقاً همان روشی است که کلمات بافت پیرامون (<bdi dir="ltr" lang="en" class="en">context words</bdi>) به شما کمک می‌کنند کلمه‌ای را که در میان گرفته‌اند حدس بزنید؛ و دقیقاً به همین روش هم ماشین کشف می‌کند که کلمات «کتاب»، «مقاله» و «پژوهش‌نامه» معنای نزدیکی دارند: چون در متن‌های فراوان در بافت‌های مشابهی ظاهر می‌شوند.</p>
+
+  <p>جالب اینجاست که قضیه برعکس هم جواب می‌دهد: یک کلمه می‌تواند بافتِ اطراف خودش را پیش‌بینی کند! به تکه‌ی <bdi dir="ltr" lang="en" class="en">“finished reading the · on machine learning”</bdi> یک <strong><bdi dir="ltr" lang="en" class="en">skip-gram</bdi></strong> با اندازه‌ی پنجره‌ی ۷ (<span class="math-inline" dir="ltr">\(3 + 1 + 3\)</span>) می‌گویند. با استفاده از اسنادی که روی وب در دسترس است، می‌توانیم به‌راحتی صدها میلیون <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> بسازیم.</p>
+
+  <p>بیایید کلمات یک <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> را این‌گونه نشان دهیم: <span class="math-inline" dir="ltr">\([\mathbf{x}_{-3}, \mathbf{x}_{-2}, \mathbf{x}_{-1}, \mathbf{x}, \mathbf{x}_{+1}, \mathbf{x}_{+2}, \mathbf{x}_{+3}]\)</span>. در جمله‌ی مثال بالا، <span class="math-inline" dir="ltr">\(\mathbf{x}_{-3}\)</span> بردار <bdi dir="ltr" lang="en" class="en">one-hot</bdi> کلمه‌ی <bdi dir="ltr" lang="en" class="en">“finished”</bdi> است، <span class="math-inline" dir="ltr">\(\mathbf{x}_{-2}\)</span> متناظر با <bdi dir="ltr" lang="en" class="en">“reading”</bdi> است، <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> کلمه‌ی حذف‌شده (<span class="math-inline" dir="ltr">\(\cdot\)</span>) است، <span class="math-inline" dir="ltr">\(\mathbf{x}_{+1}\)</span> کلمه‌ی <bdi dir="ltr" lang="en" class="en">“on”</bdi> است و همین‌طور الی آخر. یک <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> با اندازه‌ی پنجره‌ی ۵ هم چنین شکلی خواهد داشت: <span class="math-inline" dir="ltr">\([\mathbf{x}_{-2}, \mathbf{x}_{-1}, \mathbf{x}, \mathbf{x}_{+1}, \mathbf{x}_{+2}]\)</span>.</p>
+
+  <p>مدل <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> با اندازه‌ی پنجره‌ی ۵ به‌صورت شماتیک در شکل ۲ نمایش داده شده است. این مدل یک شبکه‌ی تمام‌متصل، شبیه پرسپترون چندلایه است. کلمه‌ی ورودی همان کلمه‌ای است که در <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> با <span class="math-inline" dir="ltr">\(\cdot\)</span> نشان دادیم. شبکه‌ی عصبی باید یاد بگیرد که با گرفتن کلمه‌ی مرکزی، کلمات بافت اطراف آن را پیش‌بینی کند.</p>
+
+  <p>حالا حتماً روشن شده که چرا به این نوع یادگیری <strong>خودنظارت‌شده</strong> (<bdi dir="ltr" lang="en" class="en">self-supervised</bdi>) می‌گویند: نمونه‌های برچسب‌دار مستقیماً از دل داده‌های بدون برچسب (مثل متن خام) استخراج می‌شوند.</p>
+
+  <p>تابع فعال‌سازیِ به‌کاررفته در لایه‌ی خروجی، <bdi dir="ltr" lang="en" class="en">softmax</bdi> است و تابع هزینه همان لگاریتم درست‌نمایی منفی (<bdi dir="ltr" lang="en" class="en">negative log-likelihood</bdi>) است. برای گرفتن <bdi dir="ltr" lang="en" class="en">embedding</bdi> هر کلمه، کافی است <bdi dir="ltr" lang="en" class="en">one-hot encoding</bdi> آن کلمه را به مدل بدهیم و خروجی لایه‌ی <bdi dir="ltr" lang="en" class="en">embedding</bdi> را برداریم.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch10-p145.png" alt="کد QR ویکی کتاب درباره word2vec و بهینه‌سازی آن" />
+    <p class="qr-caption">به دلیل تعداد بسیار زیاد پارامترها در مدل‌های <bdi dir="ltr" lang="en" class="en">word2vec</bdi>، از دو تکنیک برای بهینه‌تر کردن محاسبات استفاده می‌شود: <em><bdi dir="ltr" lang="en" class="en">hierarchical softmax</bdi></em> (روشی کارآمد برای محاسبه‌ی <bdi dir="ltr" lang="en" class="en">softmax</bdi> که خروجی‌های آن را به‌صورت برگ‌های یک درخت دودویی نمایش می‌دهد) و <em><bdi dir="ltr" lang="en" class="en">negative sampling</bdi></em> (که ایده‌ی اصلی‌اش این است که در هر تکرار گرادیان کاهشی، فقط یک نمونه‌ی تصادفی از همه‌ی خروجی‌ها را به‌روزرسانی کنیم). این دو تکنیک را برای مطالعه‌ی بیشتر واگذار می‌کنیم.</p>
+  </div>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch10-02-p146.png" alt="معماری مدل skip-gram با اندازه پنجره ۵، ورودی ۱۰۰۰۰ بعدی، لایه embedding با ۳۰۰ واحد و چهار خروجی ۱۰۰۰۰ بعدی" />
+    <figcaption><span class="fig-label">شکل ۲:</span> مدل <bdi dir="ltr" lang="en" class="en">skip-gram</bdi> با اندازه‌ی پنجره‌ی ۵ و لایه‌ی <bdi dir="ltr" lang="en" class="en">embedding</bdi> دارای ۳۰۰ واحد.</figcaption>
+  </figure>
+</article>
