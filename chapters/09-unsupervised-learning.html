@@ -1,0 +1,285 @@
+<article class="chapter" data-chapter="9" data-title="یادگیری بدون نظارت" data-subtitle="Unsupervised Learning">
+  <h1 class="chapter-title"><span class="chapter-num">۹</span> یادگیری بدون نظارت</h1>
+
+  <p>یادگیری بدون نظارت (<bdi dir="ltr" lang="en" class="en">unsupervised learning</bdi>) با مسائلی سر و کار دارد که در آن‌ها دیتاست شما هیچ برچسبی ندارد. همین ویژگی هم کار با آن را در بسیاری از کاربردهای عملی به‌شدت دردسرساز می‌کند. نبود برچسب‌هایی که رفتار مطلوب مدل را مشخص کنند، به این معناست که هیچ نقطه‌ی مرجع محکمی برای قضاوت درباره‌ی کیفیت مدل وجود ندارد. به همین خاطر، در این کتاب فقط آن روش‌های یادگیری بدون نظارت را معرفی می‌کنم که امکان ساختن مدل‌هایی را می‌دهند که ارزیابی آن‌ها بر پایه‌ی داده ممکن باشد، نه صرفاً بر اساس قضاوت انسانی.</p>
+
+  <h2 class="section-title"><span class="section-num">9.1</span> تخمین چگالی</h2>
+
+  <p>مسئله‌ی <strong>تخمین چگالی</strong> (<bdi dir="ltr" lang="en" class="en">density estimation</bdi>) یعنی مدل‌سازی تابع چگالی احتمال (<bdi dir="ltr" lang="en" class="en">PDF</bdi>) یک توزیع احتمال ناشناخته که دیتاست ما از آن نمونه‌برداری شده است. این کار در بسیاری از کاربردها مفید است، به‌ویژه در تشخیص موارد جدید (<bdi dir="ltr" lang="en" class="en">novelty detection</bdi>) یا تشخیص نفوذ (<bdi dir="ltr" lang="en" class="en">intrusion detection</bdi>). در فصل ۷، برای حل مسئله‌ی طبقه‌بندی تک‌کلاسه یک بار <bdi dir="ltr" lang="en" class="en">PDF</bdi> را تخمین زدیم. در آنجا تصمیم گرفتیم مدل‌مان <em>پارامتری</em> (<bdi dir="ltr" lang="en" class="en">parametric</bdi>) باشد، و دقیق‌تر بگوییم، یک توزیع نرمال چندمتغیره (<bdi dir="ltr" lang="en" class="en">MVN</bdi>). این تصمیم تا حدی دل‌بخواهی بود؛ چون اگر توزیع واقعیِ مولد دیتاست ما با <bdi dir="ltr" lang="en" class="en">MVN</bdi> فرق داشته باشد، مدل‌مان به احتمال زیاد خیلی با ایده‌آل فاصله خواهد داشت. از طرفی می‌دانیم که مدل‌ها می‌توانند غیرپارامتری (<bdi dir="ltr" lang="en" class="en">nonparametric</bdi>) هم باشند؛ مثل رگرسیون کرنلی (<bdi dir="ltr" lang="en" class="en">kernel regression</bdi>) که قبلاً دیدیم. معلوم می‌شود همین رویکرد برای تخمین چگالی هم جواب می‌دهد.</p>
+
+  <p>فرض کنید مجموعه‌ی <span class="math-inline" dir="ltr">\(\{x_i\}_{i=1}^{N}\)</span> یک دیتاست یک‌بعدی باشد (حالت چندبعدی هم شبیه همین است) که نمونه‌های آن از توزیعی با تابع چگالی احتمال ناشناخته‌ی <span class="math-inline" dir="ltr">\(f\)</span> نمونه‌برداری شده‌اند و برای همه‌ی <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span> داریم <span class="math-inline" dir="ltr">\(x_i \in \mathbb{R}\)</span>. هدف ما مدل‌سازی شکل این تابع <span class="math-inline" dir="ltr">\(f\)</span> است. مدل کرنلی ما از <span class="math-inline" dir="ltr">\(f\)</span> را با <span class="math-inline" dir="ltr">\(\hat{f}\)</span> نشان می‌دهیم و به شکل زیر تعریف می‌کنیم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \hat{f}_b(x) = \frac{1}{Nb} \sum_{i=1}^{N} k\left(\frac{x - x_i}{b}\right), \]</div>
+    <div class="eq-num">(1)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(b\)</span> یک <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> است که تعادل بین بایاس (<bdi dir="ltr" lang="en" class="en">bias</bdi>) و واریانس مدل را کنترل می‌کند و <span class="math-inline" dir="ltr">\(k\)</span> یک کرنل (<bdi dir="ltr" lang="en" class="en">kernel</bdi>) است. باز هم مثل فصل ۷، از کرنل گاوسی استفاده می‌کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ k(z) = \frac{1}{\sqrt{2\pi}} \exp\left(\frac{-z^2}{2}\right). \]</div>
+  </div>
+
+  <p>دنبال مقداری برای <span class="math-inline" dir="ltr">\(b\)</span> می‌گردیم که اختلاف بین شکل واقعی <span class="math-inline" dir="ltr">\(f\)</span> و شکل مدل ما یعنی <span class="math-inline" dir="ltr">\(\hat{f}_b\)</span> را کمینه کند. یک معیار منطقی برای اندازه‌گیری این اختلاف، <strong>میانگین خطای مربع انتگرالی</strong> (<bdi dir="ltr" lang="en" class="en">mean integrated squared error</bdi> یا <bdi dir="ltr" lang="en" class="en">MISE</bdi>) نام دارد:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \mathrm{MISE}(b) = \mathbb{E}\left[\int_{\mathbb{R}} (\hat{f}_b(x) - f(x))^2 \, dx\right]. \]</div>
+    <div class="eq-num">(2)</div>
+  </div>
+
+  <p>به‌بیان شهودی، در معادله‌ی ۲ می‌بینید که اختلاف بین <bdi dir="ltr" lang="en" class="en">PDF</bdi> واقعی (<span class="math-inline" dir="ltr">\(f\)</span>) و مدل ما (<span class="math-inline" dir="ltr">\(\hat{f}\)</span>) را به توان ۲ رسانده‌ایم. اینجا انتگرال <span class="math-inline" dir="ltr">\(\int_{\mathbb{R}}\)</span> جایگزین سیگمای <span class="math-inline" dir="ltr">\(\sum_{i=1}^{N}\)</span> شده است که در میانگین خطای مربع به کار می‌بردیم، و عملگر امید ریاضی <span class="math-inline" dir="ltr">\(\mathbb{E}\)</span> جای میانگین‌گیری <span class="math-inline" dir="ltr">\(\frac{1}{N}\)</span> را گرفته است.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-01-p121.png" alt="چهار نمودار تخمین چگالی کرنلی: برازش خوب، بیش‌برازش، کم‌برازش و منحنی جست‌وجوی شبکه‌ای برای بهترین مقدار b" />
+    <figcaption><span class="fig-label">شکل ۱:</span> تخمین چگالی کرنلی: <bdi dir="ltr" lang="en" class="en">(a)</bdi> برازش خوب؛ <bdi dir="ltr" lang="en" class="en">(b)</bdi> بیش‌برازش (<bdi dir="ltr" lang="en" class="en">overfitting</bdi>)؛ <bdi dir="ltr" lang="en" class="en">(c)</bdi> کم‌برازش (<bdi dir="ltr" lang="en" class="en">underfitting</bdi>)؛ <bdi dir="ltr" lang="en" class="en">(d)</bdi> منحنی <bdi dir="ltr" lang="en" class="en">grid search</bdi> برای یافتن بهترین مقدار <span class="math-inline" dir="ltr">\(b\)</span> است (برچسب‌های درون شکل: <bdi dir="ltr" lang="en" class="en">true pdf</bdi>: تابع چگالی واقعی، <bdi dir="ltr" lang="en" class="en">training examples</bdi>: نمونه‌های آموزشی).</figcaption>
+  </figure>
+
+  <p>در حقیقت، وقتی تابع خطای ما روی دامنه‌ای پیوسته تعریف شده است — مثل <span class="math-inline" dir="ltr">\((\hat{f}_b(x) - f(x))^2\)</span> — ناچاریم جمع را با انتگرال جایگزین کنیم. عملگر امید ریاضی <span class="math-inline" dir="ltr">\(\mathbb{E}\)</span> هم به این معناست که می‌خواهیم <span class="math-inline" dir="ltr">\(b\)</span> برای همه‌ی تحقق‌های ممکن از مجموعه آموزش <span class="math-inline" dir="ltr">\(\{x_i\}_{i=1}^{N}\)</span> بهینه باشد. این نکته مهم است؛ چون <span class="math-inline" dir="ltr">\(\hat{f}_b\)</span> روی یک نمونه‌ی <em>متناهی</em> از یک توزیع احتمال تعریف شده است، در حالی که <bdi dir="ltr" lang="en" class="en">PDF</bdi> واقعی (<span class="math-inline" dir="ltr">\(f\)</span>) روی یک دامنه‌ی نامتناهی (مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathbb{R}\)</span>) تعریف می‌شود.</p>
+
+  <p>حالا می‌توانیم سمت راست معادله‌ی ۲ را این‌طور بازنویسی کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathbb{E}\left[\int_{\mathbb{R}} \hat{f}_b^2(x)\,dx\right] - 2\mathbb{E}\left[\int_{\mathbb{R}} \hat{f}_b(x)f(x)\,dx\right] + \mathbb{E}\left[\int_{\mathbb{R}} f(x)^2\,dx\right]. \]</div>
+  </div>
+
+  <p>جمله‌ی سوم در جمع بالا مستقل از <span class="math-inline" dir="ltr">\(b\)</span> است، پس می‌توانیم نادیده‌اش بگیریم. یک تخمین‌زننده‌ی بدون بایاس (<bdi dir="ltr" lang="en" class="en">unbiased estimator</bdi>) برای جمله‌ی اول، خودِ <span class="math-inline" dir="ltr">\(\int_{\mathbb{R}} \hat{f}_b^2(x)\,dx\)</span> است؛ در حالی که تخمین‌زننده‌ی بدون بایاس جمله‌ی دوم را می‌توان با <span class="math-inline" dir="ltr">\(-\frac{2}{N}\sum_{i=1}^{N} \hat{f}_b^{(i)}(x_i)\)</span> تقریب زد، که در آن <span class="math-inline" dir="ltr">\(\hat{f}_b^{(i)}\)</span> مدل کرنلیِ <span class="math-inline" dir="ltr">\(f\)</span> است که روی مجموعه آموزش بدون در نظر گرفتن نمونه‌ی <span class="math-inline" dir="ltr">\(x_i\)</span> محاسبه شده است.</p>
+
+  <p>عبارت <span class="math-inline" dir="ltr">\(\sum_{i=1}^{N} \hat{f}_b^{(i)}(x_i)\)</span> در آمار با نام <em>تخمینِ یکی‌بیرون</em> (<bdi dir="ltr" lang="en" class="en">leave-one-out estimate</bdi>) شناخته می‌شود؛ نوعی <bdi dir="ltr" lang="en" class="en">cross-validation</bdi> که در آن هر بخش (<bdi dir="ltr" lang="en" class="en">fold</bdi>) فقط شامل یک نمونه است. شاید متوجه شده باشید که عبارت <span class="math-inline" dir="ltr">\(\int_{\mathbb{R}} \hat{f}_b(x)f(x)\,dx\)</span> (اسمش را بگذاریم <span class="math-inline" dir="ltr">\(a\)</span>) امید ریاضیِ تابع <span class="math-inline" dir="ltr">\(\hat{f}_b\)</span> است، چون <span class="math-inline" dir="ltr">\(f\)</span> یک <bdi dir="ltr" lang="en" class="en">PDF</bdi> است. می‌توان نشان داد که تخمینِ یکی‌بیرون (با تقسیم بر <span class="math-inline" dir="ltr">\(N\)</span>، یعنی همان ضریب <span class="math-inline" dir="ltr">\(\frac{1}{N}\)</span> در فرمول‌های بالا و پایین) یک تخمین‌زننده‌ی بدون بایاس برای <span class="math-inline" dir="ltr">\(\mathbb{E}a\)</span> است.</p>
+
+  <p>حالا برای پیدا کردن مقدار بهینه‌ی <span class="math-inline" dir="ltr">\(b^*\)</span> به‌جای <span class="math-inline" dir="ltr">\(b\)</span>، می‌خواهیم هزینه‌ی زیر را کمینه کنیم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \int_{\mathbb{R}} \hat{f}_b^2(x)\,dx - \frac{2}{N} \sum_{i=1}^{N} \hat{f}_b^{(i)}(x_i). \]</div>
+  </div>
+
+  <p>می‌توانیم <span class="math-inline" dir="ltr">\(b^*\)</span> را با کمک <bdi dir="ltr" lang="en" class="en">grid search</bdi> پیدا کنیم. برای بردارهای ویژگی <span class="math-inline" dir="ltr">\(D\)</span>-بعدی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span>، جمله‌ی اختلاف <span class="math-inline" dir="ltr">\(x - x_i\)</span> در معادله‌ی ۱ با فاصله‌ی اقلیدسی <span class="math-inline" dir="ltr">\(\|\mathbf{x} - \mathbf{x}_i\|\)</span> جایگزین می‌شود. در شکل ۱ می‌توانید تخمین‌های به‌دست‌آمده برای یک <bdi dir="ltr" lang="en" class="en">PDF</bdi> یکسان را با سه مقدار متفاوت برای <span class="math-inline" dir="ltr">\(b\)</span> روی دیتاستی با ۱۰۰ نمونه، به همراه منحنی <bdi dir="ltr" lang="en" class="en">grid search</bdi> ببینید. ما <span class="math-inline" dir="ltr">\(b^*\)</span> را در نقطه‌ی کمینه‌ی منحنی <bdi dir="ltr" lang="en" class="en">grid search</bdi> انتخاب می‌کنیم.</p>
+
+  <h2 class="section-title"><span class="section-num">9.2</span> خوشه‌بندی</h2>
+
+  <p>مسئله‌ی <strong>خوشه‌بندی</strong> (<bdi dir="ltr" lang="en" class="en">clustering</bdi>) یعنی یاد بگیریم با تکیه بر یک دیتاست بدون برچسب، به نمونه‌ها برچسب نسبت دهیم. از آنجا که دیتاست کاملاً بدون برچسب است، تصمیم‌گیری درباره‌ی اینکه آیا مدل آموخته‌شده بهینه است یا نه، بسیار پیچیده‌تر از یادگیری با نظارت است.</p>
+
+  <p>الگوریتم‌های خوشه‌بندی متنوعی وجود دارند و متأسفانه سخت است بگوییم کدام‌یک برای دیتاست شما کیفیت بهتری دارد. معمولاً عملکرد هر الگوریتم به ویژگی‌های ناشناخته‌ی توزیع احتمالی بستگی دارد که دیتاست از آن نمونه‌برداری شده است.</p>
+
+  <h3 class="subsection-title"><span class="section-num">9.2.1</span> الگوریتم <bdi dir="ltr" lang="en" class="en">k-means</bdi></h3>
+
+  <p>الگوریتم خوشه‌بندی <strong><bdi dir="ltr" lang="en" class="en">k-means</bdi></strong> به این شکل کار می‌کند: اول، تحلیل‌گر باید عدد <span class="math-inline" dir="ltr">\(k\)</span> — یعنی تعداد کلاس‌ها (یا خوشه‌ها) — را انتخاب کند. سپس <span class="math-inline" dir="ltr">\(k\)</span> بردار ویژگی را، که <strong>مرکز خوشه</strong> (<bdi dir="ltr" lang="en" class="en">centroid</bdi>) نام دارند، به‌صورت تصادفی در فضای ویژگی قرار می‌دهیم.<sup class="fn-ref" data-fn="ch9-1">۱</sup> بعد فاصله‌ی هر نمونه <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> تا هر مرکز خوشه <span class="math-inline" dir="ltr">\(\mathbf{c}\)</span> را با یک معیار فاصله، مثل فاصله‌ی اقلیدسی، محاسبه می‌کنیم. سپس نزدیک‌ترین مرکز خوشه را به هر نمونه نسبت می‌دهیم (انگار شناسه‌ی آن مرکز خوشه را به‌عنوان برچسب به نمونه داده باشیم). برای هر مرکز خوشه، میانگین بردارهای ویژگی نمونه‌هایی را که با آن برچسب خورده‌اند حساب می‌کنیم. این میانگین‌ها مکان‌های جدید مراکز خوشه می‌شوند.</p>
+  <aside class="footnote" id="ch9-1" data-fn-label="۱">بعضی از نسخه‌های <bdi dir="ltr" lang="en" class="en">k-means</bdi> موقعیت اولیه‌ی مراکز خوشه را بر اساس برخی ویژگی‌های خود دیتاست محاسبه می‌کنند.</aside>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-02-p123.png" alt="روند اجرای الگوریتم k-means برای k برابر با ۳ در چهار مرحله: داده‌های اولیه، تکرار ۱، تکرار ۳ و تکرار ۵" />
+    <figcaption><span class="fig-label">شکل ۲:</span> روند پیشرفت الگوریتم <bdi dir="ltr" lang="en" class="en">k-means</bdi> برای <span class="math-inline" dir="ltr">\(k = 3\)</span>. دایره‌ها بردارهای ویژگی دوبعدی و مربع‌ها مراکز خوشه‌ی متحرک هستند. (برچسب‌های درون شکل: <bdi dir="ltr" lang="en" class="en">original data</bdi>: داده‌های اولیه، <bdi dir="ltr" lang="en" class="en">iteration</bdi>: تکرار.)</figcaption>
+  </figure>
+
+  <p>دوباره فاصله‌ی هر نمونه تا هر مرکز خوشه را حساب می‌کنیم، تخصیص‌ها را اصلاح می‌کنیم و همین رویه را آن‌قدر تکرار می‌کنیم تا پس از به‌روزرسانی مکان مراکز خوشه، دیگر هیچ تخصیصی عوض نشود. مدل نهایی، فهرست تخصیص شناسه‌ی مراکز خوشه به نمونه‌هاست.</p>
+
+  <p>موقعیت اولیه‌ی مراکز خوشه روی موقعیت نهایی آن‌ها اثر می‌گذارد؛ بنابراین دو اجرای <bdi dir="ltr" lang="en" class="en">k-means</bdi> می‌تواند به دو مدل متفاوت برسد. یک اجرای الگوریتم <bdi dir="ltr" lang="en" class="en">k-means</bdi> در شکل ۲ نمایش داده شده است. رنگ‌های مختلف پس‌زمینه نواحی‌ای را نشان می‌دهند که همه‌ی نقاط داخلشان به یک خوشه تعلق دارند.</p>
+
+  <p>مقدار <span class="math-inline" dir="ltr">\(k\)</span>، یعنی تعداد خوشه‌ها، یک <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> است که باید توسط تحلیل‌گر داده تنظیم شود. روش‌هایی برای انتخاب <span class="math-inline" dir="ltr">\(k\)</span> وجود دارد، اما بهینه‌بودن هیچ‌کدام ثابت نشده است. بیشتر آن‌ها از تحلیل‌گر می‌خواهند با نگاه کردن به برخی معیارها یا بررسی بصری تخصیص خوشه‌ها، یک «حدس آگاهانه» بزند. کمی جلوتر در همین فصل، روشی را بررسی می‌کنیم که اجازه می‌دهد بدون نگاه کردن به داده و حدس زدن، مقدار نسبتاً خوبی برای <span class="math-inline" dir="ltr">\(k\)</span> انتخاب کنیم.</p>
+
+  <h3 class="subsection-title"><span class="section-num">9.2.2</span> الگوریتم‌های <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> و <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi></h3>
+
+  <p>در حالی که <bdi dir="ltr" lang="en" class="en">k-means</bdi> و الگوریتم‌های مشابه آن مبتنی بر مرکز خوشه هستند، <strong><bdi dir="ltr" lang="en" class="en">DBSCAN</bdi></strong> یک الگوریتم خوشه‌بندی مبتنی بر چگالی است. در <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> به‌جای اینکه حدس بزنید چند خوشه لازم دارید، دو <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> تعریف می‌کنید: <span class="math-inline" dir="ltr">\(\epsilon\)</span> و <span class="math-inline" dir="ltr">\(n\)</span>. کار را با انتخاب تصادفی یک نمونه <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> از دیتاست شروع می‌کنید و آن را در خوشه‌ی ۱ می‌گذارید. سپس می‌شمارید چند نمونه فاصله‌ای کمتر یا مساوی <span class="math-inline" dir="ltr">\(\epsilon\)</span> با <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> دارند. اگر این تعداد بزرگ‌تر یا مساوی <span class="math-inline" dir="ltr">\(n\)</span> بود، همه‌ی این <span class="math-inline" dir="ltr">\(\epsilon\)</span>-همسایه‌ها را در همان خوشه‌ی ۱ قرار می‌دهید. بعد تک‌تک اعضای خوشه‌ی ۱ را بررسی می‌کنید و <span class="math-inline" dir="ltr">\(\epsilon\)</span>-همسایه‌های آن‌ها را هم می‌یابید. اگر هر عضوی از خوشه‌ی ۱، تعداد <span class="math-inline" dir="ltr">\(n\)</span> یا بیشتر <span class="math-inline" dir="ltr">\(\epsilon\)</span>-همسایه داشت، خوشه‌ی ۱ را با اضافه کردن آن همسایه‌ها گسترش می‌دهید. این گسترش را تا جایی ادامه می‌دهید که دیگر هیچ نمونه‌ای برای افزودن به خوشه‌ی ۱ باقی نماند. آن وقت سراغ نمونه‌ی دیگری از دیتاست می‌روید که هنوز عضو هیچ خوشه‌ای نیست و آن را در خوشه‌ی ۲ می‌گذارید. به همین شکل ادامه می‌دهید تا همه‌ی نمونه‌ها یا عضو یک خوشه شوند یا به‌عنوان داده‌ی پرت (<bdi dir="ltr" lang="en" class="en">outlier</bdi>) علامت بخورند. داده‌ی پرت، نمونه‌ای است که <span class="math-inline" dir="ltr">\(\epsilon\)</span>-همسایگی‌اش کمتر از <span class="math-inline" dir="ltr">\(n\)</span> نمونه دارد.</p>
+
+  <p>مزیت <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> این است که می‌تواند خوشه‌هایی با شکل دلخواه بسازد؛ در حالی که <bdi dir="ltr" lang="en" class="en">k-means</bdi> و بقیه‌ی الگوریتم‌های مبتنی بر مرکز خوشه، خوشه‌هایی به شکل ابرکره (<bdi dir="ltr" lang="en" class="en">hypersphere</bdi>) می‌سازند. البته یک عیب آشکار <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> این است که دو <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> دارد و انتخاب مقدار خوب برای آن‌ها (مخصوصاً <span class="math-inline" dir="ltr">\(\epsilon\)</span>) می‌تواند چالش‌برانگیز باشد. افزون بر این، وقتی <span class="math-inline" dir="ltr">\(\epsilon\)</span> ثابت است، این الگوریتم نمی‌تواند خوشه‌هایی با چگالی متفاوت را درست مدیریت کند.</p>
+
+  <p>الگوریتم <strong><bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi></strong> تمام مزایای <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> را نگه می‌دارد، اما نیاز به انتخاب مقدار <span class="math-inline" dir="ltr">\(\epsilon\)</span> را از بین می‌برد. این الگوریتم می‌تواند خوشه‌هایی با چگالی متغیر بسازد. <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> ترکیبی هوشمندانه از چند ایده‌ی مختلف است و توضیح کامل آن بیرون از حوصله‌ی این کتاب است.</p>
+
+  <p>در <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> فقط یک <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> مهم دارید: <span class="math-inline" dir="ltr">\(n\)</span>، یعنی کمینه‌ی تعداد نمونه‌هایی که باید در یک خوشه قرار بگیرند. انتخاب این <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> به‌صورت شهودی نسبتاً ساده است. <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> پیاده‌سازی‌های بسیار سریعی دارد و می‌تواند میلیون‌ها نمونه را به‌طور مؤثری پردازش کند. هرچند پیاده‌سازی‌های امروزی <bdi dir="ltr" lang="en" class="en">k-means</bdi> هنوز از <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> بسیار سریع‌ترند، اما کیفیت بالای <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> در بسیاری از مسائل عملی بر معایبش می‌چربد. توصیه می‌شود همیشه اول <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> را روی داده‌هایتان امتحان کنید.</p>
+
+  <h3 class="subsection-title"><span class="section-num">9.2.3</span> تعیین تعداد خوشه‌ها</h3>
+
+  <p>مهم‌ترین سؤال این است که دیتاست شما چند خوشه دارد؟ وقتی بردارهای ویژگی یک‌بعدی، دوبعدی یا سه‌بعدی هستند، می‌توانید به داده‌ها نگاه کنید و «ابرهای» نقاط را در فضای ویژگی ببینید؛ هر ابر یک خوشه‌ی احتمالی است. اما برای داده‌های <span class="math-inline" dir="ltr">\(D\)</span>-بعدی با <span class="math-inline" dir="ltr">\(D &gt; 3\)</span>، نگاه کردن به داده دردسرساز می‌شود.<sup class="fn-ref" data-fn="ch9-2">۲</sup></p>
+  <aside class="footnote" id="ch9-2" data-fn-label="۲">بعضی از تحلیل‌گران به چند نمودار پراکندگی دوبعدی (<bdi dir="ltr" lang="en" class="en">scatter plot</bdi>) نگاه می‌کنند که در هرکدام فقط یک جفت از ویژگی‌ها هم‌زمان نمایش داده شده است. این کار شاید شهودی درباره‌ی تعداد خوشه‌ها بدهد؛ اما روشی ذهنی و سلیقه‌ای است، مستعد خطاست و بیشتر یک حدس آگاهانه محسوب می‌شود تا یک روش علمی.</aside>
+
+  <p>یک روش عملی و به‌دردبخور برای تعیین تعداد معقول خوشه‌ها وجود دارد که بر مفهوم <strong>قدرت پیش‌بینی</strong> (<bdi dir="ltr" lang="en" class="en">prediction strength</bdi>) استوار است. ایده این است که داده را، دقیقاً مثل یادگیری با نظارت، به دو مجموعه آموزش و تست تقسیم کنیم. وقتی مجموعه آموزش <span class="math-inline" dir="ltr">\(\mathcal{S}_{tr}\)</span> به اندازه‌ی <span class="math-inline" dir="ltr">\(N_{tr}\)</span> و مجموعه تست <span class="math-inline" dir="ltr">\(\mathcal{S}_{te}\)</span> به اندازه‌ی <span class="math-inline" dir="ltr">\(N_{te}\)</span> را داشتید، تعداد خوشه‌ها یعنی <span class="math-inline" dir="ltr">\(k\)</span> را ثابت می‌گیرید و الگوریتم خوشه‌بندی <span class="math-inline" dir="ltr">\(C\)</span> را روی دو مجموعه‌ی <span class="math-inline" dir="ltr">\(\mathcal{S}_{tr}\)</span> و <span class="math-inline" dir="ltr">\(\mathcal{S}_{te}\)</span> اجرا می‌کنید تا نتایج خوشه‌بندی <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{tr}, k)\)</span> و <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{te}, k)\)</span> به دست آیند.</p>
+
+  <p>فرض کنید <span class="math-inline" dir="ltr">\(A\)</span> خوشه‌بندیِ <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{tr}, k)\)</span> باشد که با استفاده از مجموعه آموزش ساخته شده است. دقت کنید که خوشه‌ها در <span class="math-inline" dir="ltr">\(A\)</span> را می‌توان با نواحی‌ای در فضا تعریف کرد: اگر نمونه‌ای داخل یکی از آن نواحی بیفتد، به خوشه‌ی مشخصی تعلق می‌گیرد. مثلاً اگر الگوریتم <bdi dir="ltr" lang="en" class="en">k-means</bdi> را روی یک دیتاست اعمال کنیم، همان‌طور که در شکل ۲ دیدیم، فضای ویژگی به <span class="math-inline" dir="ltr">\(k\)</span> ناحیه‌ی چندضلعی افراز می‌شود.</p>
+
+  <p>حالا <em>ماتریس هم‌عضویت</em> (<bdi dir="ltr" lang="en" class="en">co-membership matrix</bdi>) به ابعاد <span class="math-inline" dir="ltr">\(N_{te} \times N_{te}\)</span> با نام <span class="math-inline" dir="ltr">\(\mathbf{D}[A, \mathcal{S}_{te}]\)</span> را این‌طور تعریف کنید: درایه‌ی <span class="math-inline" dir="ltr">\(\mathbf{D}[A, \mathcal{S}_{te}]^{(i, i')} = 1\)</span> است اگر و تنها اگر دو نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}_{i'}\)</span> از مجموعه تست بر اساس خوشه‌بندی <span class="math-inline" dir="ltr">\(A\)</span> به یک خوشه تعلق داشته باشند؛ در غیر این صورت <span class="math-inline" dir="ltr">\(\mathbf{D}[A, \mathcal{S}_{te}]^{(i, i')} = 0\)</span>.</p>
+
+  <p>یک نفس بکشیم و ببینیم چه چیزی دستمان است. ما <em>با استفاده از مجموعه آموزش</em> یک خوشه‌بندی <span class="math-inline" dir="ltr">\(A\)</span> با <span class="math-inline" dir="ltr">\(k\)</span> خوشه ساخته‌ایم؛ بعد هم ماتریس هم‌عضویت را تشکیل داده‌ایم که نشان می‌دهد آیا هر دو نمونه‌ی دلخواه <em>از مجموعه تست</em> در خوشه‌بندی <span class="math-inline" dir="ltr">\(A\)</span> داخل یک خوشه افتاده‌اند یا نه.</p>
+
+  <p>به‌بیان شهودی، اگر مقدار <span class="math-inline" dir="ltr">\(k\)</span> تعداد معقول خوشه‌ها باشد، دو نمونه‌ای که در خوشه‌بندی <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{te}, k)\)</span> هم‌خوشه‌اند، به احتمال خیلی زیاد در خوشه‌بندی <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{tr}, k)\)</span> هم در یک خوشه قرار می‌گیرند. برعکس، اگر <span class="math-inline" dir="ltr">\(k\)</span> نامعقول باشد (چه زیادی بزرگ و چه زیادی کوچک)، دو خوشه‌بندی مبتنی بر داده آموزش و داده تست احتمالاً سازگاری کمتری با هم خواهند داشت.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-03-p126.png" alt="خوشه‌بندی برای k برابر با ۴ روی داده آموزش، داده تست، و رسم داده تست روی نواحی خوشه‌بندی آموزش" />
+    <figcaption><span class="fig-label">شکل ۳:</span> خوشه‌بندی برای <span class="math-inline" dir="ltr">\(k = 4\)</span>: <bdi dir="ltr" lang="en" class="en">(a)</bdi> خوشه‌بندی داده آموزش؛ <bdi dir="ltr" lang="en" class="en">(b)</bdi> خوشه‌بندی داده تست؛ <bdi dir="ltr" lang="en" class="en">(c)</bdi> نمونه‌های تست رسم‌شده روی نواحی خوشه‌بندی آموزش. (برچسب‌های درون شکل: <bdi dir="ltr" lang="en" class="en">full dataset</bdi>: دیتاست کامل، <bdi dir="ltr" lang="en" class="en">training set</bdi>: مجموعه آموزش، <bdi dir="ltr" lang="en" class="en">test set</bdi>: مجموعه تست.)</figcaption>
+  </figure>
+
+  <p>این ایده در شکل ۳ تصویر شده است. نمودارهای <bdi dir="ltr" lang="en" class="en">3a</bdi> و <bdi dir="ltr" lang="en" class="en">3b</bdi> به‌ترتیب <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{tr}, 4)\)</span> و <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{te}, 4)\)</span> را همراه با نواحی خوشه‌شان نشان می‌دهند. شکل <bdi dir="ltr" lang="en" class="en">3c</bdi> نمونه‌های تست را روی نواحی خوشه‌ی حاصل از داده آموزش رسم کرده است. در <bdi dir="ltr" lang="en" class="en">3c</bdi> می‌بینید که نمونه‌های نارنجیِ تست دیگر همگی بر اساس نواحیِ به‌دست‌آمده از داده آموزش داخل یک خوشه نیستند. این اتفاق باعث پیدایش صفرهای زیادی در ماتریس <span class="math-inline" dir="ltr">\(\mathbf{D}[A, \mathcal{S}_{te}]\)</span> می‌شود که خود نشانه‌ی این است که <span class="math-inline" dir="ltr">\(k = 4\)</span> احتمالاً بهترین تعداد خوشه نیست.</p>
+
+  <p>به‌صورت رسمی‌تر، قدرت پیش‌بینی برای تعداد خوشه‌ی <span class="math-inline" dir="ltr">\(k\)</span> چنین تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \mathrm{ps}(k) \stackrel{\text{def}}{=} \min_{j=1,\dots,k} \frac{1}{|A_j|(|A_j| - 1)} \sum_{i, i' \in A_j} \mathbf{D}[A, \mathcal{S}_{te}]^{(i, i')}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(A \stackrel{\text{def}}{=} C(\mathcal{S}_{tr}, k)\)</span>، مجموعه‌ی <span class="math-inline" dir="ltr">\(A_j\)</span> خوشه‌ی <span class="math-inline" dir="ltr">\(j\)</span>-ام از خوشه‌بندی <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{te}, k)\)</span> است و <span class="math-inline" dir="ltr">\(|A_j|\)</span> تعداد نمونه‌های موجود در خوشه‌ی <span class="math-inline" dir="ltr">\(A_j\)</span> را نشان می‌دهد.</p>
+
+  <p>با در دست داشتن خوشه‌بندی <span class="math-inline" dir="ltr">\(C(\mathcal{S}_{tr}, k)\)</span>، برای هر خوشه‌ی تست حساب می‌کنیم چه نسبتی از جفت‌مشاهده‌های آن خوشه، توسط مراکز خوشه‌ی مجموعه آموزش نیز به یک خوشه‌ی واحد نسبت داده می‌شوند. قدرت پیش‌بینی، کمینه‌ی این مقدار در میان همه‌ی <span class="math-inline" dir="ltr">\(k\)</span> خوشه‌ی تست است.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-04-p127.png" alt="نمودار قدرت پیش‌بینی برای مقادیر مختلف k روی داده‌های دوخوشه‌ای، سه‌خوشه‌ای و چهارخوشه‌ای" />
+    <figcaption><span class="fig-label">شکل ۴:</span> قدرت پیش‌بینی برای مقادیر مختلف <span class="math-inline" dir="ltr">\(k\)</span> روی داده‌های دوخوشه‌ای، سه‌خوشه‌ای و چهارخوشه‌ای.</figcaption>
+  </figure>
+
+  <p>تجربه‌ها نشان می‌دهد یک تعداد معقول برای خوشه‌ها، بزرگ‌ترین <span class="math-inline" dir="ltr">\(k\)</span> است که به‌ازای آن <span class="math-inline" dir="ltr">\(\mathrm{ps}(k)\)</span> بالاتر از <span class="math-inline" dir="ltr">\(0.8\)</span> باشد. در شکل ۴ می‌توانید نمونه‌هایی از قدرت پیش‌بینی را برای مقادیر مختلف <span class="math-inline" dir="ltr">\(k\)</span> روی داده‌های دوخوشه‌ای، سه‌خوشه‌ای و چهارخوشه‌ای ببینید.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch09-p127.png" alt="کد QR ویکی کتاب برای روش‌های تعیین تعداد خوشه‌ها" />
+    <p class="qr-caption">برای الگوریتم‌های خوشه‌بندی غیرقطعی (<bdi dir="ltr" lang="en" class="en">non-deterministic</bdi>) مثل <bdi dir="ltr" lang="en" class="en">k-means</bdi> — که بسته به موقعیت اولیه‌ی مراکز خوشه ممکن است خوشه‌بندی‌های متفاوتی تولید کنند — توصیه می‌شود الگوریتم را برای همان <span class="math-inline" dir="ltr">\(k\)</span> چند بار اجرا کنید و میانگین قدرت پیش‌بینی <span class="math-inline" dir="ltr">\(\bar{\mathrm{ps}}(k)\)</span> را روی همه‌ی اجراها حساب کنید. یک روش مؤثر دیگر برای تخمین تعداد خوشه‌ها، روش <strong>آماره‌ی شکاف</strong> (<bdi dir="ltr" lang="en" class="en">gap statistic</bdi>) است. روش‌های دیگر و کمتر خودکاری که برخی تحلیل‌گران هنوز به کار می‌برند، شامل <strong>روش آرنج</strong> (<bdi dir="ltr" lang="en" class="en">elbow method</bdi>) و <strong>روش میانگین سیلوئت</strong> (<bdi dir="ltr" lang="en" class="en">average silhouette method</bdi>) می‌شوند. برای مطالعه‌ی بیشتر در ویکی همراه کتاب، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+
+  <h3 class="subsection-title"><span class="section-num">9.2.4</span> سایر الگوریتم‌های خوشه‌بندی</h3>
+
+  <p>الگوریتم‌های <bdi dir="ltr" lang="en" class="en">DBSCAN</bdi> و <bdi dir="ltr" lang="en" class="en">k-means</bdi> اصطلاحاً <strong>خوشه‌بندی سخت</strong> (<bdi dir="ltr" lang="en" class="en">hard clustering</bdi>) انجام می‌دهند؛ یعنی هر نمونه فقط می‌تواند عضو یک خوشه باشد. اما <strong>مدل آمیخته‌ی گاوسی</strong> (<bdi dir="ltr" lang="en" class="en">Gaussian mixture model</bdi> یا <bdi dir="ltr" lang="en" class="en">GMM</bdi>) اجازه می‌دهد هر نمونه با <strong>امتیاز عضویت</strong> (<bdi dir="ltr" lang="en" class="en">membership score</bdi>) متفاوت، عضو چند خوشه باشد (به‌طور ضمنی، <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> هم این قابلیت را دارد). محاسبه‌ی یک مدل <bdi dir="ltr" lang="en" class="en">GMM</bdi> بسیار شبیه انجام تخمین چگالی مبتنی بر مدل است.</p>
+
+  <p>در <bdi dir="ltr" lang="en" class="en">GMM</bdi>، به‌جای اینکه فقط یک توزیع نرمال چندمتغیره (<bdi dir="ltr" lang="en" class="en">MND</bdi> یا <bdi dir="ltr" lang="en" class="en">MVN</bdi>) داشته باشیم، جمع وزن‌داری از چند توزیع نرمال چندمتغیره داریم:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ f_X = \sum_{j=1}^{k} \phi_j f_{\boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j}, \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f_{\boldsymbol{\mu}_j, \boldsymbol{\Sigma}_j}\)</span> همان توزیع نرمال چندمتغیره‌ی <span class="math-inline" dir="ltr">\(j\)</span>-ام و <span class="math-inline" dir="ltr">\(\phi_j\)</span> وزن آن در جمع است. مقدار پارامترهای <span class="math-inline" dir="ltr">\(\boldsymbol{\mu}_j\)</span>، <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}_j\)</span> و <span class="math-inline" dir="ltr">\(\phi_j\)</span> برای همه‌ی <span class="math-inline" dir="ltr">\(j = 1, \ldots, k\)</span> با کمک <strong>الگوریتم بیشینه‌سازی امید ریاضی</strong> (<bdi dir="ltr" lang="en" class="en">expectation maximization</bdi> یا <bdi dir="ltr" lang="en" class="en">EM</bdi>) و برای بهینه‌سازی معیار <strong>بیشینه‌ی درست‌نمایی</strong> (<bdi dir="ltr" lang="en" class="en">maximum likelihood</bdi>) به دست می‌آیند.</p>
+
+  <p>باز هم برای سادگی، داده‌های یک‌بعدی را در نظر بگیریم و فرض کنیم دو خوشه داریم: <span class="math-inline" dir="ltr">\(k = 2\)</span>. در این حالت دو توزیع گاوسی داریم:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} f(x \mid \mu_1, \sigma_1^2) &= \frac{1}{\sqrt{2\pi\sigma_1^2}} e^{-\frac{(x-\mu_1)^2}{2\sigma_1^2}}; \\ f(x \mid \mu_2, \sigma_2^2) &= \frac{1}{\sqrt{2\pi\sigma_2^2}} e^{-\frac{(x-\mu_2)^2}{2\sigma_2^2}}, \end{aligned} \]</div>
+    <div class="eq-num">(3)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(f(x \mid \mu_1, \sigma_1^2)\)</span> و <span class="math-inline" dir="ltr">\(f(x \mid \mu_2, \sigma_2^2)\)</span> دو تابع چگالی احتمال پارامتری هستند که درست‌نماییِ (<bdi dir="ltr" lang="en" class="en">likelihood</bdi>) رخ دادن <span class="math-inline" dir="ltr">\(X = x\)</span> را تعریف می‌کنند.</p>
+
+  <p>از الگوریتم <bdi dir="ltr" lang="en" class="en">EM</bdi> برای تخمین <span class="math-inline" dir="ltr">\(\mu_1\)</span>، <span class="math-inline" dir="ltr">\(\sigma_1^2\)</span>، <span class="math-inline" dir="ltr">\(\mu_2\)</span>، <span class="math-inline" dir="ltr">\(\sigma_2^2\)</span>، <span class="math-inline" dir="ltr">\(\phi_1\)</span> و <span class="math-inline" dir="ltr">\(\phi_2\)</span> استفاده می‌کنیم. پارامترهای <span class="math-inline" dir="ltr">\(\phi_1\)</span> و <span class="math-inline" dir="ltr">\(\phi_2\)</span> در <bdi dir="ltr" lang="en" class="en">GMM</bdi> برای مسئله‌ی تخمین چگالی به کار می‌آیند، اما همان‌طور که پایین‌تر می‌بینیم، در مسئله‌ی خوشه‌بندی کاربرد کمتری دارند.</p>
+
+  <p>الگوریتم <bdi dir="ltr" lang="en" class="en">EM</bdi> این‌گونه عمل می‌کند: در آغاز، مقدار اولیه‌ای برای <span class="math-inline" dir="ltr">\(\mu_1\)</span>، <span class="math-inline" dir="ltr">\(\sigma_1^2\)</span>، <span class="math-inline" dir="ltr">\(\mu_2\)</span> و <span class="math-inline" dir="ltr">\(\sigma_2^2\)</span> حدس می‌زنیم و قرار می‌دهیم <span class="math-inline" dir="ltr">\(\phi_1 = \phi_2 = \frac{1}{2}\)</span> (در حالت کلی، برای هر <span class="math-inline" dir="ltr">\(\phi_j\)</span> مقدار <span class="math-inline" dir="ltr">\(\frac{1}{k}\)</span> گذاشته می‌شود).</p>
+
+  <p>در هر تکرار الگوریتم <bdi dir="ltr" lang="en" class="en">EM</bdi>، چهار گام زیر اجرا می‌شوند:</p>
+
+  <ol class="book-list">
+    <li>برای همه‌ی <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span>، درست‌نماییِ هر نمونه‌ی <span class="math-inline" dir="ltr">\(x_i\)</span> را با معادله‌ی ۳ محاسبه کنید (در سمت چپ معادله‌ی دوم، در نسخه‌ی پیش‌نویس اصلی به‌سهو <span class="math-inline" dir="ltr">\(\sigma_2\)</span> بدون توان ۲ چاپ شده که شکل درست آن <span class="math-inline" dir="ltr">\(\sigma_2^2\)</span> است):
+      <div class="eq-block no-num">
+        <div class="eq-math" dir="ltr">\[ \begin{aligned} f(x_i \mid \mu_1, \sigma_1^2) &\leftarrow \frac{1}{\sqrt{2\pi\sigma_1^2}} e^{-\frac{(x_i-\mu_1)^2}{2\sigma_1^2}}; \\ f(x_i \mid \mu_2, \sigma_2^2) &\leftarrow \frac{1}{\sqrt{2\pi\sigma_2^2}} e^{-\frac{(x_i-\mu_2)^2}{2\sigma_2^2}}. \end{aligned} \]</div>
+      </div>
+    </li>
+    <li>با استفاده از <strong>قاعده‌ی بیز</strong> (<bdi dir="ltr" lang="en" class="en">Bayes' Rule</bdi>)، برای هر نمونه‌ی <span class="math-inline" dir="ltr">\(x_i\)</span>، احتمال (درست‌نمایی) <span class="math-inline" dir="ltr">\(b_i^{(j)}\)</span> را محاسبه کنید که این نمونه به خوشه‌ی <span class="math-inline" dir="ltr">\(j \in \{1, 2\}\)</span> تعلق داشته باشد (به زبان دیگر، احتمال اینکه نمونه از توزیع گاوسیِ <span class="math-inline" dir="ltr">\(j\)</span> نمونه‌برداری شده باشد):
+      <div class="eq-block no-num">
+        <div class="eq-math" dir="ltr">\[ b_i^{(j)} \leftarrow \frac{f(x_i \mid \mu_j, \sigma_j^2)\phi_j}{f(x_i \mid \mu_1, \sigma_1^2)\phi_1 + f(x_i \mid \mu_2, \sigma_2^2)\phi_2}. \]</div>
+      </div>
+      <p>پارامتر <span class="math-inline" dir="ltr">\(\phi_j\)</span> نشان می‌دهد چقدر محتمل است که توزیع گاوسی <span class="math-inline" dir="ltr">\(j\)</span> با پارامترهای <span class="math-inline" dir="ltr">\(\mu_j\)</span> و <span class="math-inline" dir="ltr">\(\sigma_j^2\)</span> (که در پیش‌نویس اصلی به‌سهو <span class="math-inline" dir="ltr">\(\gamma_j\)</span> تایپ شده است) دیتاست ما را تولید کرده باشد. دقیقاً به همین دلیل در ابتدا <span class="math-inline" dir="ltr">\(\phi_1 = \phi_2 = \frac{1}{2}\)</span> می‌گذاریم: نمی‌دانیم کدام‌یک از دو گاوسی محتمل‌تر است، پس بی‌اطلاعی‌مان را با برابر قرار دادن احتمال هر دو با یک‌دوم نشان می‌دهیم.</p>
+    </li>
+    <li>مقدارهای جدید <span class="math-inline" dir="ltr">\(\mu_j\)</span> و <span class="math-inline" dir="ltr">\(\sigma_j^2\)</span> را برای <span class="math-inline" dir="ltr">\(j \in \{1, 2\}\)</span> این‌گونه حساب کنید:
+      <div class="eq-block">
+        <div class="eq-math" dir="ltr">\[ \begin{aligned} \mu_j &\leftarrow \frac{\sum_{i=1}^{N} b_i^{(j)} x_i}{\sum_{i=1}^{N} b_i^{(j)}}; \\ \sigma_j^2 &\leftarrow \frac{\sum_{i=1}^{N} b_i^{(j)} (x_i - \mu_j)^2}{\sum_{i=1}^{N} b_i^{(j)}}. \end{aligned} \]</div>
+        <div class="eq-num">(4)</div>
+      </div>
+    </li>
+    <li>پارامتر <span class="math-inline" dir="ltr">\(\phi_j\)</span> را برای <span class="math-inline" dir="ltr">\(j \in \{1, 2\}\)</span> به شکل زیر به‌روزرسانی کنید:
+      <div class="eq-block no-num">
+        <div class="eq-math" dir="ltr">\[ \phi_j \leftarrow \frac{1}{N} \sum_{i=1}^{N} b_i^{(j)}. \]</div>
+      </div>
+    </li>
+  </ol>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-05-p129.png" alt="روند تخمین مدل آمیخته‌ی گاوسی با الگوریتم EM برای دو خوشه در تکرارهای ۱، ۲، ۱۰ و ۴۰" />
+    <figcaption><span class="fig-label">شکل ۵:</span> روند پیشرفت تخمین مدل آمیخته‌ی گاوسی با الگوریتم <bdi dir="ltr" lang="en" class="en">EM</bdi> برای دو خوشه (<span class="math-inline" dir="ltr">\(k = 2\)</span>). (برچسب‌های درون شکل: <bdi dir="ltr" lang="en" class="en">true pdf</bdi>: تابع چگالی واقعی، <bdi dir="ltr" lang="en" class="en">training examples</bdi>: نمونه‌های آموزشی، <bdi dir="ltr" lang="en" class="en">iteration</bdi>: تکرار.)</figcaption>
+  </figure>
+
+  <p>گام‌های ۱ تا ۴ آن‌قدر تکرار می‌شوند تا مقدارهای <span class="math-inline" dir="ltr">\(\mu_j\)</span> و <span class="math-inline" dir="ltr">\(\sigma_j^2\)</span> دیگر تغییر محسوسی نکنند؛ مثلاً میزان تغییر کمتر از یک آستانه‌ی <span class="math-inline" dir="ltr">\(\epsilon\)</span> شود. شکل ۵ این فرایند را به تصویر می‌کشد.</p>
+
+  <p>احتمالاً متوجه شده‌اید که الگوریتم <bdi dir="ltr" lang="en" class="en">EM</bdi> شباهت زیادی به <bdi dir="ltr" lang="en" class="en">k-means</bdi> دارد: با خوشه‌های تصادفی شروع می‌کنید و بعد، پی‌درپی پارامترهای هر خوشه را با میانگین‌گیری روی داده‌های تخصیص‌یافته به آن خوشه به‌روزرسانی می‌کنید. تنها فرق در <bdi dir="ltr" lang="en" class="en">GMM</bdi> این است که تخصیص یک نمونه‌ی <span class="math-inline" dir="ltr">\(x_i\)</span> به خوشه‌ی <span class="math-inline" dir="ltr">\(j\)</span> <em>نرم</em> (<bdi dir="ltr" lang="en" class="en">soft</bdi>) است؛ یعنی <span class="math-inline" dir="ltr">\(x_i\)</span> با احتمال <span class="math-inline" dir="ltr">\(b_i^{(j)}\)</span> به خوشه‌ی <span class="math-inline" dir="ltr">\(j\)</span> تعلق دارد. به همین دلیل هم مقدارهای جدید <span class="math-inline" dir="ltr">\(\mu_j\)</span> و <span class="math-inline" dir="ltr">\(\sigma_j^2\)</span> در معادله‌ی ۴ نه به‌صورت یک میانگین ساده (مثل <bdi dir="ltr" lang="en" class="en">k-means</bdi>)، بلکه به‌صورت یک <em>میانگین وزن‌دار</em> با وزن‌های <span class="math-inline" dir="ltr">\(b_i^{(j)}\)</span> محاسبه می‌شوند.</p>
+
+  <p>وقتی پارامترهای <span class="math-inline" dir="ltr">\(\mu_j\)</span> و <span class="math-inline" dir="ltr">\(\sigma_j^2\)</span> را برای هر خوشه‌ی <span class="math-inline" dir="ltr">\(j\)</span> یاد گرفتیم، امتیاز عضویت نمونه‌ی <span class="math-inline" dir="ltr">\(x\)</span> در خوشه‌ی <span class="math-inline" dir="ltr">\(j\)</span> برابر با <span class="math-inline" dir="ltr">\(f(x \mid \mu_j, \sigma_j^2)\)</span> است.</p>
+
+  <p>تعمیم این روش به داده‌های <span class="math-inline" dir="ltr">\(D\)</span>-بعدی (<span class="math-inline" dir="ltr">\(D &gt; 1\)</span>) بسیار سرراست است. تنها تفاوت اینجاست که به‌جای واریانس <span class="math-inline" dir="ltr">\(\sigma^2\)</span>، حالا ماتریس کوواریانس <span class="math-inline" dir="ltr">\(\boldsymbol{\Sigma}\)</span> را داریم که توزیع نرمال چندمتغیره (<bdi dir="ltr" lang="en" class="en">MND</bdi> / <bdi dir="ltr" lang="en" class="en">MVN</bdi>) را پارامتری می‌کند. مزیت <bdi dir="ltr" lang="en" class="en">GMM</bdi> نسبت به <bdi dir="ltr" lang="en" class="en">k-means</bdi> این است که خوشه‌ها در <bdi dir="ltr" lang="en" class="en">GMM</bdi> می‌توانند شکل یک بیضی با کشیدگی و چرخش دلخواه داشته باشند؛ مقدارهای درون ماتریس کوواریانس همین ویژگی‌ها را کنترل می‌کنند.</p>
+
+  <p>چطور مقدار <span class="math-inline" dir="ltr">\(k\)</span> را در <bdi dir="ltr" lang="en" class="en">GMM</bdi> انتخاب کنیم؟ متأسفانه هیچ روش موردقبول همگانی وجود ندارد. توصیه‌ی رایج این است که دیتاست را به مجموعه آموزش و تست تقسیم کنید؛ سپس مقدارهای مختلف <span class="math-inline" dir="ltr">\(k\)</span> را امتحان کنید و برای هر <span class="math-inline" dir="ltr">\(k\)</span> یک مدل جداگانه‌ی <span class="math-inline" dir="ltr">\(f_{tr}^k\)</span> روی داده‌های آموزش بسازید. در نهایت، مدلی را برگزینید که درست‌نماییِ نمونه‌های مجموعه تست را بیشینه کند:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ \arg\max_{k} \prod_{i=1}^{N_{te}} f_{tr}^k(\mathbf{x}_i), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(N_{te}\)</span> اندازه‌ی مجموعه تست است.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch09-p130.png" alt="کد QR ویکی کتاب برای سایر الگوریتم‌های خوشه‌بندی" />
+    <p class="qr-caption">در ادبیات علمی الگوریتم‌های خوشه‌بندی بسیار متنوعی معرفی شده‌اند که از میان آن‌ها می‌توان به <strong>خوشه‌بندی طیفی</strong> (<bdi dir="ltr" lang="en" class="en">spectral clustering</bdi>) و <strong>خوشه‌بندی سلسله‌مراتبی</strong> (<bdi dir="ltr" lang="en" class="en">hierarchical clustering</bdi>) اشاره کرد. شاید برای بعضی دیتاست‌ها آن روش‌ها مناسب‌تر باشند؛ اما در اکثر کاربردهای عملی، همان <bdi dir="ltr" lang="en" class="en">k-means</bdi>، <bdi dir="ltr" lang="en" class="en">HDBSCAN</bdi> و مدل آمیخته‌ی گاوسی (<bdi dir="ltr" lang="en" class="en">GMM</bdi>) کارتان را راه می‌اندازند. برای مطالعه‌ی بیشتر در ویکی همراه کتاب، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+
+  <h2 class="section-title"><span class="section-num">9.3</span> کاهش بُعد</h2>
+
+  <p>بسیاری از الگوریتم‌های مدرن یادگیری ماشین — مثل الگوریتم‌های ترکیبی (<bdi dir="ltr" lang="en" class="en">ensemble</bdi>) و شبکه‌های عصبی — با نمونه‌های بسیار پُربُعد (حتی تا میلیون‌ها ویژگی) به‌خوبی کنار می‌آیند. با وجود رایانه‌های امروزی و پردازنده‌های گرافیکی (<bdi dir="ltr" lang="en" class="en">GPU</bdi>)، تکنیک‌های کاهش بُعد در عمل خیلی کمتر از گذشته استفاده می‌شوند. رایج‌ترین کاربرد کاهش بُعد امروزه، مصورسازی داده (<bdi dir="ltr" lang="en" class="en">data visualization</bdi>) است؛ چون ما انسان‌ها روی نمودار حداکثر می‌توانیم سه بُعد را درک کنیم.</p>
+
+  <p>موقعیت دیگری که کاهش بُعد می‌تواند به دادتان برسد، وقتی است که مجبورید مدلی تفسیرپذیر (<bdi dir="ltr" lang="en" class="en">interpretable</bdi>) بسازید و به همین دلیل دستتان در انتخاب الگوریتم‌های یادگیری بسته است؛ مثلاً فقط مجازید از درخت تصمیم یا رگرسیون خطی استفاده کنید. با کاهش بُعد داده‌ها و فهمیدن اینکه هر ویژگی جدید در فضای کاهش‌یافته بازتاب کدام خصوصیت نمونه‌ی اصلی است، می‌توان از الگوریتم‌های ساده‌تری بهره برد. کاهش بُعد ویژگی‌های تکراری یا به‌شدت همبسته را حذف می‌کند و نویز داده‌ها را هم پایین می‌آورد — همه‌ی این‌ها به تفسیرپذیری بهتر مدل کمک می‌کنند.</p>
+
+  <p>سه تکنیک پراستفاده‌ی کاهش بُعد عبارت‌اند از <strong>تحلیل مؤلفه‌های اصلی</strong> (<bdi dir="ltr" lang="en" class="en">principal component analysis</bdi> یا <bdi dir="ltr" lang="en" class="en">PCA</bdi>)، <strong>تقریب و تصویر یکنواخت مانیفولد</strong> (<bdi dir="ltr" lang="en" class="en">uniform manifold approximation and projection</bdi> یا <bdi dir="ltr" lang="en" class="en">UMAP</bdi>) و <strong><bdi dir="ltr" lang="en" class="en">autoencoder</bdi>ها</strong>.</p>
+
+  <p>پیش‌تر در فصل ۷، <bdi dir="ltr" lang="en" class="en">autoencoder</bdi>ها را توضیح دادم. می‌توانید از خروجی کم‌بُعدِ <strong>لایه‌ی گلوگاه</strong> (<bdi dir="ltr" lang="en" class="en">bottleneck layer</bdi>) در <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> به‌عنوان بردار کاهش‌بُعدیافته برای نمایش بردار ویژگی پُربُعد ورودی استفاده کنید. این بردار کم‌بُعد واقعاً اطلاعات اصلیِ نهفته در بردار ورودی را در خود دارد؛ چون <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> قادر است کل بردار ویژگی ورودی را فقط بر پایه‌ی خروجی لایه‌ی گلوگاه بازسازی کند.</p>
+
+  <h3 class="subsection-title"><span class="section-num">9.3.1</span> تحلیل مؤلفه‌های اصلی (<bdi dir="ltr" lang="en" class="en">PCA</bdi>)</h3>
+
+  <p>تحلیل مؤلفه‌های اصلی یا <bdi dir="ltr" lang="en" class="en">PCA</bdi> یکی از قدیمی‌ترین روش‌های کاهش بُعد است. ریاضیات پشت آن شامل عملیات ماتریسی است که در فصل ۲ توضیح ندادم؛ بنابراین جزئیات ریاضی <bdi dir="ltr" lang="en" class="en">PCA</bdi> را برای مطالعه‌ی بیشتر خودتان می‌گذارم. اینجا فقط شهود آن را توضیح می‌دهم و روش را روی یک مثال نشان می‌دهم.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-06-p132.png" alt="سه نمودار PCA: داده‌های اولیه، دو مؤلفه‌ی اصلی به‌صورت بردار، و تصویر داده‌ها روی مؤلفه‌ی اصلی اول" />
+    <figcaption><span class="fig-label">شکل ۶:</span> الگوریتم <bdi dir="ltr" lang="en" class="en">PCA</bdi>: <bdi dir="ltr" lang="en" class="en">(a)</bdi> داده‌های اولیه؛ <bdi dir="ltr" lang="en" class="en">(b)</bdi> دو مؤلفه‌ی اصلی که به‌صورت بردار نمایش داده شده‌اند؛ <bdi dir="ltr" lang="en" class="en">(c)</bdi> تصویر داده‌ها روی نخستین مؤلفه‌ی اصلی.</figcaption>
+  </figure>
+
+  <p>داده‌های دوبعدی‌ای مانند شکل <bdi dir="ltr" lang="en" class="en">6a</bdi> را در نظر بگیرید. مؤلفه‌های اصلی، بردارهایی هستند که یک دستگاه مختصات جدید می‌سازند؛ به‌طوری که محور اول در جهت بیشترین واریانس داده‌ها قرار می‌گیرد. محور دوم عمود بر محور اول است و در جهت دومین بیشترین واریانس داده‌ها می‌رود. اگر داده‌هایمان سه‌بعدی بودند، محور سوم هم بر محورهای اول و دوم عمود می‌شد و در جهت سومین بیشترین واریانس قرار می‌گرفت، و به همین ترتیب تا آخر. در شکل <bdi dir="ltr" lang="en" class="en">6b</bdi>، دو مؤلفه‌ی اصلی با دو پیکان نشان داده شده‌اند؛ طول هر پیکان نشان‌دهنده‌ی میزان واریانس در آن جهت است.</p>
+
+  <p>حالا اگر بخواهیم بُعد داده‌هایمان را به <span class="math-inline" dir="ltr">\(D_{new} &lt; D\)</span> کاهش دهیم، <span class="math-inline" dir="ltr">\(D_{new}\)</span> تا از بزرگ‌ترین مؤلفه‌های اصلی را برمی‌داریم و نقاط داده‌مان را روی آن‌ها تصویر می‌کنیم. در این مثال دوبعدی، می‌توانیم <span class="math-inline" dir="ltr">\(D_{new} = 1\)</span> بگیریم و نمونه‌ها را روی اولین مؤلفه‌ی اصلی تصویر کنیم تا نقاط نارنجی شکل <bdi dir="ltr" lang="en" class="en">6c</bdi> به دست آیند.</p>
+
+  <div class="qr-block">
+    <img src="assets/images/qr/qr-ch09-p132.png" alt="کد QR ویکی کتاب برای تحلیل مؤلفه‌های اصلی" />
+    <p class="qr-caption">برای توصیف هر نقطه‌ی نارنجی، به‌جای دو مختصه فقط به یک مختصه نیاز داریم: مختصه‌ی آن نسبت به نخستین مؤلفه‌ی اصلی. وقتی داده‌هایمان خیلی پُربُعد باشند، در عمل اغلب اتفاق می‌افتد که دو یا سه مؤلفه‌ی اصلی نخست بخش عمده‌ی پراکندگی داده‌ها را توضیح می‌دهند؛ بنابراین با نمایش دادن داده‌ها روی یک نمودار دوبعدی یا سه‌بعدی می‌توانیم واقعاً یک داده‌ی بسیار پُربُعد و ویژگی‌هایش را ببینیم. برای مطالعه‌ی بیشتر در ویکی همراه کتاب، این کد <bdi dir="ltr" lang="en" class="en">QR</bdi> را اسکن کنید.</p>
+  </div>
+
+  <h3 class="subsection-title"><span class="section-num">9.3.2</span> الگوریتم <bdi dir="ltr" lang="en" class="en">UMAP</bdi></h3>
+
+  <p>ایده‌ی پشت بسیاری از الگوریتم‌های جدید کاهش بُعد — مخصوصاً آن‌هایی که دقیقاً برای مصورسازی طراحی شده‌اند، مثل <strong><bdi dir="ltr" lang="en" class="en">t-SNE</bdi></strong> و <strong><bdi dir="ltr" lang="en" class="en">UMAP</bdi></strong> — در اصل یکی است. اول یک معیار شباهت بین دو نمونه تعریف می‌کنیم. برای مصورسازی، این معیار شباهت اغلب در کنار فاصله‌ی اقلیدسی دو نمونه، بعضی ویژگی‌های محلیِ اطرافشان را هم لحاظ می‌کند؛ مثلاً چگالی سایر نمونه‌ها در دوروبر آن دو.</p>
+
+  <p>در <bdi dir="ltr" lang="en" class="en">UMAP</bdi>، این معیار شباهت <span class="math-inline" dir="ltr">\(w\)</span> چنین تعریف می‌شود:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ w(\mathbf{x}_i, \mathbf{x}_j) \stackrel{\text{def}}{=} w_i(\mathbf{x}_i, \mathbf{x}_j) + w_j(\mathbf{x}_j, \mathbf{x}_i) - w_i(\mathbf{x}_i, \mathbf{x}_j)w_j(\mathbf{x}_j, \mathbf{x}_i). \]</div>
+    <div class="eq-num">(5)</div>
+  </div>
+
+  <p>تابع <span class="math-inline" dir="ltr">\(w_i(\mathbf{x}_i, \mathbf{x}_j)\)</span> نیز این‌گونه تعریف می‌شود:</p>
+
+  <div class="eq-block no-num">
+    <div class="eq-math" dir="ltr">\[ w_i(\mathbf{x}_i, \mathbf{x}_j) \stackrel{\text{def}}{=} \exp\left(-\frac{d(\mathbf{x}_i, \mathbf{x}_j) - \rho_i}{\sigma_i}\right), \]</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(d(\mathbf{x}_i, \mathbf{x}_j)\)</span> فاصله‌ی اقلیدسی بین دو نمونه، <span class="math-inline" dir="ltr">\(\rho_i\)</span> فاصله‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> تا نزدیک‌ترین همسایه‌اش، و <span class="math-inline" dir="ltr">\(\sigma_i\)</span> فاصله‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> تا <span class="math-inline" dir="ltr">\(k\)</span>-امین نزدیک‌ترین همسایه‌اش است (<span class="math-inline" dir="ltr">\(k\)</span> یک <bdi dir="ltr" lang="en" class="en">hyperparameter</bdi> الگوریتم است).</p>
+
+  <p>می‌توان نشان داد که معیار تعریف‌شده در معادله‌ی ۵ در بازه‌ی بین <span class="math-inline" dir="ltr">\(0\)</span> تا <span class="math-inline" dir="ltr">\(1\)</span> تغییر می‌کند و متقارن است؛ یعنی <span class="math-inline" dir="ltr">\(w(\mathbf{x}_i, \mathbf{x}_j) = w(\mathbf{x}_j, \mathbf{x}_i)\)</span>.</p>
+
+  <p>بیایید <span class="math-inline" dir="ltr">\(w\)</span> را شباهت بین دو نمونه در فضای پُربُعد اصلی و <span class="math-inline" dir="ltr">\(w'\)</span> را شباهت حاصل از همان معادله‌ی ۵ در فضای کم‌بُعد جدید در نظر بگیریم. از آنجا که مقدارهای <span class="math-inline" dir="ltr">\(w\)</span> و <span class="math-inline" dir="ltr">\(w'\)</span> بین <span class="math-inline" dir="ltr">\(0\)</span> و <span class="math-inline" dir="ltr">\(1\)</span> قرار دارند، می‌توانیم به آن‌ها مانند دو توزیع احتمال نگاه کنیم. یکی از معیارهای بسیار پرکاربرد برای سنجش شباهت بین دو توزیع احتمال، <strong>آنتروپی متقاطع</strong> (<bdi dir="ltr" lang="en" class="en">cross-entropy</bdi>) است:</p>
+
+  <div class="eq-block">
+    <div class="eq-math" dir="ltr">\[ \begin{aligned} C(w, w') = \sum_{i=1}^{N} \sum_{j=1}^{N} \Bigg[ &w(\mathbf{x}_i, \mathbf{x}_j) \ln\left(\frac{w(\mathbf{x}_i, \mathbf{x}_j)}{w'(\mathbf{x}'_i, \mathbf{x}'_j)}\right) \\ &+ (1 - w(\mathbf{x}_i, \mathbf{x}_j)) \ln\left(\frac{1 - w(\mathbf{x}_i, \mathbf{x}_j)}{1 - w'(\mathbf{x}'_i, \mathbf{x}'_j)}\right) \Bigg], \end{aligned} \]</div>
+    <div class="eq-num">(6)</div>
+  </div>
+
+  <p>که در آن <span class="math-inline" dir="ltr">\(\mathbf{x}'\)</span> «نسخه‌ی» کم‌بُعدِ نمونه‌ی پُربُعد اصلی یعنی <span class="math-inline" dir="ltr">\(\mathbf{x}\)</span> است.</p>
+
+  <p>همان‌طور که در معادله‌ی ۶ می‌بینید، وقتی برای همه‌ی جفت‌های <span class="math-inline" dir="ltr">\((i, j)\)</span> مقدار <span class="math-inline" dir="ltr">\(w(\mathbf{x}_i, \mathbf{x}_j)\)</span> به <span class="math-inline" dir="ltr">\(w'(\mathbf{x}'_i, \mathbf{x}'_j)\)</span> نزدیک باشد، <span class="math-inline" dir="ltr">\(C(w, w')\)</span> کمینه می‌شود. و دقیقاً همین را می‌خواهیم: برای هر دو نمونه‌ی <span class="math-inline" dir="ltr">\(\mathbf{x}_i\)</span> و <span class="math-inline" dir="ltr">\(\mathbf{x}_j\)</span>، معیار شباهتشان در فضای اصلی و فضای کم‌بُعد تا جای ممکن شبیه هم باشد.</p>
+
+  <p>در معادله‌ی ۶، پارامترهای مجهول همان <span class="math-inline" dir="ltr">\(\mathbf{x}'_i\)</span>ها (برای همه‌ی <span class="math-inline" dir="ltr">\(i = 1, \ldots, N\)</span>) هستند و می‌توانیم آن‌ها را با گرادیان کاهشی (<bdi dir="ltr" lang="en" class="en">gradient descent</bdi>) و از طریق کمینه‌سازی <span class="math-inline" dir="ltr">\(C(w, w')\)</span> محاسبه کنیم.</p>
+
+  <figure class="book-figure fig-wide">
+    <img src="assets/images/figures/fig-ch09-07-p134.png" alt="مقایسه‌ی کاهش بُعد دیتاست MNIST با سه روش PCA، UMAP و Autoencoder" />
+    <figcaption><span class="fig-label">شکل ۷:</span> کاهش بُعد دیتاست <bdi dir="ltr" lang="en" class="en">MNIST</bdi> با استفاده از سه تکنیک مختلف: <bdi dir="ltr" lang="en" class="en">PCA</bdi>، <bdi dir="ltr" lang="en" class="en">UMAP</bdi> و <bdi dir="ltr" lang="en" class="en">Autoencoder</bdi>.</figcaption>
+  </figure>
+
+  <p>در شکل ۷، نتیجه‌ی کاهش بُعد روی دیتاست ارقام دست‌نویس <bdi dir="ltr" lang="en" class="en">MNIST</bdi> را می‌بینید. دیتاست <bdi dir="ltr" lang="en" class="en">MNIST</bdi> به‌طور رایج برای محک زدن سیستم‌های مختلف پردازش تصویر به کار می‌رود و ۷۰٬۰۰۰ نمونه‌ی برچسب‌دار دارد. ده رنگ مختلف در نمودار نماینده‌ی ده کلاس مختلف هستند و هر نقطه نمایانگر یک نمونه‌ی مشخص از دیتاست است. همان‌طور که می‌بینید، <bdi dir="ltr" lang="en" class="en">UMAP</bdi> از نظر بصری نمونه‌ها را خیلی بهتر از هم جدا می‌کند (یادتان باشد که اصلاً به برچسب‌ها دسترسی ندارد!). در عمل، <bdi dir="ltr" lang="en" class="en">UMAP</bdi> کمی از <bdi dir="ltr" lang="en" class="en">PCA</bdi> کندتر است، اما از <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> سریع‌تر کار می‌کند.</p>
+
+  <h2 class="section-title"><span class="section-num">9.4</span> تشخیص داده‌ی پرت</h2>
+
+  <p>مسئله‌ی <strong>تشخیص داده‌ی پرت</strong> (<bdi dir="ltr" lang="en" class="en">outlier detection</bdi>) یعنی پیدا کردن نمونه‌هایی از دیتاست که تفاوت خیلی زیادی با یک نمونه‌ی معمولیِ آن دیتاست دارند. تا اینجا چند تکنیک دیده‌ایم که می‌توانند برای حل این مسئله کمک کنند: <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> و یادگیری طبقه‌بند تک‌کلاسه. اگر از <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> استفاده کنیم، آن را روی دیتاست‌مان آموزش می‌دهیم؛ سپس وقتی بخواهیم پیش‌بینی کنیم آیا نمونه‌ی جدیدی داده‌ی پرت است یا نه، از مدل <bdi dir="ltr" lang="en" class="en">autoencoder</bdi> می‌خواهیم آن نمونه را از روی لایه‌ی گلوگاه بازسازی کند. به‌احتمال زیاد مدل نمی‌تواند یک داده‌ی پرت را درست بازسازی کند.</p>
+
+  <p>در طبقه‌بندی تک‌کلاسه هم مدل یا پیش‌بینی می‌کند که نمونه‌ی ورودی به همان کلاس تعلق دارد، یا اینکه یک داده‌ی پرت است.</p>
+</article>
