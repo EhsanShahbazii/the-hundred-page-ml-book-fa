@@ -113,7 +113,11 @@
     const viewport = document.getElementById("book-viewport");
     if (!sourceRoot || !viewport) return;
 
-    // 1. Render all KaTeX formulas inside #book-source FIRST so dimensions are exact!
+    // 1. Temporarily lock exact physical 7.5in × 9.25in sheet metrics during measurement
+    //    so desktop/print pagination AND TOC page numbers match the printed PDF even when opened on a phone!
+    document.body.classList.add("is-paginating");
+
+    // 2. Render all KaTeX formulas inside #book-source FIRST so dimensions are exact!
     if (typeof window.renderMathInElement === "function") {
       window.renderMathInElement(sourceRoot, {
         delimiters: [
@@ -124,6 +128,25 @@
         strict: false,
         trust: false,
       });
+    }
+
+    // Wrap tables in a keyboard/touch horizontally scrollable region for mobile safety
+    for (const tbl of sourceRoot.querySelectorAll("table.book-table")) {
+      if (tbl.parentElement && tbl.parentElement.classList.contains("table-scroll")) continue;
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("aria-label", "جدول قابل اسکرول افقی");
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    }
+
+    // Make wide display equations focusable/accessible when horizontally scrollable on mobile
+    for (const eq of sourceRoot.querySelectorAll(".eq-block .eq-math")) {
+      eq.setAttribute("tabindex", "0");
+      eq.setAttribute("role", "region");
+      eq.setAttribute("aria-label", "فرمول ریاضی");
     }
 
     // Wait-safe image dimensions: we already awaited images in init()
@@ -192,12 +215,14 @@
 
       let current = makePage({ pageNum, showFooter: true, chNum, chTitle });
       current.page.id = chAnchorId;
+      current.page.dataset.chStart = "true";
       viewport.appendChild(current.page);
       pages.push(current.page);
 
       const newPage = () => {
         pageNum += 1;
         current = makePage({ pageNum, showFooter: true, chNum, chTitle });
+        current.page.dataset.chCont = "true";
         viewport.appendChild(current.page);
         pages.push(current.page);
         return current;
@@ -296,8 +321,9 @@
       pages.push(back);
     }
 
-    // Hide source container after pagination
+    // Hide source container after pagination & release fixed-size measurement lock
     sourceRoot.classList.add("is-done");
+    document.body.classList.remove("is-paginating");
 
     // Populate chapter jump select in reader bar
     const chSelect = document.getElementById("chapter-select");
@@ -330,15 +356,33 @@
       a.addEventListener("click", (ev) => {
         ev.preventDefault();
         const target = document.getElementById(a.getAttribute("href").slice(1));
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          chSelect.blur();
+        }
       });
     });
 
-    // Apply saved view mode (single vs spread)
+    // Apply saved view mode (single vs spread) only on wide screens
     const spreadBtn = document.getElementById("toggle-spread");
-    if (spreadBtn && spreadBtn.getAttribute("aria-pressed") === "true") {
+    if (spreadBtn && spreadBtn.getAttribute("aria-pressed") === "true" && window.innerWidth >= 1024) {
       applySpreadMode(true);
     }
+
+    // Handle viewport resize cleanly (exit spread mode & clear desktop zoom on narrow screens)
+    window.addEventListener("resize", () => {
+      if (window.innerWidth < 800) {
+        const vp = document.getElementById("book-viewport");
+        if (vp) vp.style.zoom = "";
+        if (document.body.classList.contains("spread-mode")) {
+          applySpreadMode(false);
+          if (spreadBtn) {
+            spreadBtn.setAttribute("aria-pressed", "false");
+            spreadBtn.textContent = "نمای کتاب باز";
+          }
+        }
+      }
+    });
   }
 
   function applySpreadMode(enabled) {
@@ -387,7 +431,10 @@
         else if (val === "toc") target = document.querySelector('[data-page-role="toc"]');
         else if (val === "back-cover") target = document.querySelector('[data-page-role="back-cover"]');
         else target = document.getElementById(val);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          chSelect.blur();
+        }
       });
     }
 

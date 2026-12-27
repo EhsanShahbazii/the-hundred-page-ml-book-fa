@@ -1,4 +1,4 @@
-@layer reset, base, book, chrome, print;
+@layer reset, base, book, chrome, responsive, print;
 
 @layer reset {
   *, *::before, *::after {
@@ -92,6 +92,8 @@
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "locl" 1, "liga" 1, "calt" 1;
     font-synthesis: none;
+    scroll-padding-top: calc(68px + env(safe-area-inset-top, 0px));
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -99,8 +101,8 @@
     background:
       radial-gradient(circle at 1px 1px, var(--desk-grid) 1px, transparent 0) 0 0 / 22px 22px,
       var(--desk-bg);
-    padding-block-start: 64px;
-    padding-block-end: 48px;
+    padding-block-start: calc(64px + env(safe-area-inset-top, 0px));
+    padding-block-end: calc(48px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -131,6 +133,11 @@
     font-weight: 700;
     color: var(--ink);
     white-space: nowrap;
+    min-inline-size: 0;
+  }
+
+  .reader-brand .brand-short {
+    display: none;
   }
 
   .reader-brand .badge {
@@ -150,7 +157,8 @@
   }
 
   .reader-controls select,
-  .reader-controls button {
+  .reader-controls button,
+  .reader-controls a.btn-download {
     font-family: var(--font-fa);
     font-size: 12.5px;
     color: var(--ink);
@@ -159,7 +167,26 @@
     border-radius: 8px;
     padding: 5px 11px;
     cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
     transition: background 140ms ease, border-color 140ms ease;
+  }
+
+  .reader-controls a.btn-download {
+    display: none;
+    background: var(--accent-blue);
+    color: #fff;
+    border-color: var(--accent-blue);
+    font-weight: 700;
+    gap: 5px;
+  }
+
+  .reader-controls a.btn-download:hover {
+    background: #1c5a84;
+    border-color: #1c5a84;
   }
 
   .reader-controls select {
@@ -1040,6 +1067,14 @@
     color: inherit;
   }
 
+  /* Scrollable table wrapper (used cleanly on mobile) */
+  .table-scroll {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   /* Clean tables (e.g. confusion matrix, complexity tables) */
   .book-table {
     inline-size: 100%;
@@ -1095,6 +1130,479 @@
   /* Footnote raw nodes hidden while inside flow */
   .page-content aside.footnote {
     display: none;
+  }
+}
+
+@layer responsive {
+  /* Tablet / compact laptop tweaks: hide spread toggle when two 7.5in sheets won't fit comfortably */
+  @media screen and (max-width: 1120px) {
+    .reader-brand .badge,
+    .reader-brand .page-counter,
+    #toggle-spread {
+      display: none;
+    }
+  }
+
+  /* Touch devices: WCAG 2.5.5 comfortable 40-44px hit targets */
+  @media screen and (pointer: coarse) {
+    .reader-controls select,
+    .reader-controls button,
+    .reader-controls a.btn-download {
+      min-block-size: 40px;
+      padding-block: 6px;
+    }
+  }
+
+  /* ====================== MOBILE & NARROW TABLET (< 800px) ====================== */
+  @media screen and (max-width: 799px) {
+    html {
+      scroll-padding-top: calc(64px + env(safe-area-inset-top, 0px));
+    }
+
+    body:not(.is-paginating) {
+      padding-block-start: calc(62px + env(safe-area-inset-top, 0px));
+      padding-block-end: calc(28px + env(safe-area-inset-bottom, 0px));
+      background: #e9edf1;
+    }
+
+    /* Sleek single-row mobile toolbar */
+    .reader-bar {
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding-block: max(8px, env(safe-area-inset-top, 0px)) 8px;
+      padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+    }
+
+    .reader-brand {
+      flex: 0 0 auto;
+    }
+
+    .reader-brand .brand-full,
+    .reader-brand .badge,
+    .reader-brand .page-counter,
+    .reader-controls .desktop-only {
+      display: none !important;
+    }
+
+    .reader-brand .brand-short {
+      display: inline;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .reader-controls {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .reader-controls select {
+      flex: 1 1 0%;
+      min-inline-size: 0;
+      max-inline-size: 280px;
+      inline-size: 100%;
+      font-size: 12.5px;
+      padding-inline: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reader-controls a.btn-download {
+      display: inline-flex;
+      flex: 0 0 auto;
+      font-size: 12px;
+      padding-inline: 10px;
+    }
+
+    @media (max-width: 359px) {
+      .reader-brand {
+        display: none;
+      }
+      .reader-controls {
+        inline-size: 100%;
+        justify-content: space-between;
+      }
+      .reader-controls select {
+        max-inline-size: 196px;
+      }
+    }
+
+    /* Fluid single-column mobile book viewport */
+    body:not(.is-paginating) .book-viewport {
+      padding-inline: 10px;
+      gap: 0;
+      align-items: stretch;
+      zoom: 1 !important;
+    }
+
+    /* Every book sheet adapts cleanly to screen width — NO 7.5in overflow! */
+    body:not(.is-paginating) .book-page {
+      inline-size: 100%;
+      max-inline-size: 640px;
+      margin-inline: auto;
+      block-size: auto;
+      min-block-size: 0;
+      padding: 20px 18px;
+      border-radius: 0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      overflow: visible;
+    }
+
+    /* Hide desktop per-page running footer on continuous mobile flow */
+    body:not(.is-paginating) .page-footer {
+      display: none;
+    }
+
+    /* Seamless chapter cards: round top of chapter start, stack continuations cleanly with zero gap */
+    body:not(.is-paginating) .book-page[data-ch-start="true"] {
+      margin-block-start: 16px;
+      border-start-start-radius: 14px;
+      border-start-end-radius: 14px;
+      padding-block-start: 26px;
+      padding-block-end: 6px;
+    }
+
+    body:not(.is-paginating) .book-page[data-ch-cont="true"] {
+      margin-block-start: 0;
+      padding-block-start: 4px;
+      padding-block-end: 6px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    body:not(.is-paginating) .book-page:has(+ .book-page[data-ch-start="true"]),
+    body:not(.is-paginating) .book-page:has(+ .book-page[data-page-role="back-cover"]) {
+      border-end-start-radius: 14px;
+      border-end-end-radius: 14px;
+      padding-block-end: 24px;
+    }
+
+    /* Comfortable phone reading typography (Lahzeh) */
+    body:not(.is-paginating) .page-content {
+      font-size: clamp(14.2px, 3.9vw, 15.5px);
+      line-height: 1.84;
+      text-align: right;
+      text-align-last: right;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    body:not(.is-paginating) .page-content li,
+    body:not(.is-paginating) .eq-block {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    body:not(.is-paginating) .page-content p {
+      margin-block-end: 10px;
+      text-align: right;
+      text-align-last: right;
+    }
+
+    body:not(.is-paginating) .book-list,
+    body:not(.is-paginating) .page-content ul,
+    body:not(.is-paginating) .page-content ol {
+      text-align: right;
+      text-align-last: right;
+      padding-inline-start: 16px;
+      margin-block: 6px 12px;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    body:not(.is-paginating) .chapter-title,
+    body:not(.is-paginating) .section-title,
+    body:not(.is-paginating) .subsection-title {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+
+    body:not(.is-paginating) .chapter-title {
+      font-size: clamp(1.35rem, 6.2vw, 1.65rem);
+      line-height: 1.38;
+      margin-block-end: 14px;
+      gap: 10px;
+    }
+
+    body:not(.is-paginating) .section-title {
+      font-size: clamp(1.08rem, 4.6vw, 1.2rem);
+      margin-block-start: 18px;
+      margin-block-end: 8px;
+      gap: 8px;
+    }
+
+    body:not(.is-paginating) .subsection-title {
+      font-size: clamp(0.98rem, 4.2vw, 1.06rem);
+      margin-block-start: 14px;
+      margin-block-end: 6px;
+    }
+
+    /* Footnotes sit neatly inline with a delicate top separator */
+    body:not(.is-paginating) .page-footnotes {
+      margin-block-start: 10px;
+      margin-block-end: 8px;
+      padding: 8px 12px;
+      background: #f7f9fb;
+      border-radius: 8px;
+    }
+
+    body:not(.is-paginating) .page-footnotes::before {
+      display: none;
+    }
+
+    body:not(.is-paginating) .footnote-item {
+      font-size: 12.2px;
+      line-height: 1.72;
+      text-align: right;
+      text-align-last: right;
+    }
+
+    /* Responsive proportional Front Cover using container query units */
+    body:not(.is-paginating) .book-page.cover-page {
+      container: cover / inline-size;
+      padding: 0;
+      aspect-ratio: 540 / 666;
+      border-radius: 14px;
+      margin-block-end: 16px;
+    }
+
+    body:not(.is-paginating) .cover-overlay {
+      padding: 9.6% 9.8% 7.4%;
+      padding: 9.6cqi 9.8cqi 7.4cqi;
+    }
+
+    body:not(.is-paginating) .cover-title-top {
+      font-size: clamp(1.5rem, 10.2vw, 2.8rem);
+      font-size: clamp(1.5rem, 10.2cqi, 3.0rem);
+      margin-block-start: 1.5cqi;
+    }
+
+    body:not(.is-paginating) .cover-title-main {
+      font-size: clamp(2.25rem, 14.8vw, 4.2rem);
+      font-size: clamp(2.25rem, 14.8cqi, 4.4rem);
+      margin-block-start: 2cqi;
+    }
+
+    body:not(.is-paginating) .cover-title-sub-en {
+      font-size: clamp(0.68rem, 2.6vw, 0.92rem);
+      font-size: clamp(0.68rem, 2.9cqi, 0.96rem);
+      margin-block-start: 3cqi;
+    }
+
+    body:not(.is-paginating) .cover-author {
+      font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+      font-size: clamp(1.05rem, 4.4cqi, 1.35rem);
+    }
+
+    body:not(.is-paginating) .cover-author-en {
+      font-size: clamp(0.72rem, 2.8vw, 0.9rem);
+      font-size: clamp(0.72rem, 3.0cqi, 0.9rem);
+    }
+
+    body:not(.is-paginating) .cover-translator {
+      font-size: clamp(0.6rem, 2.35vw, 0.77rem);
+      font-size: clamp(0.6rem, 2.35cqi, 0.77rem);
+      margin-block-start: 1.8cqi;
+    }
+
+    /* Epigraph card */
+    body:not(.is-paginating) .book-page.epigraph-page {
+      border-radius: 14px;
+      margin-block-end: 16px;
+      padding: 28px 20px;
+      min-block-size: 260px;
+    }
+
+    body:not(.is-paginating) .epigraph-quote-box {
+      max-inline-size: 100%;
+      margin-block-start: 4px;
+    }
+
+    body:not(.is-paginating) .epigraph-center {
+      padding-block: 36px 8px;
+    }
+
+    /* TOC card */
+    body:not(.is-paginating) .book-page.toc-page {
+      border-radius: 14px;
+      padding: 22px 16px;
+    }
+
+    body:not(.is-paginating) .toc-heading {
+      font-size: 1.4rem;
+      margin-block-end: 12px;
+    }
+
+    body:not(.is-paginating) .toc-item {
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 6px 4px;
+      gap: 6px;
+    }
+
+    body:not(.is-paginating) .toc-item .toc-sub {
+      display: none;
+    }
+
+    body:not(.is-paginating) .toc-meta-box {
+      margin-block-start: 16px;
+      font-size: 12.5px;
+    }
+
+    /* Back cover card */
+    body:not(.is-paginating) .book-page.back-cover-page {
+      border-radius: 14px;
+      margin-block-start: 16px;
+      padding: 0;
+    }
+
+    body:not(.is-paginating) .back-cover-overlay {
+      padding: 28px 20px 24px;
+      gap: 18px;
+      text-align: right;
+      text-align-last: right;
+    }
+
+    body:not(.is-paginating) .back-cover-heading {
+      font-size: clamp(1.22rem, 5.2vw, 1.5rem);
+      line-height: 1.45;
+      margin-block-end: 10px;
+    }
+
+    body:not(.is-paginating) .back-cover-text,
+    body:not(.is-paginating) .back-cover-bullets {
+      font-size: 13.8px;
+      line-height: 1.82;
+      text-align: right;
+      text-align-last: right;
+    }
+
+    body:not(.is-paginating) .back-cover-bottom {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    body:not(.is-paginating) .back-cover-author {
+      max-inline-size: 100%;
+      text-align: center;
+      text-align-last: center;
+      font-size: 13px;
+    }
+
+    body:not(.is-paginating) .back-cover-site {
+      text-align: center;
+      text-align-last: center;
+    }
+
+    body:not(.is-paginating) .back-cover-qr {
+      inline-size: 86px;
+      block-size: 86px;
+    }
+
+    /* Responsive equations & matrices: centered when they fit, smooth horizontal scroll when wide */
+    body:not(.is-paginating) .eq-block {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      margin-block: 12px;
+      padding: 6px 4px;
+      background: #fafbfc;
+      border-radius: 8px;
+      border: 1px solid #eef0f3;
+    }
+
+    body:not(.is-paginating) .eq-block .eq-math {
+      inline-size: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-block: 4px;
+      padding-inline: 4px;
+      font-size: 0.9em;
+    }
+
+    body:not(.is-paginating) .eq-block .eq-num {
+      text-align: left;
+      text-align-last: left;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-inline: 6px;
+    }
+
+    /* Prevent extra-wide inline math from pushing the page wider */
+    body:not(.is-paginating) .math-inline {
+      max-inline-size: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      vertical-align: middle;
+      font-size: 0.94em;
+    }
+
+    /* Crisp full-width figures */
+    body:not(.is-paginating) .book-figure img,
+    body:not(.is-paginating) .book-figure.fig-wide img,
+    body:not(.is-paginating) .book-figure.fig-tall img {
+      inline-size: 100%;
+      max-inline-size: 100%;
+      max-block-size: none;
+    }
+
+    body:not(.is-paginating) .book-figure figcaption {
+      font-size: 12.5px;
+      max-inline-size: 100%;
+    }
+
+    /* QR boxes & code blocks */
+    body:not(.is-paginating) .qr-block {
+      flex-direction: column;
+      text-align: center;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    body:not(.is-paginating) .qr-block .qr-caption {
+      font-size: 12.5px;
+      text-align: center;
+      text-align-last: center;
+    }
+
+    body:not(.is-paginating) .code-block {
+      font-size: 11.8px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    body:not(.is-paginating) .book-table {
+      font-size: 12.2px;
+      min-inline-size: 300px;
+    }
+  }
+
+  /* Guarantee exact fixed sheet sizing during initial JS pagination measurement */
+  body.is-paginating .book-page {
+    inline-size: var(--page-w) !important;
+    block-size: var(--page-h) !important;
+    padding-block-start: var(--page-pad-top) !important;
+    padding-block-end: var(--page-pad-bottom) !important;
+    padding-inline: var(--page-pad-inline) !important;
+  }
+
+  body.is-paginating .page-content {
+    font-size: var(--body-size) !important;
+    line-height: var(--body-leading) !important;
+  }
+
+  body.is-paginating .book-page.cover-page,
+  body.is-paginating .book-page.back-cover-page {
+    padding: 0 !important;
   }
 }
 

@@ -37,7 +37,7 @@ TEMPLATE = """<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>کتاب صدصفحه‌ای یادگیری ماشین — آندری بورکوف (ترجمه‌ی فارسی)</title>
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -48,7 +48,8 @@ TEMPLATE = """<!DOCTYPE html>
 <body>
   <header class="reader-bar" role="toolbar" aria-label="نوار کنترل مطالعه کتاب">
     <div class="reader-brand">
-      <span>کتاب صدصفحه‌ای یادگیری ماشین</span>
+      <span class="brand-full">کتاب صدصفحه‌ای یادگیری ماشین</span>
+      <span class="brand-short">یادگیری ماشین</span>
       <span class="badge">فونت لحظه</span>
       <span class="page-counter" id="page-counter">در حال صفحه‌آرایی…</span>
     </div>
@@ -57,14 +58,15 @@ TEMPLATE = """<!DOCTYPE html>
       <select id="chapter-select" aria-label="پرش به فصل">
         <option value="cover">جلد کتاب</option>
       </select>
-      <button type="button" id="toggle-spread" aria-pressed="false">نمای کتاب باز</button>
-      <select id="zoom-select" aria-label="بزرگنمایی">
+      <button type="button" id="toggle-spread" class="desktop-only" aria-pressed="false">نمای کتاب باز</button>
+      <select id="zoom-select" class="desktop-only" aria-label="بزرگنمایی">
         <option value="0.85">بزرگنمایی ۸۵٪</option>
         <option value="1" selected>بزرگنمایی ۱۰۰٪</option>
         <option value="1.15">بزرگنمایی ۱۱۵٪</option>
         <option value="1.3">بزرگنمایی ۱۳۰٪</option>
       </select>
-      <button type="button" id="btn-print" class="btn-print">چاپ / خروجی <bdi dir="ltr">PDF</bdi></button>
+      <a href="TheHundredPageML-Persian.pdf" class="btn-download" download aria-label="دانلود فایل PDF کتاب"><span>دانلود</span><bdi dir="ltr">PDF</bdi></a>
+      <button type="button" id="btn-print" class="btn-print desktop-only">چاپ / خروجی <bdi dir="ltr">PDF</bdi></button>
     </nav>
   </header>
 
